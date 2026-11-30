@@ -1205,7 +1205,7 @@ function drawDash() {
   $('strong[class*="_title_"]', sec).textContent = n.title;
   var more = $('button[class*="_actionButton_"]', sec);
   if (list.length > 1) { more.textContent = '외 ' + (list.length - 1) + '건 공지 더보기'; more.onclick = function (e) { e.stopPropagation(); go('list'); }; }
-  else more.remove();
+  else { more.textContent = '자세히보기'; more.onclick = function (e) { e.stopPropagation(); go('detail', n.id); }; } /* STG 실측: 미확인 1건이면 "자세히보기" → 그 공지 상세 */
   $('[class*="_content_"]', sec).style.cursor = 'pointer';
   $('[class*="_content_"]', sec).onclick = function () { go('detail', n.id); };
   var x = $('button[class*="_closeButton_"]', sec); mark(x);

@@ -2643,6 +2643,7 @@ function drawForm() {
   var ti = $('input[placeholder="공지사항 제목"]', main); ti.value = D.title;
   var cnt = $('.ant-input-show-count-suffix', main); cnt.textContent = D.title.length + ' / 255';
   ti.oninput = function () { D.title = ti.value; cnt.textContent = ti.value.length + ' / 255'; };
+  if (E.title) { var tfi = ti.closest('.ant-form-item'); tfi.classList.add('ant-form-item-has-error'); $('.ant-form-item-control', tfi).appendChild(el('<div class="pb-err">' + esc(E.title) + '</div>')); }
   /* 상태 */
   var space = $('.ant-card-body > .ant-space', main), sitems = $$(':scope > .ant-space-item', space);
   var stSel = $('.ant-select', sitems[0]); setSelectLabel(stSel, D.status, ''); stSel.setAttribute('data-pop-anchor', '1');
@@ -2661,7 +2662,7 @@ function drawForm() {
     pk.onclick = function () { rangePicker(pk, { value: D.period, onPick: function (v) { D.period = v; delete E.period; redraw(); } }); };
   }
   /* 내용 */
-  var ed = $('.ck-editor__editable', main); if (ed) { ed.innerHTML = D.content || '<p><br></p>'; ed.oninput = function () { D.content = ed.innerHTML; }; }
+  var ed = $('.ck-editor__editable', main); if (ed) { ed.innerHTML = D.content || '<p><br></p>'; ed.oninput = function () { D.content = ed.innerHTML; }; if (E.content) { var cfi = ed.closest('.ant-form-item'); if (cfi) cfi.appendChild(el('<div class="pb-err">' + esc(E.content) + '</div>')); } }
   /* ===== 새로 더하는 묶음: 노출 대상 · 팝업 ===== */
   var blk = mark(el('<div class="pb-blk"></div>'));
   space.after(blk);

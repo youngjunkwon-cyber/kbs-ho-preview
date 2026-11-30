@@ -127,7 +127,10 @@ function draftOf(id){var n=id?byId(id):null;
  if(!n)return {title:'',status:'게시중',pin:false,periodOn:false,period:null,content:'',tgtAll:true,cats:[],stores:[],exc:[],popup:false,pp:null,img:null};
  return {title:n.title,status:n.status,pin:n.pin,periodOn:!!n.period,period:n.period?n.period.slice():null,content:n.content,tgtAll:n.tgt.all,cats:n.tgt.cats.slice(),stores:n.tgt.stores.slice(),exc:n.exc.slice(),popup:n.popup,pp:n.pp?n.pp.slice():null,img:n.img};}
 function validate(D){var e={};
- if(D.periodOn&&!D.period)e.period='기간을 선택해 주세요.';
+ /* 기존 칸 오류 문구 = STG 실화면(2026-11-30) */
+ if(!D.title.trim())e.title='제목을 입력해 주세요.';
+ if(D.periodOn&&!D.period)e.period='게시기간을 선택해 주세요.';
+ if(!(D.content||'').replace(/<[^>]*>/g,'').replace(/&nbsp;/g,'').trim())e.content='내용을 입력해 주세요.';
  if(!D.tgtAll&&!D.cats.length&&!liveIds(D.stores).length)e.tgt='보낼 대상을 선택해 주세요.';
  else if(!expected(D).length)e.exp='노출될 스토어가 없습니다. 보낼 대상과 제외 스토어를 확인해 주세요.';
  if(D.popup){if(!D.pp)e.pp='팝업 기간을 선택해 주세요.';else if(D.periodOn&&D.period&&(D.pp[0]<D.period[0]||D.pp[1]>D.period[1]))e.pp='팝업 기간은 게시기간 안에서만 설정할 수 있습니다.';}
@@ -135,7 +138,7 @@ function validate(D){var e={};
 function saveNotice(D,id){
  var n=id?byId(id):null;
  if(!n){DB.seq++;n={id:DB.seq,no:DB.seq,created:today(),deleted:false};DB.notices.push(n);}
- n.title=D.title||'(제목 없음)';n.status=D.status;n.pin=D.pin;n.period=D.periodOn?D.period:null;n.content=D.content||'<p></p>';
+ n.title=D.title;n.status=D.status;n.pin=D.pin;n.period=D.periodOn?D.period:null;n.content=D.content||'<p></p>';
  n.tgt={all:D.tgtAll,cats:D.tgtAll?[]:D.cats.slice(),stores:D.tgtAll?[]:D.stores.slice()};n.exc=D.exc.slice();n.popup=D.popup;n.pp=D.popup?D.pp:null;n.img=D.popup?D.img:null;
  return n;}
 function deleteNotice(id){var n=byId(id);if(n)n.deleted=true;}
