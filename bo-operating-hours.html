@@ -151,7 +151,7 @@ var HOLI = {
  '2027-01-01':'newyear','2027-02-06':'seol-1','2027-02-07':'seol','2027-02-08':'seol+1','2027-02-09':'seol+1','2027-03-01':'samil',
  '2027-05-05':'child','2027-05-13':'buddha','2027-06-06':'memorial','2027-08-15':'liberation','2027-08-16':'liberation',
  '2027-09-14':'chu-1','2027-09-15':'chu','2027-09-16':'chu+1','2027-10-03':'foundation','2027-10-04':'foundation','2027-10-09':'hangul',
- '2027-10-11':'hangul','2027-12-25':'xmas'
+ '2027-10-11':'hangul','2027-12-25':'xmas','2027-12-27':'xmas'
 };
 function holiLabel(key){ if(key.indexOf('temp:')===0) return key.slice(5); var d=HOLIDEF.find(function(x){return x[0]===key;}); return d?d[1]:key; }
 function tempKeys(){ var s={}; Object.keys(HOLI).forEach(function(ds){ if(HOLI[ds].indexOf('temp:')===0) s[HOLI[ds]]=1; }); return Object.keys(s); }
@@ -170,7 +170,8 @@ function holiGroupLabel(){ /* FO 규칙 문장용. 당일만 칩은 "설날"·"�
 }
 function upcomingHoliRange(){ /* 14일 이내 가장 가까운 공휴일 휴무. 연속된 날은 묶는다 */
  var n=nowDate(), t=todayStr(), lim=ymd(addDays(n,14));
- var days=Object.keys(HOLI).filter(function(ds){return ds>=t&&ds<=lim&&holiClosed(ds);}).sort();
+ /* 특정 날짜가 공휴일보다 먼저다. 그날을 다른 시간으로 연다고 넣었으면 공휴일 안내에서 뺀다 */
+ var days=Object.keys(HOLI).filter(function(ds){var sp=specialOn(ds);return ds>=t&&ds<=lim&&holiClosed(ds)&&!(sp&&!sp.closed);}).sort();
  if(!days.length) return null;
  var a=days[0], b=a; for(var i=1;i<days.length;i++){ if(days[i]===ymd(addDays(parseD(b),1))) b=days[i]; else break; }
  return {from:a,to:b===a?null:b,closed:true};
@@ -245,7 +246,7 @@ function specialOn(ds){ return S.specials.find(function(sp){ var a=sp.from,b=sp.
 function effective(d){
  var ds=ymd(d), w=d.getDay();
  var sp=specialOn(ds);
- if(sp){ return sp.closed?{closed:true,why:'특정 날짜'}:{closed:false,open:sp.open,close:sp.close,breaks:[],why:'특정 날짜'}; }
+ if(sp){ return sp.closed?{closed:true,why:'특정 날짜'}:{closed:false,open:sp.open,close:sp.close,breaks:(sp.breaks||[]).filter(function(b){return b.s&&b.e;}),why:'특정 날짜'}; }
  if(holiClosed(ds)) return {closed:true,why:'공휴일'};
  if(S.monthly.indexOf(d.getDate())>=0) return {closed:true,why:'매달 같은 날짜'};
  var k=keyFor(d); if(!k) return {closed:false,open:'',close:'',breaks:[]};
@@ -276,23 +277,9 @@ function inRange(e,m,fromYesterday){
   if(m>=bs&&m<be) return {st:'휴게 중',e:e,reopen:b.e}; }
  return {st:'운영 중',e:e,closeAt:e.close};
 }
-/* 다음 여는 때 */
-function nextOpen(){
- var n=nodeNow(), m=n.getHours()*60+n.getMinutes();
- for(var i=0;i<60;i++){ var d=addDays(n,i), e=effective(d);
-  if(e.closed||!e.open||!e.close) continue;
-  if(i===0&&tmin(e.open)<=m) continue;
-  return {d:d,i:i,open:e.open}; }
- return null;
-}
 function nodeNow(){ return nowDate(); }
-function nextOpenText(){
- var x=nextOpen(); if(!x) return '';
- var when = x.i===0?'오늘':x.i===1?'내일':x.i<7?WD[x.d.getDay()]:(x.d.getMonth()+1)+'월 '+x.d.getDate()+'일';
- return when+' '+x.open+'에 엽니다';
-}
 function badgeNext(r){ return (r.open&&r.close&&tmin(r.close)<=tmin(r.open)); }
-/* 영업일 기준: 자정을 넘긴 줄의 꼬리는 앞 요일에 속한다. 다음 요일이 휴무여도 꼬리는 그대로 연다 */
+/* 시작한 날 기준: 자정을 넘긴 줄의 꼬리는 앞 요일에 속한다. 다음 요일이 휴무여도 꼬리는 그대로 연다 */
 function openAt(dt){ /* 특정 시각에 문이 열려 있는지(휴게 제외). 오늘 구간 또는 전날의 자정 넘김 꼬리 */
  var m=dt.getHours()*60+dt.getMinutes();
  var y=addDays(dt,-1), ey=effective(y);
@@ -311,16 +298,22 @@ function validate(){
   if((o&&!c)) { errs[k]='종료 시간을 넣어 주세요.'; return; }
   if((!o&&c)) { errs[k]='시작 시간을 넣어 주세요.'; return; }
   if(!o&&!c) return;
-  var om=tmin(o), cm=tmin(c); if(cm<=om) cm+=1440;
-  var ivs=[];
-  for(var i=0;i<r.breaks.length;i++){ var b=r.breaks[i]; if(!b.s||!b.e) continue;
-   var bs=tmin(b.s), be=tmin(b.e); if(bs<om) bs+=1440; if(be<=bs) be+=1440;
-   if(bs<om||be>cm){ errs[k]='휴게시간은 여는 시간 안에 있어야 합니다.'; return; }
-   ivs.push([bs,be]); }
-  ivs.sort(function(a,b){return a[0]-b[0];});
-  for(var j=1;j<ivs.length;j++){ if(ivs[j][0]<ivs[j-1][1]){ errs[k]='휴게시간끼리 겹칩니다.'; return; } }
+  if(o===c){ errs[k]='시작과 종료 시간이 같습니다.'; return; }
+  var be=breakErr(o,c,r.breaks); if(be) errs[k]=be;
  });
  return errs;
+}
+/* 휴게 검증: 요일 줄과 특정 날짜가 같이 쓴다 */
+function breakErr(o,c,breaks){
+ var om=tmin(o), cm=tmin(c); if(cm<=om) cm+=1440;
+ var ivs=[];
+ for(var i=0;i<(breaks||[]).length;i++){ var b=breaks[i]; if(!b.s||!b.e) continue;
+  var bs=tmin(b.s), be=tmin(b.e); if(bs<om) bs+=1440; if(be<=bs) be+=1440;
+  if(bs<om||be>cm) return '휴게시간은 여는 시간 안에 있어야 합니다.';
+  ivs.push([bs,be]); }
+ ivs.sort(function(a,b){return a[0]-b[0];});
+ for(var j=1;j<ivs.length;j++){ if(ivs[j][0]<ivs[j-1][1]) return '휴게시간끼리 겹칩니다.'; }
+ return '';
 }
 function pushedCount(){
  var n=nowDate(); var c=0;
@@ -336,13 +329,14 @@ window.toggleHoli=function(k){ var i=S.holi.keys.indexOf(k); if(i>=0) S.holi.key
 /* 공휴일 안내 문장. FO·챗봇 공용. 특정 날짜 안내와 합쳐 가까운 것 하나만 */
 function nearestNotice(){
  var n=nowDate(), t=todayStr(), lim=ymd(addDays(n,14));
- var near=S.specials.filter(function(sp){return sp.from>=t&&sp.from<=lim;}).sort(function(a,b){return a.from<b.from?-1:1;})[0];
+ /* 미리 안내는 쉬는 날만. 다른 시간으로 여는 날은 당일 상태로 충분하다 */
+ var near=S.specials.filter(function(sp){return sp.closed&&sp.from>=t&&sp.from<=lim;}).sort(function(a,b){return a.from<b.from?-1:1;})[0];
  var hr=upcomingHoliRange();
  if(hr&&(!near||hr.from<near.from)) near=hr;
  if(!near) return null;
  var d=parseD(near.from);
  if(near.to){ var e=parseD(near.to); return (d.getMonth()+1)+'월 '+d.getDate()+'일부터 '+(e.getMonth()+1)+'월 '+e.getDate()+'일까지 쉽니다'; }
- return (d.getMonth()+1)+'월 '+d.getDate()+'일은 '+(near.closed?'쉽니다':near.open+'부터 '+near.close+'까지 엽니다');
+ return (d.getMonth()+1)+'월 '+d.getDate()+'일은 쉽니다';
 }
 window.save=function(){
  var errs=validate(); UI.errors=errs;
@@ -351,12 +345,13 @@ window.save=function(){
  var keep={}; visibleKeys().forEach(function(k){ keep[k]=S.rows[k]; });
  Object.keys(S.rows).forEach(function(k){ if(!keep[k]) S.rows[k]=blankRow(); });
  S.saved=JSON.parse(JSON.stringify({mode:S.mode,rows:S.rows,rules:S.rules,holi:S.holi,monthly:S.monthly,specials:S.specials}));
- S.synced=false;
- UI.modal={kind:'save',count:pushedCount()};
+ /* 밀려나는 예약이 0건이면 묻지 않고 바로 반영한다 */
+ var pc=pushedCount();
+ if(pc){ S.synced=false; UI.modal={kind:'save',count:pc}; } else { S.synced=true; UI.modal=null; }
  document.getElementById('savedAt').textContent='저장 '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
  render(); return true;
 };
-window.openLoadModal=function(){ UI.modal={kind:'load',count:pushedCount()}; render(); };
+window.openLoadModal=function(){ if(!hasHours()) return; UI.modal={kind:'load',count:pushedCount()}; render(); };
 function applyBooking(){ S.synced=true; UI.modal=null; render(); }
 function closeModal(){ UI.modal=null; render(); }
 
@@ -421,7 +416,7 @@ window.render=function(){
  visibleKeys().forEach(function(k){ var r=S.rows[k]; var weeklyOff=r.closed&&(S.mode!=='day'||r.period==='weekly'); var dis=weeklyOff?' disabled':'';
   var err=UI.errors[k];
   h+='<div class="row"><div class="lb'+(weeklyOff?' off':'')+'">'+labelFor(k)+'</div><div class="body"><div class="line">';
-  h+='<span class="pk'+(err&&/시간을 넣어/.test(err)?' err':'')+'"><input type="time" step="300" value="'+r.open+'" placeholder="시작 시간"'+dis+' onchange="S.rows[\''+k+'\'].open=this.value;render()"><span class="ar">→</span><input type="time" step="300" value="'+r.close+'"'+dis+' onchange="S.rows[\''+k+'\'].close=this.value;render()"><span class="ar">◷</span></span>';
+  h+='<span class="pk'+(err&&/시간을 넣어|시간이 같습니다/.test(err)?' err':'')+'"><input type="time" step="300" value="'+r.open+'" placeholder="시작 시간"'+dis+' onchange="S.rows[\''+k+'\'].open=this.value;render()"><span class="ar">→</span><input type="time" step="300" value="'+r.close+'"'+dis+' onchange="S.rows[\''+k+'\'].close=this.value;render()"><span class="ar">◷</span></span>';
   if(badgeNext(r)) h+='<span class="badge">다음날</span>';
   if(k!=='same'){ h+='<label class="chk"><input type="checkbox" '+(r.closed?'checked':'')+' onchange="toggleClosed(\''+k+'\')"> 휴무</label>'; }
   if(S.mode==='day'&&r.closed){ h+='<select class="sel" onchange="setPeriod(\''+k+'\',this.value)"><option value="weekly"'+(r.period==='weekly'?' selected':'')+'>매주</option><option value="biweekly"'+(r.period==='biweekly'?' selected':'')+'>격주</option><option value="monthly"'+(r.period==='monthly'?' selected':'')+'>매월</option></select>';
@@ -472,12 +467,15 @@ window.render=function(){
    if(mk!==lastM){ lastM=mk; h+='<div class="mh">'+(d.getFullYear()!==nowDate().getFullYear()?d.getFullYear()+'년 ':'')+(d.getMonth()+1)+'월</div>'; }
    var lbl=d.getDate()+'일 ('+WDS[d.getDay()]+')'; if(sp.to){ var e=parseD(sp.to); lbl+=' ~ '+(e.getMonth()!==d.getMonth()?(e.getMonth()+1)+'월 ':'')+e.getDate()+'일 ('+WDS[e.getDay()]+')'; }
    var idx=S.specials.indexOf(sp);
-   h+='<div class="sr"><span class="d">'+lbl+'</span><span class="v">'+(sp.closed?'휴무':sp.open+' → '+sp.close)+'</span><button class="x" onclick="S.specials.splice('+idx+',1);render()">✕</button></div>'; });
+   var spb=(sp.breaks||[]).filter(function(b){return b.s&&b.e;}).map(function(b){return ' · 휴게 '+b.s+' → '+b.e;}).join('');
+   h+='<div class="sr"><span class="d">'+lbl+'</span><span class="v">'+(sp.closed?'휴무':sp.open+' → '+sp.close+spb)+'</span><button class="x" onclick="S.specials.splice('+idx+',1);render()">✕</button></div>'; });
   h+='</div>'; }
  if(UI.sform){ var f=UI.sform;
   h+='<div class="form"><div class="fr"><span class="fl">날짜</span><input type="date" min="'+today+'" max="'+maxD+'" value="'+f.from+'" onchange="UI.sform.from=this.value;render()">'+(f.multi?' ~ <input type="date" min="'+(f.from||today)+'" max="'+maxD+'" value="'+(f.to||'')+'" onchange="UI.sform.to=this.value;render()">':'')+'<label class="chk" style="margin-left:8px"><input type="checkbox" '+(f.multi?'checked':'')+' onchange="UI.sform.multi=this.checked;if(!this.checked)UI.sform.to=null;render()"> 기간</label></div>';
   h+='<div class="fr"><span class="fl">운영</span><label class="chk"><input type="radio" name="spk" '+(f.closed?'checked':'')+' onchange="UI.sform.closed=true;render()"> 휴무</label><label class="chk"><input type="radio" name="spk" '+(!f.closed?'checked':'')+' onchange="UI.sform.closed=false;render()"> 다른 시간으로 엽니다</label>';
-  if(!f.closed) h+='<span class="pk"><input type="time" step="300" value="'+(f.open||'')+'" onchange="UI.sform.open=this.value"><span class="ar">→</span><input type="time" step="300" value="'+(f.close||'')+'" onchange="UI.sform.close=this.value"><span class="ar">◷</span></span>';
+  if(!f.closed){ h+='<span class="pk"><input type="time" step="300" value="'+(f.open||'')+'" onchange="UI.sform.open=this.value"><span class="ar">→</span><input type="time" step="300" value="'+(f.close||'')+'" onchange="UI.sform.close=this.value"><span class="ar">◷</span></span>';
+   (f.breaks||[]).forEach(function(b,i){ h+='<span class="brk">휴게</span><span class="pk"><input type="time" step="300" value="'+b.s+'" onchange="UI.sform.breaks['+i+'].s=this.value"><span class="ar">→</span><input type="time" step="300" value="'+b.e+'" onchange="UI.sform.breaks['+i+'].e=this.value"><span class="ar">◷</span></span><button class="x" onclick="UI.sform.breaks.splice('+i+',1);render()">✕</button>'; });
+   h+='<button class="add" onclick="UI.sform.breaks=UI.sform.breaks||[];UI.sform.breaks.push({s:\'\',e:\'\'});render()">+ 휴게시간 추가</button>'; }
   h+='</div>'+(f.err?'<div class="msg">'+f.err+'</div>':'')+'<div class="fb"><button class="sec" onclick="UI.sform=null;render()">취소</button><button class="pri" onclick="commitSpecial()">추가</button></div></div>'; }
  else h+='<div style="margin-top:8px"><button class="add" onclick="UI.sform={from:\''+today+'\',to:null,multi:false,closed:true,open:\'\',close:\'\'};render()">+  날짜 추가</button></div>';
  h+='</div></div></div>';
@@ -489,18 +487,23 @@ window.render=function(){
 window.commitSpecial=function(){ var f=UI.sform; f.err='';
  if(!f.from){ f.err='날짜를 골라 주세요.'; render(); return; }
  if(f.multi&&(!f.to||f.to<f.from)){ f.err='끝 날짜를 시작 뒤로 골라 주세요.'; render(); return; }
- if(!f.closed&&(!f.open||!f.close)){ f.err='여는 시간을 넣어 주세요.'; render(); return; }
+ /* 요일 줄과 같은 오류 문구 */
+ if(!f.closed&&!f.open){ f.err='시작 시간을 넣어 주세요.'; render(); return; }
+ if(!f.closed&&!f.close){ f.err='종료 시간을 넣어 주세요.'; render(); return; }
+ if(!f.closed&&f.open===f.close){ f.err='시작과 종료 시간이 같습니다.'; render(); return; }
+ if(!f.closed){ var bErr=breakErr(f.open,f.close,f.breaks); if(bErr){ f.err=bErr; render(); return; } }
  var a=f.from,b=f.multi?f.to:f.from;
  var dup=S.specials.some(function(sp){ var x=sp.from,y=sp.to||sp.from; return !(y<a||x>b); });
  if(dup){ f.err='같은 날짜가 이미 있습니다. 기존 줄을 고쳐 주세요.'; render(); return; }
- S.specials.push({from:a,to:f.multi?f.to:null,closed:f.closed,open:f.open,close:f.close}); UI.sform=null; render();
+ S.specials.push({from:a,to:f.multi?f.to:null,closed:f.closed,open:f.open,close:f.close,breaks:f.closed?[]:(f.breaks||[]).filter(function(b){return b.s&&b.e;})}); UI.sform=null; render();
 };
 function renderFO(){
  var h='<div class="pv"><h3>고객 화면 미리보기<span class="sp"></span><span>'+esc(S.now.replace('T',' '))+'</span></h3><div class="fo">';
  if(!hasHours()){ h+='<div class="none">(운영시간 영역이 통째로 감춰집니다. 안내 문구도 없습니다.)</div></div></div>'; return h; }
  var st=statusNow(); h+='<div class="ttl">운영시간</div><div class="stat">'+st.st+'</div>';
- var aux=''; if(st.st==='운영 중') aux=st.closeAt+'에 닫습니다'; else if(st.st==='휴게 중') aux=st.reopen+'에 다시 엽니다'; else aux=nextOpenText();
- h+='<div class="aux">'+aux+'</div>';
+ /* 운영 종료·휴무에는 보조 문구를 붙이지 않는다(다음 여는 날 표기 없음) */
+ var aux=''; if(st.st==='운영 중') aux=st.closeAt+'에 닫습니다'; else if(st.st==='휴게 중') aux=st.reopen+'에 다시 엽니다';
+ if(aux) h+='<div class="aux">'+aux+'</div>';
  /* 안내: 특정 날짜·공휴일 휴무 중 14일 이내 가장 가까운 하나 */
  var ntc=nearestNotice(); if(ntc) h+='<div class="spc">'+ntc+'</div>';
  h+='<button class="tg" onclick="toggleFO()">'+(UI.expandFO?'요일별 시간 접기 ⌃':'요일별 시간 보기 ⌄')+'</button>';
@@ -511,13 +514,18 @@ function renderFO(){
   var AK=allHoliKeys(), allOff=AK.length>0&&AK.every(function(k){return S.holi.keys.indexOf(k)>=0;});
   if(allOff) h+='<tr><td>공휴일</td><td>휴무</td></tr>';
   h+='</table>';
+  var rs=restRules(allOff);
+  if(rs.length) h+='<div class="rs">'+rs.join('<br>')+'</div>'; }
+ h+='</div></div>'; return h;
+}
+/* 쉬는 날 규칙 문장. 고객 화면과 챗봇이 같이 쓴다 */
+function restRules(allOff){
   var rs=[];
   if(S.mode==='day'){ [1,2,3,4,5,6,0].forEach(function(w){ var r=S.rows['d'+w]; if(r.closed&&r.period!=='weekly') rs.push(ruleText(r,[w])); }); }
   else S.rules.forEach(function(ru){ if(ru.days.length){ var tx=ruleText(ru,ru.days.slice().sort(function(a,b){return (a||7)-(b||7);})); if(tx) rs.push(tx); } });
   S.monthly.forEach(function(d){ rs.push('매달 '+d+'일 휴무'); });
   if(!allOff&&S.holi.keys.length) rs.push(holiGroupLabel().join(', ')+' 휴무');
-  if(rs.length) h+='<div class="rs">'+rs.join('<br>')+'</div>'; }
- h+='</div></div>'; return h;
+  return rs;
 }
 function renderBot(){
  var h='<div class="pv"><h3>챗봇 답변 (운영시간 문의)</h3><div class="bot">';
@@ -529,12 +537,13 @@ function renderBot(){
  if(tail) lines.push(WD[addDays(n0,-1).getDay()]+' 운영이 '+ey.close+'까지 이어집니다.');
  if(!e.closed&&e.open) lines.push('오늘 운영시간은 '+e.open+'부터 '+(crosses(e)?'다음날 ':'')+e.close+'까지'+((e.breaks||[]).filter(function(b){return b.s&&b.e;}).length?' (휴게 '+(e.breaks||[]).filter(function(b){return b.s&&b.e;}).map(function(b){return b.s+'~'+b.e;}).join(', ')+')':'')+'입니다.');
  else if(tail) lines.push('오늘('+WD[n0.getDay()]+')은 쉽니다.');
- if(st.st!=='운영 중'&&st.st!=='휴게 중'){ var nx=nextOpenText(); if(nx) lines.push(nx+'.'); }
+ var AK=allHoliKeys(), allOff=AK.length>0&&AK.every(function(k){return S.holi.keys.indexOf(k)>=0;});
+ var rs=restRules(allOff); if(allOff) rs.push('공휴일 휴무'); if(rs.length) lines.push('쉬는 날: '+rs.join(', ')+'.');
  var ntc=nearestNotice(); if(ntc) lines.push(ntc+'.');
  return h+lines.join('\n')+'</div></div>';
 }
 function renderBooking(){
- var h='<div class="pv bk-panel"><h3>예약설정 › 예약 받는 시간</h3><div class="top">'+(S.synced?'':'<span class="warn">운영시간이 바뀌었습니다</span>')+'<button class="sec" onclick="openLoadModal()">운영시간 불러오기</button></div>';
+ var h='<div class="pv bk-panel"><h3>예약설정 › 예약 받는 시간</h3><div class="top">'+(S.synced?'':'<span class="warn">운영시간이 바뀌었습니다</span>')+'<button class="sec" onclick="openLoadModal()"'+(hasHours()?'':' disabled style="opacity:.4;cursor:not-allowed"')+'>운영시간 불러오기</button></div>';
  h+='<div class="sync">'+(S.synced?'예약 받는 시간이 운영시간과 맞습니다.':'운영시간을 저장했지만 예약 받는 시간에는 아직 반영하지 않았습니다.')+'</div>';
  h+='<div class="bk-list" style="margin-top:8px">확정 예약 샘플: '+BOOKINGS.map(function(b){return b.at.replace('T',' ');}).join(' / ')+'<br>지금 기준 바뀐 시간 밖 예약: <b>'+pushedCount()+'건</b></div></div>';
  return h;
