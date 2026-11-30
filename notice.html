@@ -89,7 +89,7 @@ function inTarget(n,s){if(!s||s.deleted)return false;var inc=n.tgt.all||n.tgt.ca
 function inRange(r,d){return !r||(d>=r[0]&&d<=r[1]);}
 /* 볼 수 있는 공지 = 게시중 + 게시기간 안 + 노출 대상 */
 function viewable(n,s){var c=[['게시중',n.status==='게시중'],['게시기간 안',inRange(n.period,today())],['노출 대상',inTarget(n,s)]];return {ok:!n.deleted&&c.every(function(x){return x[1];}),conds:c};}
-function popupOk(n,s){var v=viewable(n,s),c=v.conds.concat([['팝업 사용',!!n.popup],['팝업 기간 안',!!n.pp&&inRange(n.pp,today())],['오늘 하루 보지 않기 아님',DB.hide[n.id]!==today()]]);return {ok:!n.deleted&&c.every(function(x){return x[1];}),conds:c};}
+function popupOk(n,s){var v=viewable(n,s),c=v.conds.concat([['팝업 사용',!!n.popup],['팝업 기간 안',!!n.pp&&inRange(n.pp,today())],['오늘 하루 보지 않기 아님',DB.hide[s.id+':'+n.id]!==today()]]);return {ok:!n.deleted&&c.every(function(x){return x[1];}),conds:c};}
 function sortN(l){return l.slice().sort(function(a,b){if(a.pin!==b.pin)return a.pin?-1:1;if(a.created!==b.created)return a.created<b.created?1:-1;return b.id-a.id;});}
 function live(){return DB.notices.filter(function(n){return !n.deleted;});}
 function isRead(id,sid){return !!(DB.reads[sid]&&DB.reads[sid][id]);}
@@ -125,7 +125,7 @@ function targetDetail(n){
 function popupLabel(n){if(!n.popup||!n.pp)return '';return n.pp[0]+' ~ '+n.pp[1]+(n.pp[1]<today()?' (종료)':'');}
 function draftOf(id){var n=id?byId(id):null;
  if(!n)return {title:'',status:'게시중',pin:false,periodOn:false,period:null,content:'',tgtAll:true,cats:[],stores:[],exc:[],popup:false,pp:null,img:null};
- return {title:n.title,status:n.status,pin:n.pin,periodOn:!!n.period,period:n.period?n.period.slice():null,content:n.content,tgtAll:n.tgt.all,cats:n.tgt.cats.slice(),stores:n.tgt.stores.slice(),exc:n.exc.slice(),popup:n.popup,pp:n.pp?n.pp.slice():null,img:n.img};}
+ return {title:n.title,status:n.status,pin:n.pin,periodOn:!!n.period,period:n.period?n.period.slice():null,content:n.content,tgtAll:n.tgt.all,cats:n.tgt.cats.slice(),stores:liveIds(n.tgt.stores),exc:liveIds(n.exc),popup:n.popup,pp:n.pp?n.pp.slice():null,img:n.img};}
 function validate(D){var e={};
  /* 기존 칸 오류 문구 = STG 실화면(2026-11-30) */
  if(!D.title.trim())e.title='제목을 입력해 주세요.';
@@ -143,11 +143,11 @@ function saveNotice(D,id){
  return n;}
 function deleteNotice(id){var n=byId(id);if(n)n.deleted=true;}
 /* ===== HOST 접속(세션)과 팝업 ===== */
-function newSession(){var s=storeById(S.host.store);S.host.bannerHidden=false;SESS={closed:{},queue:sortN(live().filter(function(n){return popupOk(n,s).ok;})).map(function(n){return n.id;}),idx:0};}
+function newSession(){var s=storeById(S.host.store);S.host.bannerHidden=false;var q=sortN(live().filter(function(n){return popupOk(n,s).ok;}));SESS={closed:{},queue:q.map(function(n){return n.id;}),snap:{},idx:0};q.forEach(function(n){SESS.snap[n.id]={title:n.title,content:n.content,img:n.img};});}
 function popupAct(mode){
  var id=SESS.queue[SESS.idx];if(id==null)return;
  hostRead(id);SESS.closed[id]=true;
- if(mode==='today')DB.hide[id]=today();
+ if(mode==='today')DB.hide[S.host.store+':'+id]=today();
  SESS.idx++;
  if(mode==='img'){S.host.view='detail';S.host.detail=id;}
  render();}

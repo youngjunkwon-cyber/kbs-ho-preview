@@ -1255,7 +1255,7 @@ function drawDetail() {
 function drawPopup() {
   var old = $('#pb-pop'); if (old) old.remove();
   var P = NT.sess; if (!P || P.idx >= P.queue.length) return;
-  var n = NT.rawById(P.queue[P.idx]); if (!n) return;
+  var id = P.queue[P.idx], sn = P.snap && P.snap[id], raw = NT.rawById(id); if (!sn && !raw) return; var n = { id: id, title: (sn || raw).title, content: (sn || raw).content, img: (sn || raw).img }; /* 접속할 때 받은 내용 그대로 */
   var w = mark(el('<div id="pb-pop" class="pb-pop-mask"><div class="pb-pop" role="dialog" aria-modal="true"></div></div>'));
   var box = $('.pb-pop', w);
   var head = '<div class="pb-pop-h"><div class="pb-pop-lr ' + "_primary_1vwuf_29" + '"><span class="' + "_badge_1vwuf_19" + '">공지</span>' + (P.queue.length > 1 ? '<span class="pb-pop-cnt">' + (P.idx + 1) + ' / ' + P.queue.length + '</span>' : '') + '</div><div class="pb-pop-t">' + esc(n.title) + '</div></div>';
