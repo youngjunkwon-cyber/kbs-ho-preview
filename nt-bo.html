@@ -2755,14 +2755,14 @@ function drawModal() {
   var D = B.draft, other = M.box === 'inc' ? D.exc : D.stores;
   var inp2 = $('input.ant-input', body); inp2.placeholder = '스토어 이름'; inp2.value = M.q;
   inp2.oninput = function () { M.q = inp2.value; };
-  /* 카테고리 필터(여러 개): 스토어 이름 칸 오른쪽. [검색]을 눌러야 적용(스토어 이름과 같음) */
+  /* 카테고리 필터(여러 개): 스토어 이름 칸 왼쪽. [검색]을 눌러야 적용(스토어 이름과 같음) */
   M.cats = M.cats || []; M.catsd = M.catsd || [];
   var nameItem = inp2.closest('.ant-form-item');
   var catItem = mark(el('<div class="ant-form-item ' + CV + ' ant-form-item-inline"><div class="ant-row ant-form-item-row ' + CV + '"><div class="ant-col ant-form-item-control ' + CV + '"><div class="ant-form-item-control-input"><div class="ant-form-item-control-input-content">'
     + '<div class="ant-select ant-select-outlined ant-select-single ant-select-show-arrow ' + CV + ' pb-catf" data-pop-anchor="1"><div class="ant-select-content' + (M.cats.length ? ' ant-select-content-has-value' : '') + '">' + (M.cats.length ? '<span class="pb-catf-v">' + esc(M.cats.join(', ')) + '</span>' : '<div class="ant-select-placeholder">카테고리 선택</div>') + '</div>'
     + '<div class="ant-select-suffix"><span role="img" aria-label="down" class="anticon anticon-down"><svg viewBox="64 64 896 896" focusable="false" width="1em" height="1em" fill="currentColor"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"></path></svg></span></div></div>'
     + '</div></div></div></div></div>'));
-  nameItem.after(catItem);
+  nameItem.before(catItem);
   var catf = $('.pb-catf', catItem);
   catf.onclick = function () {
     closePop();
