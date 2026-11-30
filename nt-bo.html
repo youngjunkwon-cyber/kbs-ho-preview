@@ -2384,6 +2384,14 @@ body.pb-mark th.pb-new,body.pb-mark td.pb-new{outline-offset:-2px}
 .pb-pop-f .ant-btn-primary{background:#eb517a;border:1px solid #eb517a;color:#fff;box-shadow:0 2px 0 rgba(235,81,122,.1)}
 .pb-pop-f .ant-btn-primary:hover{background:#f27a97;border-color:#f27a97}
 td.pb-pop-cell{white-space:nowrap}
+/* 스토어 선택 창 카테고리 필터(여러 개) */
+.pb-catf{width:220px;cursor:pointer}
+.pb-catf .ant-select-content{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pb-catf-v{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:block}
+.pb-mdd{background:#fff;border-radius:8px;box-shadow:0 6px 16px 0 rgba(0,0,0,.08),0 3px 6px -4px rgba(0,0,0,.12),0 9px 28px 8px rgba(0,0,0,.05);padding:4px;min-width:220px;z-index:3000 !important}
+.pb-mdd-i{padding:5px 12px;border-radius:4px;cursor:pointer}
+.pb-mdd-i:hover{background:rgba(0,0,0,.04)}
+.pb-mdd-i .ant-checkbox-wrapper{pointer-events:none}
 </style></head>
 <body><div id="app"></div>
 <template id="T_n_b_list">
@@ -2726,6 +2734,7 @@ function imgField(img) {
 
 /* ---------- 모달: 스토어 선택 · 예상 노출 스토어 ---------- */
 function drawModal() {
+  closePop();
   var old = $('#pb-modal'); if (old) old.remove();
   var M = B.modal; if (!M) return;
   var w = tpl('bm_스토어선택').firstChild; w.id = 'pb-modal';
@@ -2746,8 +2755,25 @@ function drawModal() {
   var D = B.draft, other = M.box === 'inc' ? D.exc : D.stores;
   var inp2 = $('input.ant-input', body); inp2.placeholder = '스토어 이름'; inp2.value = M.q;
   inp2.oninput = function () { M.q = inp2.value; };
-  byText(body, 'button', '검색').onclick = function () { M.qd = M.q.trim(); M.page = 1; drawModal(); };
-  var all = NT.liveStores().filter(function (s) { return !M.qd || s.name.indexOf(M.qd) >= 0; });
+  /* 카테고리 필터(여러 개): 스토어 이름 칸 오른쪽. [검색]을 눌러야 적용(스토어 이름과 같음) */
+  M.cats = M.cats || []; M.catsd = M.catsd || [];
+  var nameItem = inp2.closest('.ant-form-item');
+  var catItem = mark(el('<div class="ant-form-item ' + CV + ' ant-form-item-inline"><div class="ant-row ant-form-item-row ' + CV + '"><div class="ant-col ant-form-item-control ' + CV + '"><div class="ant-form-item-control-input"><div class="ant-form-item-control-input-content">'
+    + '<div class="ant-select ant-select-outlined ant-select-single ant-select-show-arrow ' + CV + ' pb-catf" data-pop-anchor="1"><div class="ant-select-content' + (M.cats.length ? ' ant-select-content-has-value' : '') + '">' + (M.cats.length ? '<span class="pb-catf-v">' + esc(M.cats.join(', ')) + '</span>' : '<div class="ant-select-placeholder">카테고리 선택</div>') + '</div>'
+    + '<div class="ant-select-suffix"><span role="img" aria-label="down" class="anticon anticon-down"><svg viewBox="64 64 896 896" focusable="false" width="1em" height="1em" fill="currentColor"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"></path></svg></span></div></div>'
+    + '</div></div></div></div></div>'));
+  nameItem.after(catItem);
+  var catf = $('.pb-catf', catItem);
+  catf.onclick = function () {
+    closePop();
+    var dd = el('<div class="pb-mdd"></div>');
+    function fill() { dd.innerHTML = NT.CATS.map(function (c) { return '<div class="pb-mdd-i" data-c="' + c + '">' + checkbox(c, M.cats.indexOf(c) >= 0) + '</div>'; }).join(''); }
+    fill();
+    dd.onmousedown = function (e) { e.preventDefault(); var it = e.target.closest('[data-c]'); if (!it) return; var c = it.getAttribute('data-c'), i = M.cats.indexOf(c); if (i >= 0) M.cats.splice(i, 1); else M.cats.push(c); fill(); var v = $('.ant-select-content', catf); v.classList.toggle('ant-select-content-has-value', !!M.cats.length); v.innerHTML = M.cats.length ? '<span class="pb-catf-v">' + esc(M.cats.join(', ')) + '</span>' : '<div class="ant-select-placeholder">카테고리 선택</div>'; };
+    placeUnder(dd, catf);
+  };
+  byText(body, 'button', '검색').onclick = function () { M.qd = M.q.trim(); M.catsd = M.cats.slice(); M.page = 1; drawModal(); };
+  var all = NT.liveStores().filter(function (s) { return (!M.qd || s.name.indexOf(M.qd) >= 0) && (!M.catsd.length || M.catsd.indexOf(s.cat) >= 0); });
   var pages = Math.max(1, Math.ceil(all.length / 10)); if (M.page > pages) M.page = pages;
   var rows = all.slice((M.page - 1) * 10, M.page * 10);
   var tb = $('tbody', body);
