@@ -1012,6 +1012,10 @@ td.pb-pop-cell{white-space:nowrap}
 .pb-mdd-i:hover{background:rgba(0,0,0,.04)}
 .pb-mdd-i .ant-checkbox-wrapper{pointer-events:none}
 .pb-pop-fr{display:flex;gap:8px}
+.pb-pop-nav{display:flex;align-items:center;gap:6px}
+.pb-pop-arw{width:24px;height:24px;border:1px solid #d9d9d9;border-radius:6px;background:#fff;color:#1f1f1f;font-size:16px;line-height:20px;cursor:pointer;padding:0;font-family:inherit}
+.pb-pop-arw:hover:not(:disabled){border-color:#eb517a;color:#eb517a}
+.pb-pop-arw:disabled{color:#c8c8c8;cursor:default;background:#fafafa}
 .pb-pop-f .ant-btn-default{background:#fff;border:1px solid #d9d9d9;color:rgba(0,0,0,.88)}
 .pb-pop-f .ant-btn-default:hover{border-color:#eb517a;color:#eb517a}
 /* 팝업 이미지 업로드 창(BO 실화면 이미지 업로드 창 모양: 화면을 거의 채우는 큰 창) */
@@ -1265,11 +1269,11 @@ function drawDetail() {
 /* ===== 공지 팝업(새 요소) ===== */
 function drawPopup() {
   var old = $('#pb-pop'); if (old) old.remove();
-  var P = NT.sess; if (!P || P.idx >= P.queue.length) return;
-  var id = P.queue[P.idx], sn = P.snap && P.snap[id], raw = NT.rawById(id); if (!sn && !raw) return; var n = { id: id, title: (sn || raw).title, content: (sn || raw).content, img: (sn || raw).img }; /* 접속할 때 받은 내용 그대로 */
+  var P = NT.sess, cur = NT.popCur(); if (!P || !cur) return;
+  var id = cur.id, sn = P.snap && P.snap[id], raw = NT.rawById(id); if (!sn && !raw) return; var n = { id: id, title: (sn || raw).title, content: (sn || raw).content, img: (sn || raw).img }; /* 접속할 때 받은 내용 그대로 */
   var w = mark(el('<div id="pb-pop" class="pb-pop-mask"><div class="pb-pop" role="dialog" aria-modal="true"></div></div>'));
   var box = $('.pb-pop', w);
-  var head = '<div class="pb-pop-h"><div class="pb-pop-lr ' + "_primary_1vwuf_29" + '"><span class="' + "_badge_1vwuf_19" + '">공지</span>' + (P.queue.length > 1 ? '<span class="pb-pop-cnt">' + (P.idx + 1) + ' / ' + P.queue.length + '</span>' : '') + '</div><div class="pb-pop-t">' + esc(n.title) + '</div></div>';
+  var head = '<div class="pb-pop-h"><div class="pb-pop-lr ' + "_primary_1vwuf_29" + '"><span class="' + "_badge_1vwuf_19" + '">공지</span>' + (cur.total > 1 ? '<span class="pb-pop-nav"><button type="button" class="pb-pop-arw" data-nav="-1" aria-label="이전 공지"' + (cur.pos === 1 ? ' disabled' : '') + '>‹</button><span class="pb-pop-cnt">' + cur.pos + ' / ' + cur.total + '</span><button type="button" class="pb-pop-arw" data-nav="1" aria-label="다음 공지"' + (cur.pos === cur.total ? ' disabled' : '') + '>›</button></span>' : '') + '</div><div class="pb-pop-t">' + esc(n.title) + '</div></div>';
   var bodyCls = n.img ? 'pb-pop-b pb-pop-img' : 'pb-pop-b';
   var body = n.img ? '<div class="' + bodyCls + '"><img src="' + n.img + '" alt="" data-act="img"></div>' : '<div class="' + bodyCls + '"><div class="' + "_editorContent_15px3_68" + ' ck-content">' + n.content + '</div></div>';
   var foot = '<div class="pb-pop-f">' + btn('오늘 하루 보지 않기', 'text', '" data-act="today') + '<span class="pb-pop-fr">' + btn('자세히 보기', '', '" data-act="detail') + btn('닫기', 'primary', '" data-act="close') + '</span></div>';
@@ -1280,6 +1284,7 @@ function drawPopup() {
   $('[data-act="today"]', box).onclick = function () { NT.popupAct('today'); };
   $('[data-act="close"]', box).onclick = function () { NT.popupAct('close'); };
   $('[data-act="detail"]', box).onclick = function () { NT.popupAct('img'); }; /* 이미지 누르기와 같음: 닫기 + 상세로 */
+  $$('[data-nav]', box).forEach(function (b) { b.onclick = function () { if (!b.disabled) NT.popNav(+b.getAttribute('data-nav')); }; }); /* 넘기기: 읽음 처리 없음 */
   document.body.appendChild(w);
 }
 </script></body></html>

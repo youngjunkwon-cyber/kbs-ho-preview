@@ -143,12 +143,18 @@ function saveNotice(D,id){
  return n;}
 function deleteNotice(id){var n=byId(id);if(n)n.deleted=true;}
 /* ===== HOST 접속(세션)과 팝업 ===== */
-function newSession(){var s=storeById(S.host.store);S.host.bannerHidden=false;var q=sortN(live().filter(function(n){return popupOk(n,s).ok;}));SESS={closed:{},queue:q.map(function(n){return n.id;}),snap:{},idx:0};q.forEach(function(n){SESS.snap[n.id]={title:n.title,content:n.content,img:n.img};});}
+function newSession(){var s=storeById(S.host.store);S.host.bannerHidden=false;var q=sortN(live().filter(function(n){return popupOk(n,s).ok;}));SESS={closed:{},queue:q.map(function(n){return n.id;}),snap:{},cur:q.length?q[0].id:null};q.forEach(function(n){SESS.snap[n.id]={title:n.title,content:n.content,img:n.img};});}
+/* 이번 접속에서 아직 닫지 않은 팝업(접속 때 정한 순서). 넘기기(‹ ›)는 이 안에서만 오가고 읽음 처리하지 않음 */
+function popOpen(){return SESS?SESS.queue.filter(function(id){return !SESS.closed[id];}):[];}
+function popCur(){var l=popOpen();if(!l.length)return null;if(l.indexOf(SESS.cur)<0)SESS.cur=l[0];return {id:SESS.cur,pos:l.indexOf(SESS.cur)+1,total:l.length};}
+function popNav(d){var l=popOpen(),i=l.indexOf(SESS.cur);if(l[i+d]!=null){SESS.cur=l[i+d];render();}}
+function popDismissAll(){if(SESS)SESS.queue.forEach(function(id){SESS.closed[id]=true;});}
 function popupAct(mode){
- var id=SESS.queue[SESS.idx];if(id==null)return;
+ var c=popCur();if(!c)return;var id=c.id,q=SESS.queue,i=q.indexOf(id);
  hostRead(id);SESS.closed[id]=true;
  if(mode==='today')DB.hide[S.host.store+':'+id]=today();
- SESS.idx++;
+ /* 닫은 뒤에는 뒤쪽 팝업, 없으면 앞쪽 팝업 */
+ SESS.cur=q.slice(i+1).filter(function(x){return !SESS.closed[x];})[0]||q.slice(0,i).reverse().filter(function(x){return !SESS.closed[x];})[0]||null;
  if(mode==='img'){S.host.view='detail';S.host.detail=id;}
  render();}
 /* ===== 렌더 ===== */
@@ -167,7 +173,7 @@ function render(){
  ['BO','HOST'].forEach(function(s){frameOf(s).classList.toggle('on',S.surf===s);});
  ['BO','HOST'].forEach(function(s){var w=frameOf(s).contentWindow;if(w&&typeof w.draw==='function')w.draw();});
 }
-window.NT={get DB(){return DB;},get S(){return S;},get sess(){return SESS;},CATS:CATS,today:today,storeById:storeById,byId:byId,liveStores:liveStores,
+window.NT={get DB(){return DB;},get S(){return S;},get sess(){return SESS;},popCur:popCur,popNav:popNav,popDismissAll:popDismissAll,CATS:CATS,today:today,storeById:storeById,byId:byId,liveStores:liveStores,
  rawById:rawById,inTarget:inTarget,viewable:viewable,popupOk:popupOk,hostList:hostList,bannerList:bannerList,isRead:isRead,markRead:markRead,hostRead:hostRead,expected:expected,
  boList:boList,targetLabel:targetLabel,targetDetail:targetDetail,popupLabel:popupLabel,draftOf:draftOf,validate:validate,saveNotice:saveNotice,deleteNotice:deleteNotice,
  popupAct:popupAct,newSession:newSession,render:render,sampleImg:sampleImg};
