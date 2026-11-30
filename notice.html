@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>HOST 공지 팝업·노출 대상 시안 | K-Beauty Station</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Pretendard,"Noto Sans KR","Malgun Gothic",sans-serif;font-size:12px;background:#fff;overflow:hidden}
+#app{height:100vh;display:flex;flex-direction:column}
+#sw{min-height:36px;flex:none;flex-wrap:wrap;row-gap:4px;padding:6px 12px;background:#1f1f1f;color:#ddd;display:flex;align-items:center;gap:6px;font-size:11.5px}
+#sw b{color:#fff;margin-right:4px;white-space:nowrap}
+#sw .s{height:24px;padding:0 10px;border:1px solid #444;border-radius:4px;background:transparent;color:#ccc;cursor:pointer;font:inherit;white-space:nowrap}
+#sw .s.on{background:#fff;color:#111;border-color:#fff;font-weight:700}
+#sw .s:disabled{opacity:.35;cursor:default}
+#sw .sp{flex:1}
+#sw .g{display:flex;align-items:center;gap:4px;padding-left:8px;margin-left:2px;border-left:1px solid #444;white-space:nowrap}
+#sw select,#sw input[type=date]{height:24px;background:#2b2b2b;color:#eee;border:1px solid #444;border-radius:4px;font:inherit;padding:0 4px;color-scheme:dark}
+#sw label{display:flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap}
+#frames{flex:1;min-height:0;position:relative}
+#frames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:#fff}
+#frames iframe.on{display:block}
+</style>
+</head>
+<body>
+<div id="app"><div id="sw"></div><div id="frames">
+<iframe id="f-BO" src="nt-bo.html" title="운영사"></iframe>
+<iframe id="f-HOST" src="nt-host.html" title="입점사"></iframe>
+</div></div>
+<script>
+'use strict';
+/* HOST 공지 팝업·노출 대상 시안. 공지 등록(BO)·공지 목록·상세·띠배너(HOST)는 STG 실화면, 노출 대상·팝업만 새로 더함. PRD v0.3 */
+var CATS=['피부과','성형외과','치과','헤어/메이크업','에스테틱','K-쇼핑','스튜디오','메디컬체크','안과'];
+var LANGS6='중국어(간체), 영어, 중국어(번체), 일본어, 인도네시아어, 몽골어';
+/* STG 스토어 이름 · 카테고리(어드민 스토어 정보 관리, 2026-11-30 읽기). 시안은 이 중 일부만 씀 */
+var STORE_SEED=[[9,'아비쥬 명동점','피부과'],[219,'셀린의원 명동','피부과'],[202,'올의원','피부과'],[194,'크크서울의원','피부과'],[185,'제로클리닉','피부과'],[179,'강남다움의원','피부과'],[175,'카인드글로벌의원','피부과','private'],
+ [188,'아이호성형외과','성형외과'],[177,'밴스성형외과','성형외과'],[174,'온유성형외과','성형외과'],[154,'우리성형외과','성형외과'],[187,'오른치과','치과'],
+ [206,'청담본샵 seoul','헤어/메이크업'],[205,'어네프','헤어/메이크업'],[200,'준오헤어압구정로데오1호점','헤어/메이크업'],[197,'준오헤어 강남역화이트점','헤어/메이크업'],[193,'키치타미','헤어/메이크업'],[220,'도심','헤어/메이크업'],
+ [160,'하이스파','에스테틱'],[159,'루온에스테틱','에스테틱'],[158,'스파더원','에스테틱'],[148,'더풋샵 신사가로수길점','에스테틱'],[201,'피오라엘 테라피','에스테틱','private'],
+ [209,'라인영약국','K-쇼핑'],[208,'미미라인 동대문','K-쇼핑'],[207,'미미라인 명동점','K-쇼핑'],[204,'S2ND','K-쇼핑'],[232,'다비치안경 남양주다산점','K-쇼핑'],[231,'다비치안경 발산역점','K-쇼핑'],
+ [161,'컬러홀릭 명동점','스튜디오'],[156,'무드컬렉트 강남','스튜디오'],[155,'무드컬렉트 성수','스튜디오'],[198,'컬러윙스','스튜디오','private'],
+ [166,'고대안암병원','메디컬체크'],[165,'순천향대병원','메디컬체크'],[163,'한신메디피아','메디컬체크'],[162,'강남 KMI','메디컬체크']];
+var TODAY0='2026-12-01';
+/* 예시 팝업 이미지(가로 1120 · 세로 1400, 캔버스로 그림) */
+function sampleImg(kind){
+ var c=document.createElement('canvas');c.width=1120;c.height=kind==='long'?2600:1400;var g=c.getContext('2d');
+ var grd=g.createLinearGradient(0,0,0,c.height);grd.addColorStop(0,'#fde3ea');grd.addColorStop(1,'#f7b8c8');g.fillStyle=grd;g.fillRect(0,0,c.width,c.height);
+ g.fillStyle='#e8547a';g.font='bold 64px sans-serif';g.textAlign='center';g.fillText('K-Beauty Station',560,220);
+ g.fillStyle='#3a1d26';g.font='bold 110px sans-serif';g.fillText(kind==='long'?'입점사 가이드':'연말 프로모션',560,520);g.fillText(kind==='long'?'업데이트':'참여 모집',560,660);
+ g.font='54px sans-serif';g.fillText(kind==='long'?'세로로 긴 이미지 예시':'12월 1일 ~ 12월 31일',560,860);
+ g.fillStyle='#fff';g.fillRect(260,1040,600,140);g.fillStyle='#e8547a';g.font='bold 56px sans-serif';g.fillText('자세히 보기',560,1130);
+ if(kind==='long'){for(var i=0;i<6;i++){g.fillStyle='rgba(255,255,255,.7)';g.fillRect(120,1300+i*210,880,160);g.fillStyle='#3a1d26';g.font='48px sans-serif';g.fillText('안내 '+(i+1),560,1400+i*210);}}
+ return c.toDataURL('image/png');
+}
+var C1='<p>결제 시스템 안정화를 위해 아래 일정에 점검이 진행됩니다.</p><p>· 일시: 2026년 12월 3일(목) 02:00 ~ 05:00<br>· 영향: 점검 시간 동안 예약 접수와 상담 신청이 잠시 멈춥니다.</p><p>점검이 끝나면 자동으로 다시 열립니다. 이용에 참고해 주세요.</p>';
+var C2='<p>K-Beauty Station 연말 프로모션에 참여할 스토어를 모집합니다.</p><p>· 기간: 2026년 12월 1일 ~ 12월 31일<br>· 대상: 피부과, 성형외과<br>· 신청: 담당 매니저에게 회신</p>';
+var C3='<p>헤어/메이크업 스토어의 예약 시간 설정 화면이 바뀌었습니다. 시술 시간이 긴 메뉴도 한 번에 받을 수 있습니다.</p>';
+var C4='<p>12월 광고 상품(메인 배너, 검색 상단 노출) 신청을 받습니다.</p><p><a href="https://www.k-beautystation.com">광고 상품 소개 보기</a></p>';
+var C5='<p>11월 정산은 12월 10일에 진행됩니다.</p>';
+var C6='<p>스토어 칼럼 작성 가이드를 새로 정리했습니다.</p>';
+var C7='<p>메디컬체크 제휴 병원 대상 안내입니다. 건강검진 예약 문의 응대 방법을 확인해 주세요.</p>';
+var CL='<p>긴 본문 예시입니다.</p>'+Array.apply(null,Array(24)).map(function(_,i){return '<p>'+(i+1)+'. 운영 정책 안내 문단입니다. 본문이 길면 팝업 안 내용 영역에서만 스크롤됩니다.</p>';}).join('');
+function seedNotices(){
+ /* [id, 제목, 상태, 고정, 게시기간, 등록일, 내용, 보낼대상{all,cats,stores}, 제외, 팝업, 팝업기간, 이미지] */
+ var A=[
+  [1,'[필독] 12월 결제 시스템 점검 안내','게시중',true,null,'2026-11-28',C1,{all:true},[],true,['2026-12-01','2026-12-03'],null],
+  [2,'연말 프로모션 참여 스토어 모집','게시중',false,['2026-11-30','2026-12-31'],'2026-11-29',C2,{all:false,cats:['피부과','성형외과']},[],true,['2026-12-01','2026-12-07'],'IMG'],
+  [3,'헤어/메이크업 예약 시간 설정 화면 변경','게시중',false,null,'2026-11-27',C3,{all:false,cats:['헤어/메이크업'],stores:[9]},[],false,null,null],
+  [4,'12월 광고 상품 신청 안내','게시중',false,null,'2026-11-20',C4,{all:true},[219,202,206],true,['2026-11-20','2026-11-25'],null],
+  [5,'11월 정산 일정 안내','숨김',false,null,'2026-11-15',C5,{all:true},[],false,null,null],
+  [6,'스토어 칼럼 작성 가이드','게시중',false,['2026-11-01','2026-11-30'],'2026-11-10',C6,{all:true},[],false,null,null],
+  [7,'메디컬체크 제휴 안내','게시중',false,null,'2026-11-25',C7,{all:false,cats:['메디컬체크']},[],false,null,null]
+ ];
+ return A.map(function(a){return {id:a[0],no:a[0],title:a[1],status:a[2],pin:a[3],period:a[4],created:a[5],content:a[6],tgt:{all:!!a[7].all,cats:a[7].cats||[],stores:a[7].stores||[]},exc:a[8],popup:a[9],pp:a[10],img:a[11]==='IMG'?sampleImg():null,deleted:false};});
+}
+var DB,S,SESS;
+function freshDB(){DB={today:TODAY0,stores:STORE_SEED.map(function(s){return {id:s[0],name:s[1],cat:s[2],vis:s[3]||'public',deleted:false,langs:LANGS6};}),notices:seedNotices(),reads:{},hide:{},seq:7};}
+function freshState(){return {surf:'BO',mark:false,bo:{view:'list',editId:null,draft:null,errs:{},filt:{},applied:{},modal:null},host:{store:9,view:'dash',detail:null}};}
+/* ===== 판정(순수 함수) ===== */
+function today(){return DB.today;}
+function storeById(id){return DB.stores.filter(function(s){return s.id===+id;})[0]||null;}
+function byId(id){return DB.notices.filter(function(n){return n.id===+id&&!n.deleted;})[0]||null;}
+function rawById(id){return DB.notices.filter(function(n){return n.id===+id;})[0]||null;}
+function liveStores(){return DB.stores.filter(function(s){return !s.deleted;});}
+/* 노출 대상: 보낼 대상(전체 / 카테고리 OR 스토어)에 들고, 제외 스토어에 없음 */
+function inTarget(n,s){if(!s||s.deleted)return false;var inc=n.tgt.all||n.tgt.cats.indexOf(s.cat)>=0||n.tgt.stores.indexOf(s.id)>=0;return inc&&n.exc.indexOf(s.id)<0;}
+function inRange(r,d){return !r||(d>=r[0]&&d<=r[1]);}
+/* 볼 수 있는 공지 = 게시중 + 게시기간 안 + 노출 대상 */
+function viewable(n,s){var c=[['게시중',n.status==='게시중'],['게시기간 안',inRange(n.period,today())],['노출 대상',inTarget(n,s)]];return {ok:!n.deleted&&c.every(function(x){return x[1];}),conds:c};}
+function popupOk(n,s){var v=viewable(n,s),c=v.conds.concat([['팝업 사용',!!n.popup],['팝업 기간 안',!!n.pp&&inRange(n.pp,today())],['오늘 하루 보지 않기 아님',DB.hide[n.id]!==today()]]);return {ok:!n.deleted&&c.every(function(x){return x[1];}),conds:c};}
+function sortN(l){return l.slice().sort(function(a,b){if(a.pin!==b.pin)return a.pin?-1:1;if(a.created!==b.created)return a.created<b.created?1:-1;return b.id-a.id;});}
+function live(){return DB.notices.filter(function(n){return !n.deleted;});}
+function isRead(id,sid){return !!(DB.reads[sid]&&DB.reads[sid][id]);}
+function markRead(id,sid){(DB.reads[sid]=DB.reads[sid]||{})[id]=true;}
+function hostList(sid){var s=storeById(sid);return sortN(live().filter(function(n){return viewable(n,s).ok;}));}
+function bannerList(sid){return hostList(sid).filter(function(n){return !isRead(n.id,sid);});}
+function expected(D){var n={tgt:{all:D.tgtAll,cats:D.cats,stores:D.stores},exc:D.exc};return liveStores().filter(function(s){return inTarget(n,s);});}
+/* ===== BO 목록 ===== */
+function boList(f){f=f||{};return live().slice().sort(function(a,b){return b.no-a.no;}).filter(function(n){
+ if(f.st&&n.status!==f.st)return false;if(f.pin&&(n.pin?'고정':'일반')!==f.pin)return false;
+ if(f.pop&&(n.popup?'사용':'미사용')!==f.pop)return false;
+ if(f.store&&!inTarget(n,storeById(f.store)))return false;
+ if(f.q&&n.title.indexOf(f.q)<0)return false;return true;});}
+function liveIds(ids){return ids.filter(function(id){var s=storeById(id);return s&&!s.deleted;});}
+function targetLabel(n){
+ var exc=liveIds(n.exc).length,ex=exc?' (제외 '+exc+'곳)':'';
+ if(n.tgt.all)return '전체'+ex;
+ var cats=n.tgt.cats,st=liveIds(n.tgt.stores).length,parts=[];
+ if(cats.length)parts.push(cats.length>2?cats.slice(0,2).join(', ')+' 외 '+(cats.length-2)+'개':cats.join(', '));
+ if(st||!cats.length)parts.push('스토어 '+st+'곳');
+ return parts.join(' + ')+ex;
+}
+function names(ids){return liveIds(ids).map(function(id){return storeById(id).name;}).join(', ');}
+function targetDetail(n){
+ var h=[];
+ if(n.tgt.all)h.push('<b>보낼 대상</b> 전체');
+ else{if(n.tgt.cats.length)h.push('<b>카테고리</b> '+n.tgt.cats.join(', '));if(liveIds(n.tgt.stores).length)h.push('<b>스토어</b> '+names(n.tgt.stores));}
+ if(liveIds(n.exc).length)h.push('<b>제외 스토어</b> '+names(n.exc));
+ return h.join('<br>');
+}
+function popupLabel(n){if(!n.popup||!n.pp)return '';return n.pp[0]+' ~ '+n.pp[1]+(n.pp[1]<today()?' (종료)':'');}
+function draftOf(id){var n=id?byId(id):null;
+ if(!n)return {title:'',status:'게시중',pin:false,periodOn:false,period:null,content:'',tgtAll:true,cats:[],stores:[],exc:[],popup:false,pp:null,img:null};
+ return {title:n.title,status:n.status,pin:n.pin,periodOn:!!n.period,period:n.period?n.period.slice():null,content:n.content,tgtAll:n.tgt.all,cats:n.tgt.cats.slice(),stores:n.tgt.stores.slice(),exc:n.exc.slice(),popup:n.popup,pp:n.pp?n.pp.slice():null,img:n.img};}
+function validate(D){var e={};
+ if(D.periodOn&&!D.period)e.period='기간을 선택해 주세요.';
+ if(!D.tgtAll&&!D.cats.length&&!liveIds(D.stores).length)e.tgt='보낼 대상을 선택해 주세요.';
+ else if(!expected(D).length)e.exp='노출될 스토어가 없습니다. 보낼 대상과 제외 스토어를 확인해 주세요.';
+ if(D.popup){if(!D.pp)e.pp='팝업 기간을 선택해 주세요.';else if(D.periodOn&&D.period&&(D.pp[0]<D.period[0]||D.pp[1]>D.period[1]))e.pp='팝업 기간은 게시기간 안에서만 설정할 수 있습니다.';}
+ return e;}
+function saveNotice(D,id){
+ var n=id?byId(id):null;
+ if(!n){DB.seq++;n={id:DB.seq,no:DB.seq,created:today(),deleted:false};DB.notices.push(n);}
+ n.title=D.title||'(제목 없음)';n.status=D.status;n.pin=D.pin;n.period=D.periodOn?D.period:null;n.content=D.content||'<p></p>';
+ n.tgt={all:D.tgtAll,cats:D.tgtAll?[]:D.cats.slice(),stores:D.tgtAll?[]:D.stores.slice()};n.exc=D.exc.slice();n.popup=D.popup;n.pp=D.popup?D.pp:null;n.img=D.popup?D.img:null;
+ return n;}
+function deleteNotice(id){var n=byId(id);if(n)n.deleted=true;}
+/* ===== HOST 접속(세션)과 팝업 ===== */
+function newSession(){var s=storeById(S.host.store);SESS={closed:{},queue:sortN(live().filter(function(n){return popupOk(n,s).ok;})).map(function(n){return n.id;}),idx:0};}
+function popupAct(mode){
+ var id=SESS.queue[SESS.idx];if(id==null)return;
+ markRead(id,S.host.store);SESS.closed[id]=true;
+ if(mode==='today')DB.hide[id]=today();
+ SESS.idx++;
+ if(mode==='img'){S.host.view='detail';S.host.detail=id;}
+ render();}
+/* ===== 렌더 ===== */
+function storeOpts(){return liveStores().map(function(s){return '<option value="'+s.id+'"'+(s.id===S.host.store?' selected':'')+'>'+s.name+' ('+s.cat+')</option>';}).join('');}
+function swHTML(){
+ return '<b>HOST 공지 팝업·노출 대상 시안</b>'+['BO','HOST'].map(function(x){return '<button class="s'+(S.surf===x?' on':'')+'" data-surf="'+x+'">'+{BO:'운영사 (BO)',HOST:'입점사 (HOST)'}[x]+'</button>';}).join('')
+  +'<span class="g">HOST 로그인 스토어 <select data-sw="store">'+storeOpts()+'</select></span>'
+  +'<span class="g"><button class="s" data-sw="relogin">HOST 새로 접속</button><button class="s" data-sw="clearhide">브라우저 기록 지우기</button></span>'
+  +'<span class="g">오늘 <input type="date" data-sw="today" value="'+DB.today+'"></span>'
+  +'<span class="sp"></span><label><input type="checkbox" data-sw="mark"'+(S.mark?' checked':'')+'>이번에 추가한 요소 표시</label>';
+}
+function frameOf(s){return document.getElementById('f-'+s);}
+function render(){
+ document.getElementById('sw').innerHTML=swHTML();
+ ['BO','HOST'].forEach(function(s){frameOf(s).classList.toggle('on',S.surf===s);});
+ ['BO','HOST'].forEach(function(s){var w=frameOf(s).contentWindow;if(w&&typeof w.draw==='function')w.draw();});
+}
+window.NT={get DB(){return DB;},get S(){return S;},get sess(){return SESS;},CATS:CATS,today:today,storeById:storeById,byId:byId,liveStores:liveStores,
+ rawById:rawById,inTarget:inTarget,viewable:viewable,popupOk:popupOk,hostList:hostList,bannerList:bannerList,isRead:isRead,markRead:markRead,expected:expected,
+ boList:boList,targetLabel:targetLabel,targetDetail:targetDetail,popupLabel:popupLabel,draftOf:draftOf,validate:validate,saveNotice:saveNotice,deleteNotice:deleteNotice,
+ popupAct:popupAct,newSession:newSession,render:render,sampleImg:sampleImg};
+/* 검수 콘솔이 쓰는 전역 */
+window.render=render;
+Object.defineProperty(window,'STATE',{get:function(){return S;}});
+Object.defineProperty(window,'DBX',{get:function(){return DB;}});
+Object.defineProperty(window,'SESSX',{get:function(){return SESS;}});
+window.go=function(surf){S.surf=surf;render();};
+window.frameDoc=function(s){return frameOf(s||S.surf).contentDocument;};
+window.frameWin=function(s){return frameOf(s||S.surf).contentWindow;};
+window.resetDB=function(){freshDB();S=freshState();newSession();render();};
+/* 검수용: HOST 화면 열기(새 접속 여부 선택) */
+window.hostOpen=function(store,view,relogin){if(store)S.host.store=store;S.host.view=view||'dash';S.host.detail=null;S.surf='HOST';if(relogin!==false)newSession();render();};
+window.boOpen=function(view,id){S.surf='BO';S.bo.view=view||'list';S.bo.editId=id||null;S.bo.errs={};S.bo.modal=null;S.bo.draft=view==='form'?draftOf(id):null;render();};
+document.addEventListener('click',function(e){var t=e.target.closest('[data-surf]');if(t){S.surf=t.getAttribute('data-surf');render();return;}
+ var w=e.target.closest('[data-sw]');if(!w)return;var k=w.getAttribute('data-sw');
+ if(k==='relogin'){newSession();S.host.view='dash';S.host.detail=null;S.surf='HOST';render();}
+ if(k==='clearhide'){DB.hide={};render();}});
+document.addEventListener('change',function(e){var t=e.target,k=t.getAttribute('data-sw');
+ if(k==='mark'){S.mark=t.checked;render();}
+ if(k==='store'){S.host.store=+t.value;S.host.view='dash';S.host.detail=null;newSession();S.surf='HOST';render();}
+ if(k==='today'&&t.value){DB.today=t.value;render();}});
+freshDB();S=freshState();newSession();
+/* 두 화면이 다 뜬 뒤 그린다 */
+var READY=0;['BO','HOST'].forEach(function(s){frameOf(s).addEventListener('load',function(){READY++;render();});});
+render();
+</script>
+</body>
+</html>
