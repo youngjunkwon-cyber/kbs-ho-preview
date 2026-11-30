@@ -72,7 +72,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       <button class="btn" id="widen">체크리스트 넓게</button>
       <button class="btn" id="newwin">새 창</button>
     </div>
-    <iframe id="prev" src="bo-operating-hours.html"></iframe>
+    <iframe id="prev" src="bo-operating-hours.html?v=20261130"></iframe>
   </div>
   <div class="right" id="right">
     <div class="top">
@@ -289,7 +289,7 @@ document.querySelectorAll('[data-f]').forEach(function(b){ b.addEventListener('c
 document.getElementById('reload').addEventListener('click',function(){ frame.contentWindow.location.reload(); });
 document.getElementById('resetPrev').addEventListener('click',function(){ runInPreview('',true); });
 document.getElementById('widen').addEventListener('click',function(){ document.getElementById('right').classList.toggle('wide'); });
-document.getElementById('newwin').addEventListener('click',function(){ window.open('bo-operating-hours.html','_blank'); });
+document.getElementById('newwin').addEventListener('click',function(){ window.open('bo-operating-hours.html?v=20261130','_blank'); });
 function resultText(){ var out=[]; var all=allCases(); var P=0,F=0;
  out.push('운영시간 설정 시안 검수 결과 ('+new Date().toLocaleString('ko-KR')+')');
  GROUPS.forEach(function(g){ var lines=[]; g[1].forEach(function(c){ var r=REC[c[0]]||{}; if(r.s==='pass')P++; if(r.s==='fail')F++; if(r.s||r.m){ lines.push('  '+c[0]+' '+(r.s==='pass'?'통과':r.s==='fail'?'실패':'미확인')+' '+c[1]+(r.m?'\n     메모: '+r.m.replace(/\n/g,'\n     '):'')); } });
