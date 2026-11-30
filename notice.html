@@ -77,7 +77,7 @@ function seedNotices(){
 }
 var DB,S,SESS;
 function freshDB(){DB={today:TODAY0,stores:STORE_SEED.map(function(s){return {id:s[0],name:s[1],cat:s[2],vis:s[3]||'public',deleted:false,langs:LANGS6};}),notices:seedNotices(),reads:{},hide:{},seq:7};}
-function freshState(){return {surf:'BO',mark:false,bo:{view:'list',editId:null,draft:null,errs:{},filt:{},applied:{},modal:null},host:{store:9,view:'dash',detail:null}};}
+function freshState(){return {surf:'BO',mark:false,bo:{view:'list',editId:null,draft:null,errs:{},filt:{},applied:{},modal:null},host:{store:9,view:'dash',detail:null,auto:false,bannerHidden:false}};}
 /* ===== 판정(순수 함수) ===== */
 function today(){return DB.today;}
 function storeById(id){return DB.stores.filter(function(s){return s.id===+id;})[0]||null;}
@@ -94,6 +94,8 @@ function sortN(l){return l.slice().sort(function(a,b){if(a.pin!==b.pin)return a.
 function live(){return DB.notices.filter(function(n){return !n.deleted;});}
 function isRead(id,sid){return !!(DB.reads[sid]&&DB.reads[sid][id]);}
 function markRead(id,sid){(DB.reads[sid]=DB.reads[sid]||{})[id]=true;}
+/* HOST 화면에서 일어나는 확인 처리: BO 자동 로그인 접속이면 기록하지 않음 */
+function hostRead(id){if(!S.host.auto)markRead(id,S.host.store);}
 function hostList(sid){var s=storeById(sid);return sortN(live().filter(function(n){return viewable(n,s).ok;}));}
 function bannerList(sid){return hostList(sid).filter(function(n){return !isRead(n.id,sid);});}
 function expected(D){var n={tgt:{all:D.tgtAll,cats:D.cats,stores:D.stores},exc:D.exc};return liveStores().filter(function(s){return inTarget(n,s);});}
@@ -138,10 +140,10 @@ function saveNotice(D,id){
  return n;}
 function deleteNotice(id){var n=byId(id);if(n)n.deleted=true;}
 /* ===== HOST 접속(세션)과 팝업 ===== */
-function newSession(){var s=storeById(S.host.store);SESS={closed:{},queue:sortN(live().filter(function(n){return popupOk(n,s).ok;})).map(function(n){return n.id;}),idx:0};}
+function newSession(){var s=storeById(S.host.store);S.host.bannerHidden=false;SESS={closed:{},queue:sortN(live().filter(function(n){return popupOk(n,s).ok;})).map(function(n){return n.id;}),idx:0};}
 function popupAct(mode){
  var id=SESS.queue[SESS.idx];if(id==null)return;
- markRead(id,S.host.store);SESS.closed[id]=true;
+ hostRead(id);SESS.closed[id]=true;
  if(mode==='today')DB.hide[id]=today();
  SESS.idx++;
  if(mode==='img'){S.host.view='detail';S.host.detail=id;}
@@ -151,6 +153,7 @@ function storeOpts(){return liveStores().map(function(s){return '<option value="
 function swHTML(){
  return '<b>HOST 공지 팝업·노출 대상 시안</b>'+['BO','HOST'].map(function(x){return '<button class="s'+(S.surf===x?' on':'')+'" data-surf="'+x+'">'+{BO:'운영사 (BO)',HOST:'입점사 (HOST)'}[x]+'</button>';}).join('')
   +'<span class="g">HOST 로그인 스토어 <select data-sw="store">'+storeOpts()+'</select></span>'
+  +'<span class="g">접속 방식 <select data-sw="auto"><option value="0"'+(S.host.auto?'':' selected')+'>입점사 로그인</option><option value="1"'+(S.host.auto?' selected':'')+'>BO 자동 로그인</option></select></span>'
   +'<span class="g"><button class="s" data-sw="relogin">HOST 새로 접속</button><button class="s" data-sw="clearhide">브라우저 기록 지우기</button></span>'
   +'<span class="g">오늘 <input type="date" data-sw="today" value="'+DB.today+'"></span>'
   +'<span class="sp"></span><label><input type="checkbox" data-sw="mark"'+(S.mark?' checked':'')+'>이번에 추가한 요소 표시</label>';
@@ -162,7 +165,7 @@ function render(){
  ['BO','HOST'].forEach(function(s){var w=frameOf(s).contentWindow;if(w&&typeof w.draw==='function')w.draw();});
 }
 window.NT={get DB(){return DB;},get S(){return S;},get sess(){return SESS;},CATS:CATS,today:today,storeById:storeById,byId:byId,liveStores:liveStores,
- rawById:rawById,inTarget:inTarget,viewable:viewable,popupOk:popupOk,hostList:hostList,bannerList:bannerList,isRead:isRead,markRead:markRead,expected:expected,
+ rawById:rawById,inTarget:inTarget,viewable:viewable,popupOk:popupOk,hostList:hostList,bannerList:bannerList,isRead:isRead,markRead:markRead,hostRead:hostRead,expected:expected,
  boList:boList,targetLabel:targetLabel,targetDetail:targetDetail,popupLabel:popupLabel,draftOf:draftOf,validate:validate,saveNotice:saveNotice,deleteNotice:deleteNotice,
  popupAct:popupAct,newSession:newSession,render:render,sampleImg:sampleImg};
 /* 검수 콘솔이 쓰는 전역 */
@@ -175,7 +178,7 @@ window.frameDoc=function(s){return frameOf(s||S.surf).contentDocument;};
 window.frameWin=function(s){return frameOf(s||S.surf).contentWindow;};
 window.resetDB=function(){freshDB();S=freshState();newSession();render();};
 /* 검수용: HOST 화면 열기(새 접속 여부 선택) */
-window.hostOpen=function(store,view,relogin){if(store)S.host.store=store;S.host.view=view||'dash';S.host.detail=null;S.surf='HOST';if(relogin!==false)newSession();render();};
+window.hostOpen=function(store,view,relogin,auto){if(store)S.host.store=store;S.host.auto=!!auto;S.host.view=view||'dash';S.host.detail=null;S.surf='HOST';if(relogin!==false)newSession();render();};
 window.boOpen=function(view,id){S.surf='BO';S.bo.view=view||'list';S.bo.editId=id||null;S.bo.errs={};S.bo.modal=null;S.bo.draft=view==='form'?draftOf(id):null;render();};
 document.addEventListener('click',function(e){var t=e.target.closest('[data-surf]');if(t){S.surf=t.getAttribute('data-surf');render();return;}
  var w=e.target.closest('[data-sw]');if(!w)return;var k=w.getAttribute('data-sw');
@@ -184,6 +187,7 @@ document.addEventListener('click',function(e){var t=e.target.closest('[data-surf
 document.addEventListener('change',function(e){var t=e.target,k=t.getAttribute('data-sw');
  if(k==='mark'){S.mark=t.checked;render();}
  if(k==='store'){S.host.store=+t.value;S.host.view='dash';S.host.detail=null;newSession();S.surf='HOST';render();}
+ if(k==='auto'){S.host.auto=t.value==='1';S.host.view='dash';S.host.detail=null;newSession();S.surf='HOST';render();}
  if(k==='today'&&t.value){DB.today=t.value;render();}});
 freshDB();S=freshState();newSession();
 /* 두 화면이 다 뜬 뒤 그린다 */

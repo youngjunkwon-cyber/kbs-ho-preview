@@ -1185,7 +1185,7 @@ function draw() {
   window.scrollTo(0, 0);
 }
 window.draw = draw;
-function go(v, id) { H.view = v; H.detail = id || null; if (v === 'detail') NT.markRead(id, H.store); NT.render(); }
+function go(v, id) { H.view = v; H.detail = id || null; if (v === 'detail') NT.hostRead(id); NT.render(); }
 window.hostGo = go;
 function menu(r) {
   $$('.ant-menu-item', r).forEach(function (li) {
@@ -1200,7 +1200,7 @@ function menu(r) {
 function drawDash() {
   var r = tpl('n_h_dash'), sec = $('section[class*="_banner_"]', r);
   var list = NT.bannerList(H.store);
-  if (!list.length) { sec.remove(); return r; }
+  if (!list.length || H.bannerHidden) { sec.remove(); return r; }
   var n = list[0];
   $('strong[class*="_title_"]', sec).textContent = n.title;
   var more = $('button[class*="_actionButton_"]', sec);
@@ -1209,7 +1209,8 @@ function drawDash() {
   $('[class*="_content_"]', sec).style.cursor = 'pointer';
   $('[class*="_content_"]', sec).onclick = function () { go('detail', n.id); };
   var x = $('button[class*="_closeButton_"]', sec); mark(x);
-  x.onclick = function (e) { e.stopPropagation(); NT.markRead(n.id, H.store); NT.render(); };
+  /* 입점사 로그인: 확인 처리 후 다음 공지로. BO 자동 로그인: 확인 처리 없이 이번 접속 동안만 숨김 */
+  x.onclick = function (e) { e.stopPropagation(); if (H.auto) H.bannerHidden = true; else NT.hostRead(n.id); NT.render(); };
   return r;
 }
 function drawList() {
