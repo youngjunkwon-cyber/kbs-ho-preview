@@ -2392,6 +2392,14 @@ td.pb-pop-cell{white-space:nowrap}
 .pb-mdd-i{padding:5px 12px;border-radius:4px;cursor:pointer}
 .pb-mdd-i:hover{background:rgba(0,0,0,.04)}
 .pb-mdd-i .ant-checkbox-wrapper{pointer-events:none}
+/* 팝업 이미지 업로드 창(BO 실화면 이미지 업로드 창 모양: 화면을 거의 채우는 큰 창) */
+.pb-imgm{width:calc(100vw - 80px) !important;max-width:1630px;top:30px !important}
+.pb-imgm .ant-modal-body{min-height:calc(100vh - 200px);display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.pb-imgm-sub{font-size:13px;color:rgba(0,0,0,.45);margin-top:-8px}
+.pb-imgm-desc{font-size:14px;color:rgba(0,0,0,.88)}
+.pb-imgm-prev{align-self:stretch;display:flex;justify-content:center;padding-top:8px}
+.pb-imgm-prev img{max-width:560px;width:100%;height:auto;display:block;border:1px solid #f0f0f0}
+.pb-imgm-empty{color:rgba(0,0,0,.45);font-size:14px;padding-top:110px}
 </style></head>
 <body><div id="app"></div>
 <template id="T_n_b_list">
@@ -2678,10 +2686,10 @@ function drawForm() {
   var tgtInner = radioGroup('tgt', [['all', '전체'], ['sel', '선택']], D.tgtAll ? 'all' : 'sel');
   if (!D.tgtAll) {
     tgtInner += '<div class="pb-sub"><div class="pb-sub-row"><span class="pb-sub-l">카테고리</span><div class="pb-cats">' + NT.CATS.map(function (c) { return checkbox(c, D.cats.indexOf(c) >= 0, false, 'data-cat="' + c + '"'); }).join('') + '</div></div>'
-      + '<div class="pb-sub-row"><span class="pb-sub-l">스토어</span>' + storeBox('inc', D.stores) + '</div></div>';
+      + '<div class="pb-sub-row"><span class="pb-sub-l">스토어</span>' + storeBox('inc', D.stores) + '</div>'
+      + '<div class="pb-sub-row"><span class="pb-sub-l">제외 스토어</span>' + storeBox('exc', D.exc) + '</div></div>';
   }
   var html = formItem('보낼 대상', true, tgtInner, E.tgt)
-    + formItem('제외 스토어', false, storeBox('exc', D.exc))
     + '<div class="pb-exp' + (exp.length ? '' : ' pb-exp-zero') + '">예상 노출 스토어 <a data-act="exp">' + exp.length + '곳</a></div>'
     + (E.exp ? '<div class="pb-err" style="margin:-8px 0 16px">' + esc(E.exp) + '</div>' : '')
     + '<div class="pb-hr"></div>'
@@ -2690,7 +2698,7 @@ function drawForm() {
     + (D.popup ? formItem('팝업 이미지', false, imgField(D.img), E.img) : '');
   blk.innerHTML = html;
   /* 이벤트 */
-  $$('[data-radio="tgt"] label', blk).forEach(function (l) { l.onclick = function (e) { e.preventDefault(); var all = l.getAttribute('data-val') === 'all'; if (all === D.tgtAll) return; D.tgtAll = all; D.cats = []; D.stores = []; delete E.tgt; delete E.exp; redraw(); }; });
+  $$('[data-radio="tgt"] label', blk).forEach(function (l) { l.onclick = function (e) { e.preventDefault(); var all = l.getAttribute('data-val') === 'all'; if (all === D.tgtAll) return; D.tgtAll = all; D.cats = []; D.stores = []; D.exc = []; delete E.tgt; delete E.exp; redraw(); }; });
   $$('[data-cat]', blk).forEach(function (l) { l.onclick = function (e) { e.preventDefault(); var c = l.getAttribute('data-cat'), i = D.cats.indexOf(c); if (i >= 0) D.cats.splice(i, 1); else D.cats.push(c); delete E.tgt; delete E.exp; redraw(); }; });
   $$('.pb-sbox', blk).forEach(function (bx) {
     var k = bx.getAttribute('data-box');
@@ -2704,13 +2712,7 @@ function drawForm() {
   $('[data-act="popup"]', blk).onclick = function () { D.popup = !D.popup; if (!D.popup) { D.pp = null; D.img = null; delete E.pp; delete E.img; } redraw(); };
   var ppk = $('.pb-pp .ant-picker', blk);
   if (ppk) ppk.onclick = function () { var lim = D.periodOn && D.period ? D.period : null; rangePicker(ppk, { value: D.pp, min: lim ? lim[0] : null, max: lim ? lim[1] : null, onPick: function (v) { D.pp = v; delete E.pp; redraw(); } }); };
-  var up = $('[data-act="up"]', blk), file = $('input[type=file]', blk);
-  if (up) up.onclick = function () { file.click(); };
-  if (file) file.onchange = function () {
-    var f = file.files[0]; if (!f) return;
-    if (!/^image\/(jpeg|png|webp)$/.test(f.type) || f.size > 10 * 1024 * 1024) { E.img = 'JPG, PNG, WebP 파일만 10MB 이하로 올릴 수 있습니다.'; redraw(); return; }
-    var rd = new FileReader(); rd.onload = function () { D.img = rd.result; delete E.img; redraw(); }; rd.readAsDataURL(f);
-  };
+  $$('[data-act="up"]', blk).forEach(function (up) { up.onclick = function () { B.modal = { kind: 'img', tmp: D.img || null, err: '' }; drawModal(); }; });
   var del = $('[data-act="imgdel"]', blk); if (del) del.onclick = function () { D.img = null; redraw(); };
   /* 헤더 버튼 */
   byText(main, 'button', '취소').onclick = function () { go('list'); };
@@ -2729,7 +2731,30 @@ function storeBox(k, ids) {
 }
 function imgField(img) {
   return '<div class="pb-img">' + (img ? '<div class="pb-img-prev"><img src="' + img + '" alt=""></div><div class="pb-img-btns">' + btn('다시 올리기', '', '" data-act="up') + btn('삭제', 'danger', '" data-act="imgdel') + '</div>' : btn('이미지 올리기', '', '" data-act="up'))
-    + '<input type="file" accept="image/jpeg,image/png,image/webp" hidden><div class="pb-img-hint">JPG, PNG, WebP · 10MB 이하 · 가로 1120px 권장</div></div>';
+    + '</div>';
+}
+/* 팝업 이미지 업로드 창(BO 실화면 "이미지 업로드" 창 모양). 팝업 이미지는 비율 자유라 자르기 없이 미리보기만 */
+function drawImgModal(w, body, close) {
+  var M = B.modal;
+  $('.ant-modal', w).classList.add('pb-imgm');
+  $('.ant-modal-title', w).textContent = '이미지 업로드';
+  body.innerHTML = '<div class="pb-imgm-sub">JPG·PNG·WebP · 장당 최대 10MB</div><div class="pb-imgm-desc">팝업 가로 폭(560px)에 맞춰 원본 비율대로 표시됩니다. 가로 1120px 이상을 권장합니다.</div>'
+    + btn('이미지 선택', '', '" data-act="pick') + '<input type="file" accept="image/jpeg,image/png,image/webp" hidden>'
+    + (M.err ? '<div class="pb-err">' + esc(M.err) + '</div>' : '')
+    + '<div class="pb-imgm-prev">' + (M.tmp ? '<img src="' + M.tmp + '" alt="">' : '<div class="pb-imgm-empty">이미지를 선택하면 여기에 미리보기가 표시됩니다.</div>') + '</div>';
+  var file = $('input[type=file]', body);
+  $('[data-act="pick"]', body).onclick = function () { file.click(); };
+  file.onchange = function () {
+    var f = file.files[0]; if (!f) return;
+    if (!/^image\/(jpeg|png|webp)$/.test(f.type) || f.size > 10 * 1024 * 1024) { M.err = 'JPG, PNG, WebP 파일만 10MB 이하로 올릴 수 있습니다.'; drawModal(); return; }
+    var rd = new FileReader(); rd.onload = function () { M.tmp = rd.result; M.err = ''; drawModal(); }; rd.readAsDataURL(f);
+  };
+  var ft = $('.ant-modal-footer', w);
+  ft.innerHTML = btn('취소', '') + btn('적용', 'primary');
+  var ok = byText(ft, 'button', '적용'); if (!M.tmp) ok.disabled = true;
+  byText(ft, 'button', '취소').onclick = close;
+  ok.onclick = function () { if (!M.tmp) return; B.draft.img = M.tmp; delete B.errs.img; B.modal = null; redraw(); };
+  document.body.appendChild(w);
 }
 
 /* ---------- 모달: 스토어 선택 · 예상 노출 스토어 ---------- */
@@ -2741,6 +2766,7 @@ function drawModal() {
   var close = function () { B.modal = null; w.remove(); };
   $('.ant-modal-close', w).onclick = close;
   var body = $('.ant-modal-body', w);
+  if (M.kind === 'img') { drawImgModal(w, body, close); return; }
   if (M.kind === 'exp') {
     $('.ant-modal-title', w).textContent = '예상 노출 스토어';
     var list = NT.expected(B.draft).slice().sort(function (a, b) { return a.name.localeCompare(b.name, 'ko'); });

@@ -68,7 +68,7 @@ function seedNotices(){
   [1,'[필독] 12월 결제 시스템 점검 안내','게시중',true,null,'2026-11-28',C1,{all:true},[],true,['2026-12-01','2026-12-03'],null],
   [2,'연말 프로모션 참여 스토어 모집','게시중',false,['2026-11-30','2026-12-31'],'2026-11-29',C2,{all:false,cats:['피부과','성형외과']},[],true,['2026-12-01','2026-12-07'],'IMG'],
   [3,'헤어/메이크업 예약 시간 설정 화면 변경','게시중',false,null,'2026-11-27',C3,{all:false,cats:['헤어/메이크업'],stores:[9]},[],false,null,null],
-  [4,'12월 광고 상품 신청 안내','게시중',false,null,'2026-11-20',C4,{all:true},[219,202,206],true,['2026-11-20','2026-11-25'],null],
+  [4,'12월 광고 상품 신청 안내','게시중',false,null,'2026-11-20',C4,{all:false,cats:CATS.slice()},[219,202,206],true,['2026-11-20','2026-11-25'],null],
   [5,'11월 정산 일정 안내','숨김',false,null,'2026-11-15',C5,{all:true},[],false,null,null],
   [6,'스토어 칼럼 작성 가이드','게시중',false,['2026-11-01','2026-11-30'],'2026-11-10',C6,{all:true},[],false,null,null],
   [7,'메디컬체크 제휴 안내','게시중',false,null,'2026-11-25',C7,{all:false,cats:['메디컬체크']},[],false,null,null]
@@ -108,7 +108,7 @@ function boList(f){f=f||{};return live().slice().sort(function(a,b){return b.no-
 function liveIds(ids){return ids.filter(function(id){var s=storeById(id);return s&&!s.deleted;});}
 function targetLabel(n){
  var exc=liveIds(n.exc).length,ex=exc?' (제외 '+exc+'곳)':'';
- if(n.tgt.all)return '전체'+ex;
+ if(n.tgt.all)return '전체';
  var cats=n.tgt.cats,st=liveIds(n.tgt.stores).length,parts=[];
  if(cats.length)parts.push(cats.length>2?cats.slice(0,2).join(', ')+' 외 '+(cats.length-2)+'개':cats.join(', '));
  if(st||!cats.length)parts.push('스토어 '+st+'곳');
@@ -139,7 +139,7 @@ function saveNotice(D,id){
  var n=id?byId(id):null;
  if(!n){DB.seq++;n={id:DB.seq,no:DB.seq,created:today(),deleted:false};DB.notices.push(n);}
  n.title=D.title;n.status=D.status;n.pin=D.pin;n.period=D.periodOn?D.period:null;n.content=D.content||'<p></p>';
- n.tgt={all:D.tgtAll,cats:D.tgtAll?[]:D.cats.slice(),stores:D.tgtAll?[]:D.stores.slice()};n.exc=D.exc.slice();n.popup=D.popup;n.pp=D.popup?D.pp:null;n.img=D.popup?D.img:null;
+ n.tgt={all:D.tgtAll,cats:D.tgtAll?[]:D.cats.slice(),stores:D.tgtAll?[]:D.stores.slice()};n.exc=D.tgtAll?[]:D.exc.slice();n.popup=D.popup;n.pp=D.popup?D.pp:null;n.img=D.popup?D.img:null;
  return n;}
 function deleteNotice(id){var n=byId(id);if(n)n.deleted=true;}
 /* ===== HOST 접속(세션)과 팝업 ===== */
