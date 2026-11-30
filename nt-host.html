@@ -1276,7 +1276,7 @@ function drawPopup() {
   var head = '<div class="pb-pop-h"><div class="pb-pop-lr ' + "_primary_1vwuf_29" + '"><span class="' + "_badge_1vwuf_19" + '">공지</span>' + (cur.total > 1 ? '<span class="pb-pop-nav"><button type="button" class="pb-pop-arw" data-nav="-1" aria-label="이전 공지"' + (cur.pos === 1 ? ' disabled' : '') + '>‹</button><span class="pb-pop-cnt">' + cur.pos + ' / ' + cur.total + '</span><button type="button" class="pb-pop-arw" data-nav="1" aria-label="다음 공지"' + (cur.pos === cur.total ? ' disabled' : '') + '>›</button></span>' : '') + '</div><div class="pb-pop-t">' + esc(n.title) + '</div></div>';
   var bodyCls = n.img ? 'pb-pop-b pb-pop-img' : 'pb-pop-b';
   var body = n.img ? '<div class="' + bodyCls + '"><img src="' + n.img + '" alt="" data-act="img"></div>' : '<div class="' + bodyCls + '"><div class="' + "_editorContent_15px3_68" + ' ck-content">' + n.content + '</div></div>';
-  var foot = '<div class="pb-pop-f">' + btn('오늘 하루 보지 않기', 'text', '" data-act="today') + '<span class="pb-pop-fr">' + btn('자세히 보기', '', '" data-act="detail') + btn('닫기', 'primary', '" data-act="close') + '</span></div>';
+  var foot = '<div class="pb-pop-f">' + btn('오늘 하루 보지 않기', 'text', '" data-act="today') + '<span class="pb-pop-fr">' + btn('자세히보기', '', '" data-act="detail') + btn('닫기', 'primary', '" data-act="close') + '</span></div>';
   box.innerHTML = head + body + foot;
   $$('.ck-content a', box).forEach(function (a) { a.setAttribute('target', '_blank'); });
   var im = $('img[data-act="img"]', box);
@@ -1284,7 +1284,7 @@ function drawPopup() {
   $('[data-act="today"]', box).onclick = function () { NT.popupAct('today'); };
   $('[data-act="close"]', box).onclick = function () { NT.popupAct('close'); };
   $('[data-act="detail"]', box).onclick = function () { NT.popupAct('img'); }; /* 이미지 누르기와 같음: 닫기 + 상세로 */
-  $$('[data-nav]', box).forEach(function (b) { b.onclick = function () { if (!b.disabled) NT.popNav(+b.getAttribute('data-nav')); }; }); /* 넘기기: 읽음 처리 없음 */
+  $$('[data-nav]', box).forEach(function (b) { b.onclick = function () { if (!b.disabled) NT.popNav(+b.getAttribute('data-nav')); }; }); /* 넘기기: 확인 처리 없음 */
   document.body.appendChild(w);
 }
 </script></body></html>

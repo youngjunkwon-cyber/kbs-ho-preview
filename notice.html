@@ -144,7 +144,7 @@ function saveNotice(D,id){
 function deleteNotice(id){var n=byId(id);if(n)n.deleted=true;}
 /* ===== HOST 접속(세션)과 팝업 ===== */
 function newSession(){var s=storeById(S.host.store);S.host.bannerHidden=false;var q=sortN(live().filter(function(n){return popupOk(n,s).ok;}));SESS={closed:{},queue:q.map(function(n){return n.id;}),snap:{},cur:q.length?q[0].id:null};q.forEach(function(n){SESS.snap[n.id]={title:n.title,content:n.content,img:n.img};});}
-/* 이번 접속에서 아직 닫지 않은 팝업(접속 때 정한 순서). 넘기기(‹ ›)는 이 안에서만 오가고 읽음 처리하지 않음 */
+/* 이번 접속에서 아직 닫지 않은 팝업(접속 때 정한 순서). 넘기기(‹ ›)는 이 안에서만 오가고 확인 처리하지 않음 */
 function popOpen(){return SESS?SESS.queue.filter(function(id){return !SESS.closed[id];}):[];}
 function popCur(){var l=popOpen();if(!l.length)return null;if(l.indexOf(SESS.cur)<0)SESS.cur=l[0];return {id:SESS.cur,pos:l.indexOf(SESS.cur)+1,total:l.length};}
 function popNav(d){var l=popOpen(),i=l.indexOf(SESS.cur);if(l[i+d]!=null){SESS.cur=l[i+d];render();}}
