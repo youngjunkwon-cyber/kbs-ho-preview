@@ -1011,6 +1011,9 @@ td.pb-pop-cell{white-space:nowrap}
 .pb-mdd-i{padding:5px 12px;border-radius:4px;cursor:pointer}
 .pb-mdd-i:hover{background:rgba(0,0,0,.04)}
 .pb-mdd-i .ant-checkbox-wrapper{pointer-events:none}
+.pb-pop-fr{display:flex;gap:8px}
+.pb-pop-f .ant-btn-default{background:#fff;border:1px solid #d9d9d9;color:rgba(0,0,0,.88)}
+.pb-pop-f .ant-btn-default:hover{border-color:#eb517a;color:#eb517a}
 /* 팝업 이미지 업로드 창(BO 실화면 이미지 업로드 창 모양: 화면을 거의 채우는 큰 창) */
 .pb-imgm{width:calc(100vw - 80px) !important;max-width:1630px;top:30px !important}
 .pb-imgm .ant-modal-body{min-height:calc(100vh - 200px);display:flex;flex-direction:column;align-items:flex-start;gap:12px}
@@ -1269,13 +1272,14 @@ function drawPopup() {
   var head = '<div class="pb-pop-h"><div class="pb-pop-lr ' + "_primary_1vwuf_29" + '"><span class="' + "_badge_1vwuf_19" + '">공지</span>' + (P.queue.length > 1 ? '<span class="pb-pop-cnt">' + (P.idx + 1) + ' / ' + P.queue.length + '</span>' : '') + '</div><div class="pb-pop-t">' + esc(n.title) + '</div></div>';
   var bodyCls = n.img ? 'pb-pop-b pb-pop-img' : 'pb-pop-b';
   var body = n.img ? '<div class="' + bodyCls + '"><img src="' + n.img + '" alt="" data-act="img"></div>' : '<div class="' + bodyCls + '"><div class="' + "_editorContent_15px3_68" + ' ck-content">' + n.content + '</div></div>';
-  var foot = '<div class="pb-pop-f">' + btn('오늘 하루 보지 않기', 'text', '" data-act="today') + btn('닫기', 'primary', '" data-act="close') + '</div>';
+  var foot = '<div class="pb-pop-f">' + btn('오늘 하루 보지 않기', 'text', '" data-act="today') + '<span class="pb-pop-fr">' + btn('자세히 보기', '', '" data-act="detail') + btn('닫기', 'primary', '" data-act="close') + '</span></div>';
   box.innerHTML = head + body + foot;
   $$('.ck-content a', box).forEach(function (a) { a.setAttribute('target', '_blank'); });
   var im = $('img[data-act="img"]', box);
   if (im) { im.onerror = function () { im.parentNode.className = 'pb-pop-b'; im.parentNode.innerHTML = '<div class="' + "_editorContent_15px3_68" + ' ck-content">' + n.content + '</div>'; }; im.onclick = function () { NT.popupAct('img'); }; }
   $('[data-act="today"]', box).onclick = function () { NT.popupAct('today'); };
   $('[data-act="close"]', box).onclick = function () { NT.popupAct('close'); };
+  $('[data-act="detail"]', box).onclick = function () { NT.popupAct('img'); }; /* 이미지 누르기와 같음: 닫기 + 상세로 */
   document.body.appendChild(w);
 }
 </script></body></html>
