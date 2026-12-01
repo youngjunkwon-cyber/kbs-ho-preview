@@ -2399,6 +2399,10 @@ td.pb-pop-cell{white-space:nowrap}
 .pb-pop-cta .ant-btn{height:32px;padding:4px 15px;border-radius:6px;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;background:#fff;border:1px solid #eb517a;color:#eb517a}
 .pb-pop-cta .ant-btn:hover{background:#fff0f4}
 .pb-pop-cta[hidden]{display:none}
+/* 필터 지우기 ⓧ: 값이 있을 때 마우스를 올리면 보임 */
+.pb-clr{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:0;background:#fff;color:rgba(0,0,0,.25);cursor:pointer;padding:0;font-size:12px;line-height:0;opacity:0;z-index:2}
+.ant-select:hover .pb-clr{opacity:1}
+.pb-clr:hover{color:rgba(0,0,0,.45)}
 </style></head>
 <body><div id="app"></div>
 <template id="T_n_b_list">
@@ -2594,8 +2598,8 @@ function drawList() {
   setSelectLabel(stSel, B.filt.st || '', '상태: 전체');
   setSelectLabel(pinSel, B.filt.pin || '', '고정여부: 전체');
   stSel.setAttribute('data-pop-anchor', '1'); pinSel.setAttribute('data-pop-anchor', '1');
-  stSel.onclick = function () { selectDD(stSel, [['', '전체'], ['게시중', '게시중'], ['숨김', '숨김']], B.filt.st || '', function (v) { B.filt.st = v; NT.render(); }); };
-  pinSel.onclick = function () { selectDD(pinSel, [['', '전체'], ['고정', '고정'], ['일반', '일반']], B.filt.pin || '', function (v) { B.filt.pin = v; NT.render(); }); };
+  stSel.onclick = function () { selectDD(stSel, [['게시중', '게시중'], ['숨김', '숨김']], B.filt.st || '', function (v) { B.filt.st = v; NT.render(); }); };
+  pinSel.onclick = function () { selectDD(pinSel, [['고정', '고정'], ['일반', '일반']], B.filt.pin || '', function (v) { B.filt.pin = v; NT.render(); }); };
   /* 새 필터 2개: 팝업, 스토어 (고정여부 오른쪽) */
   var popItem = mark(items[1].cloneNode(true)), stoItem = mark(items[1].cloneNode(true));
   items[1].after(popItem); popItem.after(stoItem);
@@ -2604,8 +2608,10 @@ function drawList() {
   var so = B.filt.store ? NT.storeById(B.filt.store) : null;
   setSelectLabel(stoSel, so ? so.name : '', '스토어 선택'); stoSel.style.minWidth = '180px';
   popSel.setAttribute('data-pop-anchor', '1'); stoSel.setAttribute('data-pop-anchor', '1');
-  popSel.onclick = function () { selectDD(popSel, [['', '전체'], ['사용', '사용'], ['미사용', '미사용']], B.filt.pop || '', function (v) { B.filt.pop = v; NT.render(); }); };
+  popSel.onclick = function () { selectDD(popSel, [['사용', '사용'], ['미사용', '미사용']], B.filt.pop || '', function (v) { B.filt.pop = v; NT.render(); }); };
   stoSel.onclick = function () { selectDD(stoSel, [['', '전체']].concat(NT.liveStores().map(function (s) { return [s.id, s.name]; })), B.filt.store || '', function (v) { B.filt.store = v ? +v : null; NT.render(); }, true); };
+  /* 고른 값이 있으면 마우스를 올렸을 때 ⓧ로 지움(STG 실측: 목록에 "전체" 없음) */
+  [[stSel, 'st'], [pinSel, 'pin'], [popSel, 'pop']].forEach(function (p) { if (!B.filt[p[1]]) return; var x = el('<button type="button" aria-label="Clear" class="pb-clr"><svg viewBox="64 64 896 896" width="1em" height="1em" fill="currentColor"><path d="M512 64c247.4 0 448 200.6 448 448S759.4 960 512 960 64 759.4 64 512 264.6 64 512 64zm127.98 274.82h-.04l-.08.06L512 466.75 384.14 338.88c-.04-.05-.06-.06-.08-.06a.12.12 0 00-.07 0c-.03 0-.05.01-.09.05l-45.02 45.02a.2.2 0 00-.05.09.12.12 0 000 .07v.02a.27.27 0 00.06.06L466.75 512 338.88 639.86c-.05.04-.06.06-.06.08a.12.12 0 000 .07c0 .03.01.05.05.09l45.02 45.02a.2.2 0 00.09.05.12.12 0 00.07 0c.02 0 .04-.01.08-.05L512 557.25l127.86 127.87c.04.04.06.05.08.05a.12.12 0 00.07 0c.03 0 .05-.01.09-.05l45.02-45.02a.2.2 0 00.05-.09.12.12 0 000-.07v-.02a.27.27 0 00-.05-.06L557.25 512l127.87-127.86c.04-.04.05-.06.05-.08a.12.12 0 000-.07c0-.03-.01-.05-.05-.09l-45.02-45.02a.2.2 0 00-.09-.05.12.12 0 00-.07 0z"/></svg></button>'); x.onclick = function (e) { e.stopPropagation(); B.filt[p[1]] = ''; NT.render(); }; p[0].style.position = 'relative'; p[0].appendChild(x); });
   var q = $('input[placeholder="제목 검색"]', form); q.value = B.filt.q || ''; q.oninput = function () { B.filt.q = q.value; };
   byText(form, 'button', '검색').onclick = function () { B.applied = JSON.parse(JSON.stringify(B.filt)); NT.render(); };
   byText(main, 'button', '공지사항 등록').onclick = function () { go('form'); };
