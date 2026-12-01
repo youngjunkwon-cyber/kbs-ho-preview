@@ -991,8 +991,10 @@ body.pb-mark th.pb-new,body.pb-mark td.pb-new{outline-offset:-2px}
 .pb-pop-lr{display:flex;align-items:center;justify-content:space-between;background:none !important;border:0 !important}
 .pb-pop-t{margin-top:10px;font-size:18px;font-weight:700;line-height:1.45;color:#1f1f1f;word-break:break-all}
 .pb-pop-b{max-height:60vh;overflow:auto;padding:0 24px 20px;border-top:1px solid #f0f0f0;padding-top:16px}
-.pb-pop-b.pb-pop-img{padding:0;border-top:0}
-.pb-pop-img img{display:block;width:100%;height:auto;cursor:pointer}
+.pb-pop-b.pb-pop-img{padding:0;border-top:0;max-height:none;overflow:hidden;display:flex;justify-content:center;align-items:flex-start;background:#fff}
+.pb-pop-b.pb-pop-img.pb-pop-long{overflow:auto;display:block}
+.pb-pop-long img{width:100%!important}
+.pb-pop-img img{display:block;width:100%;max-width:100%;height:auto;cursor:pointer}
 .pb-pop-f{flex:none;display:flex;justify-content:space-between;align-items:center;padding:12px 16px 12px 12px;border-top:1px solid #f0f0f0}
 /* 팝업 안 본문: 상세 화면 본문 서식(글자)만 쓰고 상세 화면용 여백·최소 높이는 뺌 */
 .pb-pop .ck-content{min-height:0 !important;padding:0 !important}
@@ -1291,7 +1293,7 @@ function drawPopup() {
   box.innerHTML = head + body + pg + foot;
   $$('.ck-content a', box).forEach(function (a) { a.setAttribute('target', '_blank'); });
   var im = $('img[data-act="img"]', box);
-  if (im) { im.onerror = function () { im.parentNode.className = 'pb-pop-b'; im.parentNode.innerHTML = '<div class="' + "_editorContent_15px3_68" + ' ck-content">' + n.content + '</div>'; }; im.onclick = function () { NT.popupAct('img'); }; }
+  if (im) { im.onerror = function () { im.parentNode.className = 'pb-pop-b'; im.parentNode.innerHTML = '<div class="' + "_editorContent_15px3_68" + ' ck-content">' + n.content + '</div>'; }; im.onclick = function () { NT.popupAct('img'); }; var fit = function () { if (!im.naturalWidth || !document.body.contains(box)) return; var bd = im.parentNode; box.style.width = ''; im.style.maxHeight = ''; im.style.width = ''; bd.classList.remove('pb-pop-long'); var vw = Math.min(560, innerWidth - 32), other = box.offsetHeight - bd.offsetHeight, avail = innerHeight - 48 - other, r = im.naturalWidth / im.naturalHeight, need = Math.min(vw, Math.floor(r * avail)); if (vw * (1 / r) <= avail) return; if (need >= 280) { box.style.width = Math.max(Math.min(360, vw), need) + 'px'; im.style.width = need + 'px'; } else { bd.classList.add('pb-pop-long'); bd.style.maxHeight = Math.max(120, avail) + 'px'; } }; im.addEventListener('load', fit); window.addEventListener('resize', fit); setTimeout(fit, 0); }
   $('[data-act="today"]', box).onclick = function () { NT.popupAct('today'); };
   $('[data-act="close"]', box).onclick = function () { NT.popupAct('close'); };
   $('[data-act="detail"]', box).onclick = function () { NT.popupAct('img'); }; /* 이미지 누르기와 같음: 닫기 + 상세로 */
