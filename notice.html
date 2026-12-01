@@ -43,17 +43,6 @@ var STORE_SEED=[[9,'아비쥬 명동점','피부과'],[219,'셀린의원 명동'
  [161,'컬러홀릭 명동점','스튜디오'],[156,'무드컬렉트 강남','스튜디오'],[155,'무드컬렉트 성수','스튜디오'],[198,'컬러윙스','스튜디오','private'],
  [166,'고대안암병원','메디컬체크'],[165,'순천향대병원','메디컬체크'],[163,'한신메디피아','메디컬체크'],[162,'강남 KMI','메디컬체크']];
 var TODAY0='2026-12-01';
-/* 예시 팝업 이미지(가로 1120 · 세로 1400, 캔버스로 그림) */
-function sampleImg(kind){
- var c=document.createElement('canvas');c.width=1120;c.height=kind==='long'?4200:1400;var g=c.getContext('2d');
- var grd=g.createLinearGradient(0,0,0,c.height);grd.addColorStop(0,'#fde3ea');grd.addColorStop(1,'#f7b8c8');g.fillStyle=grd;g.fillRect(0,0,c.width,c.height);
- g.fillStyle='#e8547a';g.font='bold 64px sans-serif';g.textAlign='center';g.fillText('K-Beauty Station',560,220);
- g.fillStyle='#3a1d26';g.font='bold 110px sans-serif';g.fillText(kind==='long'?'입점사 가이드':'연말 프로모션',560,520);g.fillText(kind==='long'?'업데이트':'참여 모집',560,660);
- g.font='54px sans-serif';g.fillText(kind==='long'?'세로로 긴 이미지 예시':'12월 1일 ~ 12월 31일',560,860);
- g.fillStyle='#fff';g.fillRect(260,1040,600,140);g.fillStyle='#e8547a';g.font='bold 56px sans-serif';g.fillText('자세히 보기',560,1130);
- if(kind==='long'){for(var i=0;i<12;i++){g.fillStyle='rgba(255,255,255,.7)';g.fillRect(120,1300+i*210,880,160);g.fillStyle='#3a1d26';g.font='48px sans-serif';g.fillText('안내 '+(i+1),560,1400+i*210);}}
- return c.toDataURL('image/png');
-}
 var C1='<p>결제 시스템 안정화를 위해 아래 일정에 점검이 진행됩니다.</p><p>· 일시: 2026년 12월 3일(목) 02:00 ~ 05:00<br>· 영향: 점검 시간 동안 예약 접수와 상담 신청이 잠시 멈춥니다.</p><p>점검이 끝나면 자동으로 다시 열립니다. 이용에 참고해 주세요.</p>';
 var C2='<p>K-Beauty Station 연말 프로모션에 참여할 스토어를 모집합니다.</p><p>· 기간: 2026년 12월 1일 ~ 12월 31일<br>· 대상: 피부과, 성형외과<br>· 신청: 담당 매니저에게 회신</p>';
 var C3='<p>헤어/메이크업 스토어의 예약 시간 설정 화면이 바뀌었습니다. 시술 시간이 긴 메뉴도 한 번에 받을 수 있습니다.</p>';
@@ -63,17 +52,17 @@ var C6='<p>스토어 칼럼 작성 가이드를 새로 정리했습니다.</p>';
 var C7='<p>메디컬체크 제휴 병원 대상 안내입니다. 건강검진 예약 문의 응대 방법을 확인해 주세요.</p>';
 var CL='<p>긴 본문 예시입니다.</p>'+Array.apply(null,Array(24)).map(function(_,i){return '<p>'+(i+1)+'. 운영 정책 안내 문단입니다. 본문이 길면 팝업 안 내용 영역에서만 스크롤됩니다.</p>';}).join('');
 function seedNotices(){
- /* [id, 제목, 상태, 고정, 게시기간, 등록일, 내용, 보낼대상{all,cats,stores}, 제외, 팝업, 팝업기간, 이미지] */
+ /* [id, 제목, 상태, 고정, 게시기간, 등록일, 내용, 보낼대상{all,cats,stores}, 제외, 팝업, 팝업기간] */
  var A=[
   [1,'[필독] 12월 결제 시스템 점검 안내','게시중',true,null,'2026-11-28',C1,{all:true},[],true,['2026-12-01','2026-12-03'],null],
-  [2,'연말 프로모션 참여 스토어 모집','게시중',false,['2026-11-30','2026-12-31'],'2026-11-29',C2,{all:false,cats:['피부과','성형외과']},[],true,['2026-12-01','2026-12-07'],'IMG'],
+  [2,'연말 프로모션 참여 스토어 모집','게시중',false,['2026-11-30','2026-12-31'],'2026-11-29',C2,{all:false,cats:['피부과','성형외과']},[],true,['2026-12-01','2026-12-07'],null],
   [3,'헤어/메이크업 예약 시간 설정 화면 변경','게시중',false,null,'2026-11-27',C3,{all:false,cats:['헤어/메이크업'],stores:[9]},[],false,null,null],
   [4,'12월 광고 상품 신청 안내','게시중',false,null,'2026-11-20',C4,{all:false,cats:CATS.slice()},[219,202,206],true,['2026-11-20','2026-11-25'],null],
   [5,'11월 정산 일정 안내','숨김',false,null,'2026-11-15',C5,{all:true},[],false,null,null],
   [6,'스토어 칼럼 작성 가이드','게시중',false,['2026-11-01','2026-11-30'],'2026-11-10',C6,{all:true},[],false,null,null],
   [7,'메디컬체크 제휴 안내','게시중',false,null,'2026-11-25',C7,{all:false,cats:['메디컬체크']},[],false,null,null]
  ];
- return A.map(function(a){return {id:a[0],no:a[0],title:a[1],status:a[2],pin:a[3],period:a[4],created:a[5],content:a[6],tgt:{all:!!a[7].all,cats:a[7].cats||[],stores:a[7].stores||[]},exc:a[8],popup:a[9],pp:a[10],img:a[11]==='IMG'?sampleImg():null,deleted:false};});
+ return A.map(function(a){return {id:a[0],no:a[0],title:a[1],status:a[2],pin:a[3],period:a[4],created:a[5],content:a[6],tgt:{all:!!a[7].all,cats:a[7].cats||[],stores:a[7].stores||[]},exc:a[8],popup:a[9],pp:a[10],deleted:false};});
 }
 var DB,S,SESS;
 function freshDB(){DB={today:TODAY0,stores:STORE_SEED.map(function(s){return {id:s[0],name:s[1],cat:s[2],vis:s[3]||'public',deleted:false,langs:LANGS6};}),notices:seedNotices(),reads:{},hide:{},seq:7};}
@@ -124,8 +113,8 @@ function targetDetail(n){
 }
 function popupLabel(n){if(!n.popup||!n.pp)return '';return n.pp[0]+' ~ '+n.pp[1]+(n.pp[1]<today()?' (종료)':'');}
 function draftOf(id){var n=id?byId(id):null;
- if(!n)return {title:'',status:'게시중',pin:false,periodOn:false,period:null,content:'',tgtAll:true,cats:[],stores:[],exc:[],popup:false,pp:null,img:null};
- return {title:n.title,status:n.status,pin:n.pin,periodOn:!!n.period,period:n.period?n.period.slice():null,content:n.content,tgtAll:n.tgt.all,cats:n.tgt.cats.slice(),stores:liveIds(n.tgt.stores),exc:liveIds(n.exc),popup:n.popup,pp:n.pp?n.pp.slice():null,img:n.img};}
+ if(!n)return {title:'',status:'게시중',pin:false,periodOn:false,period:null,content:'',tgtAll:true,cats:[],stores:[],exc:[],popup:false,pp:null};
+ return {title:n.title,status:n.status,pin:n.pin,periodOn:!!n.period,period:n.period?n.period.slice():null,content:n.content,tgtAll:n.tgt.all,cats:n.tgt.cats.slice(),stores:liveIds(n.tgt.stores),exc:liveIds(n.exc),popup:n.popup,pp:n.pp?n.pp.slice():null};}
 function validate(D){var e={};
  /* 기존 칸 오류 문구 = STG 실화면(2026-11-30) */
  if(!D.title.trim())e.title='제목을 입력해 주세요.';
@@ -139,11 +128,11 @@ function saveNotice(D,id){
  var n=id?byId(id):null;
  if(!n){DB.seq++;n={id:DB.seq,no:DB.seq,created:today(),deleted:false};DB.notices.push(n);}
  n.title=D.title;n.status=D.status;n.pin=D.pin;n.period=D.periodOn?D.period:null;n.content=D.content||'<p></p>';
- n.tgt={all:D.tgtAll,cats:D.tgtAll?[]:D.cats.slice(),stores:D.tgtAll?[]:D.stores.slice()};n.exc=D.tgtAll?[]:D.exc.slice();n.popup=D.popup;n.pp=D.popup?D.pp:null;n.img=D.popup?D.img:null;
+ n.tgt={all:D.tgtAll,cats:D.tgtAll?[]:D.cats.slice(),stores:D.tgtAll?[]:D.stores.slice()};n.exc=D.tgtAll?[]:D.exc.slice();n.popup=D.popup;n.pp=D.popup?D.pp:null;
  return n;}
 function deleteNotice(id){var n=byId(id);if(n)n.deleted=true;}
 /* ===== HOST 접속(세션)과 팝업 ===== */
-function newSession(){var s=storeById(S.host.store);S.host.bannerHidden=false;var q=sortN(live().filter(function(n){return popupOk(n,s).ok;}));SESS={closed:{},queue:q.map(function(n){return n.id;}),snap:{},cur:q.length?q[0].id:null};q.forEach(function(n){SESS.snap[n.id]={title:n.title,content:n.content,img:n.img};});}
+function newSession(){var s=storeById(S.host.store);S.host.bannerHidden=false;var q=sortN(live().filter(function(n){return popupOk(n,s).ok;}));SESS={closed:{},queue:q.map(function(n){return n.id;}),snap:{},cur:q.length?q[0].id:null};q.forEach(function(n){SESS.snap[n.id]={title:n.title,content:n.content};});}
 /* 이번 접속에서 아직 닫지 않은 팝업(접속 때 정한 순서). 넘기기(‹ ›)는 이 안에서만 오가고 확인 처리하지 않음 */
 function popOpen(){return SESS?SESS.queue.filter(function(id){return !SESS.closed[id];}):[];}
 function popCur(){var l=popOpen();if(!l.length)return null;if(l.indexOf(SESS.cur)<0)SESS.cur=l[0];return {id:SESS.cur,pos:l.indexOf(SESS.cur)+1,total:l.length};}
@@ -176,7 +165,7 @@ function render(){
 window.NT={get DB(){return DB;},get S(){return S;},get sess(){return SESS;},popCur:popCur,popNav:popNav,popDismissAll:popDismissAll,CATS:CATS,today:today,storeById:storeById,byId:byId,liveStores:liveStores,
  rawById:rawById,inTarget:inTarget,viewable:viewable,popupOk:popupOk,hostList:hostList,bannerList:bannerList,isRead:isRead,markRead:markRead,hostRead:hostRead,expected:expected,
  boList:boList,targetLabel:targetLabel,targetDetail:targetDetail,popupLabel:popupLabel,draftOf:draftOf,validate:validate,saveNotice:saveNotice,deleteNotice:deleteNotice,
- popupAct:popupAct,newSession:newSession,render:render,sampleImg:sampleImg};
+ popupAct:popupAct,newSession:newSession,render:render};
 /* 검수 콘솔이 쓰는 전역 */
 window.render=render;
 Object.defineProperty(window,'STATE',{get:function(){return S;}});
