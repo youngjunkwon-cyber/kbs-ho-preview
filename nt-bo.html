@@ -2731,7 +2731,7 @@ function drawModal() {
   if (M.kind === 'exp') {
     $('.ant-modal-title', w).textContent = '예상 노출 스토어';
     var list = NT.expected(B.draft).slice().sort(function (a, b) { return a.name.localeCompare(b.name, 'ko'); });
-    body.innerHTML = '<div class="pb-exp-m"><span class="ant-input-affix-wrapper ant-input-outlined ' + CV + '"><input class="ant-input ' + CV + '" placeholder="스토어 이름" value="' + esc(M.q) + '"></span><div class="pb-exp-n">' + list.length + '곳</div><ul class="pb-exp-l"></ul></div>';
+    body.innerHTML = '<div class="pb-exp-m"><input class="ant-input ' + CV + ' ant-input-outlined ant-input-css-var" type="text" placeholder="스토어 이름" value="' + esc(M.q) + '"><div class="pb-exp-n">' + list.length + '곳</div><ul class="pb-exp-l"></ul></div>';
     var ul = $('.pb-exp-l', body), inp = $('input', body);
     var fill = function () { var q = inp.value.trim(); M.q = q; var l = list.filter(function (s) { return !q || s.name.indexOf(q) >= 0; }); ul.innerHTML = l.length ? l.map(function (s) { return '<li><span>' + esc(s.name) + '</span><em>' + esc(s.cat) + '</em></li>'; }).join('') : '<li class="pb-none">데이터 없음</li>'; };
     inp.oninput = fill; fill();
