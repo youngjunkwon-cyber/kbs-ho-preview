@@ -1018,6 +1018,7 @@ td.pb-pop-cell{white-space:nowrap}
 .pb-pop-cta{flex:none;display:flex;justify-content:flex-end;padding:0 24px 14px}
 .pb-pop-cta .ant-btn{height:32px;padding:4px 15px;border-radius:6px;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;background:#fff;border:1px solid #eb517a;color:#eb517a}
 .pb-pop-cta .ant-btn:hover{background:#fff0f4}
+.pb-pop-cta[hidden]{display:none}
 </style></head>
 <body><div id="app"></div>
 <template id="T_n_h_dash">
@@ -1280,5 +1281,8 @@ function drawPopup() {
   $('[data-act="detail"]', box).onclick = function () { NT.popupAct('img'); }; /* 닫기 + 상세로 */
   $$('[data-nav]', w).forEach(function (b) { b.onclick = function () { if (!b.disabled) NT.popNav(+b.getAttribute('data-nav')); }; }); /* 넘기기: 확인 처리 없음 */
   document.body.appendChild(w);
+  /* 자세히보기는 본문이 다 안 보일 때(내용 영역에 스크롤이 생길 때)만 */
+  var fitCta = function () { if (!document.body.contains(w)) return; var b = $('.pb-pop-b', box), c = $('.pb-pop-cta', box); c.hidden = b.scrollHeight <= b.clientHeight + 1; };
+  fitCta(); $$('.pb-pop-b img', box).forEach(function (im) { im.addEventListener('load', fitCta); }); window.addEventListener('resize', fitCta);
 }
 </script></body></html>
