@@ -2384,7 +2384,6 @@ td.pb-pop-cell{white-space:nowrap}
 .pb-pop-fr{display:flex;gap:8px}
 .pb-pop-f .ant-btn-default{background:#fff;border:1px solid #d9d9d9;color:rgba(0,0,0,.88)}
 .pb-pop-f .ant-btn-default:hover{border-color:#eb517a;color:#eb517a}
-/* 팝업 이미지 업로드 창(BO 실화면 이미지 업로드 창 모양: 화면을 거의 채우는 큰 창) */
 
 /* 팝업 넘기기: 내용과 버튼 줄 사이 한 줄, 왼쪽 끝 ‹ · 가운데 숫자 · 오른쪽 끝 › */
 .pb-pop-pg{flex:none;display:flex;align-items:center;justify-content:space-between;padding:6px 12px;border-top:1px solid #f0f0f0}
@@ -2601,11 +2600,11 @@ function drawList() {
   var popItem = mark(items[1].cloneNode(true)), stoItem = mark(items[1].cloneNode(true));
   items[1].after(popItem); popItem.after(stoItem);
   var popSel = $('.ant-select', popItem), stoSel = $('.ant-select', stoItem);
-  setSelectLabel(popSel, B.filt.pop ? '팝업: ' + B.filt.pop : '', '팝업: 전체');
+  setSelectLabel(popSel, B.filt.pop || '', '팝업: 전체');
   var so = B.filt.store ? NT.storeById(B.filt.store) : null;
   setSelectLabel(stoSel, so ? so.name : '', '스토어 선택'); stoSel.style.minWidth = '180px';
   popSel.setAttribute('data-pop-anchor', '1'); stoSel.setAttribute('data-pop-anchor', '1');
-  popSel.onclick = function () { selectDD(popSel, [['', '팝업: 전체'], ['사용', '사용'], ['미사용', '미사용']], B.filt.pop || '', function (v) { B.filt.pop = v; NT.render(); }); };
+  popSel.onclick = function () { selectDD(popSel, [['', '전체'], ['사용', '사용'], ['미사용', '미사용']], B.filt.pop || '', function (v) { B.filt.pop = v; NT.render(); }); };
   stoSel.onclick = function () { selectDD(stoSel, [['', '전체']].concat(NT.liveStores().map(function (s) { return [s.id, s.name]; })), B.filt.store || '', function (v) { B.filt.store = v ? +v : null; NT.render(); }, true); };
   var q = $('input[placeholder="제목 검색"]', form); q.value = B.filt.q || ''; q.oninput = function () { B.filt.q = q.value; };
   byText(form, 'button', '검색').onclick = function () { B.applied = JSON.parse(JSON.stringify(B.filt)); NT.render(); };

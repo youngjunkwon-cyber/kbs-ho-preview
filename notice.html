@@ -31,7 +31,7 @@ body{font-family:Pretendard,"Noto Sans KR","Malgun Gothic",sans-serif;font-size:
 </div></div>
 <script>
 'use strict';
-/* HOST 공지 팝업·노출 대상 시안. 공지 등록(BO)·공지 목록·상세·띠배너(HOST)는 STG 실화면, 노출 대상·팝업만 새로 더함. PRD v0.3 */
+/* HOST 공지 팝업·노출 대상 시안. 공지 등록(BO)·공지 목록·상세·띠배너(HOST)는 STG 실화면, 노출 대상·팝업만 새로 더함. 기준은 PRD 최신본 */
 var CATS=['피부과','성형외과','치과','헤어/메이크업','에스테틱','K-쇼핑','스튜디오','메디컬체크','안과'];
 var LANGS6='중국어(간체), 영어, 중국어(번체), 일본어, 인도네시아어, 몽골어';
 /* STG 스토어 이름 · 카테고리(어드민 스토어 정보 관리, 2026-11-30 읽기). 시안은 이 중 일부만 씀 */
@@ -144,7 +144,7 @@ function popupAct(mode){
  if(mode==='today')DB.hide[S.host.store+':'+id]=today();
  /* 닫은 뒤에는 뒤쪽 팝업, 없으면 앞쪽 팝업 */
  SESS.cur=q.slice(i+1).filter(function(x){return !SESS.closed[x];})[0]||q.slice(0,i).reverse().filter(function(x){return !SESS.closed[x];})[0]||null;
- if(mode==='img'){S.host.view='detail';S.host.detail=id;}
+ if(mode==='detail'){S.host.view='detail';S.host.detail=id;}
  render();}
 /* ===== 렌더 ===== */
 function storeOpts(){return liveStores().map(function(s){return '<option value="'+s.id+'"'+(s.id===S.host.store?' selected':'')+'>'+s.name+' ('+s.cat+')</option>';}).join('');}
