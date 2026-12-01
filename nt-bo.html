@@ -2392,6 +2392,8 @@ td.pb-pop-cell{white-space:nowrap}
 .pb-pop-nb:hover:not(:disabled){border-color:#eb517a;color:#eb517a}
 .pb-pop-nb:disabled{color:#c8c8c8;border-color:#f0f0f0;cursor:default}
 .pb-pop-cnt{font-size:13px;color:#1f1f1f;font-weight:600}
+/* 기간 선택칸 안쪽 여백(실화면 antd 기본값) */
+.ant-picker.ant-picker-range.ant-picker-outlined{padding:4px 11px;border-radius:6px}
 </style></head>
 <body><div id="app"></div>
 <template id="T_n_b_list">
@@ -2669,6 +2671,10 @@ function drawForm() {
     var pk = $('.ant-picker', it);
     pk.onclick = function () { rangePicker(pk, { value: D.period, onPick: function (v) { D.period = v; delete E.period; redraw(); } }); };
   }
+  /* 팝업 노출: 상단 고정 바로 오른쪽 */
+  var popIt = mark(el('<div class="ant-space-item"></div>'));
+  popIt.innerHTML = formItem('팝업 노출', false, switchBtn(!!D.popup, '사용', '미사용', 'data-act="popup"'));
+  space.insertBefore(popIt, sitems[2]);
   /* 내용 */
   var ed = $('.ck-editor__editable', main); if (ed) { ed.innerHTML = D.content || '<p><br></p>'; ed.oninput = function () { D.content = ed.innerHTML; }; if (E.content) { var cfi = ed.closest('.ant-form-item'); if (cfi) cfi.appendChild(el('<div class="pb-err">' + esc(E.content) + '</div>')); } }
   /* ===== 새로 더하는 묶음: 노출 대상 · 팝업 ===== */
@@ -2681,13 +2687,11 @@ function drawForm() {
       + '<div class="pb-sub-row"><span class="pb-sub-l">스토어</span>' + storeBox('inc', D.stores) + '</div>'
       + '<div class="pb-sub-row"><span class="pb-sub-l">제외 스토어</span>' + storeBox('exc', D.exc) + '</div></div>';
   }
-  var html = formItem('보낼 대상', true, tgtInner, E.tgt)
+  var html = (D.popup ? '<div class="pb-pop-row">' + formItem('팝업 기간', true, rangeField('팝업 시작일', '팝업 종료일', D.pp, E.pp), E.pp, 'pb-pp') + '</div>' : '')
+    + formItem('보낼 대상', true, tgtInner, E.tgt)
     + '<div class="pb-exp' + (exp.length ? '' : ' pb-exp-zero') + '">예상 노출 스토어 <a data-act="exp">' + exp.length + '곳</a></div>'
     + (E.exp ? '<div class="pb-err" style="margin:-8px 0 16px">' + esc(E.exp) + '</div>' : '')
-    + '<div class="pb-hr"></div>'
-    + '<div class="pb-pop-row">' + formItem('팝업 노출', false, switchBtn(!!D.popup, '사용', '미사용', 'data-act="popup"'))
-    + (D.popup ? formItem('팝업 기간', true, rangeField('팝업 시작일', '팝업 종료일', D.pp, E.pp), E.pp, 'pb-pp') : '')
-    + '</div>';
+    ;
   blk.innerHTML = html;
   /* 이벤트 */
   $$('[data-radio="tgt"] label', blk).forEach(function (l) { l.onclick = function (e) { e.preventDefault(); var all = l.getAttribute('data-val') === 'all'; if (all === D.tgtAll) return; D.tgtAll = all; D.cats = []; D.stores = []; D.exc = []; delete E.tgt; delete E.exp; redraw(); }; });
@@ -2701,7 +2705,7 @@ function drawForm() {
     };
   });
   var ea = $('[data-act="exp"]', blk); ea.onclick = function () { B.modal = { kind: 'exp', q: '' }; drawModal(); };
-  $('[data-act="popup"]', blk).onclick = function () { D.popup = !D.popup; if (!D.popup) { D.pp = null; delete E.pp; } redraw(); };
+  $('[data-act="popup"]', main).onclick = function () { D.popup = !D.popup; if (!D.popup) { D.pp = null; delete E.pp; } redraw(); };
   var ppk = $('.pb-pp .ant-picker', blk);
   if (ppk) ppk.onclick = function () { var lim = D.periodOn && D.period ? D.period : null; rangePicker(ppk, { value: D.pp, min: lim ? lim[0] : null, max: lim ? lim[1] : null, onPick: function (v) { D.pp = v; delete E.pp; redraw(); } }); };
   /* 헤더 버튼 */
