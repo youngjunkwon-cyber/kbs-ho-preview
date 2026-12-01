@@ -184,6 +184,7 @@ Object.defineProperty(window,'DBX',{get:function(){return DB;}});
 Object.defineProperty(window,'SESSX',{get:function(){return SESS;}});
 window.go=function(surf){S.surf=surf;render();};
 window.frameDoc=function(s){return frameOf(s||S.surf).contentDocument;};
+/* 팝업 넘기기 키 전달 */document.addEventListener('keydown',function(e){if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;if(S.surf!=='HOST')return;if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;var d=frameOf('HOST').contentDocument;if(!d||!d.querySelector('#pb-pop'))return;e.preventDefault();d.dispatchEvent(new KeyboardEvent('keydown',{key:e.key,bubbles:true}));});
 window.frameWin=function(s){return frameOf(s||S.surf).contentWindow;};
 window.resetDB=function(){freshDB();S=freshState();newSession();render();};
 /* 검수용: HOST 화면 열기(새 접속 여부 선택) */
