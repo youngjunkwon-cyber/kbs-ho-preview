@@ -5,20 +5,22 @@
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#fff;color:#000;font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif}
-nav{display:flex;gap:4px;align-items:center;height:48px;padding:0 16px;border-bottom:1px solid #d9d9d9}
+nav{display:flex;flex-wrap:wrap;gap:4px;align-items:center;height:48px;padding:0 16px;border-bottom:1px solid #d9d9d9}
 nav button{font:inherit;font-size:14px;height:32px;padding:0 14px;border:1px solid #d9d9d9;border-radius:6px;background:#fff;color:#000;cursor:pointer}
 nav button[aria-pressed=true]{border-color:#1677ff;color:#1677ff;font-weight:600}
 iframe{display:block;width:100%;height:calc(100% - 48px);border:0}
 </style></head><body>
 <nav>
- <button type="button" data-f="sec-lock-host-login.html" aria-pressed="true">입점사 로그인</button>
- <button type="button" data-f="sec-lock-bo-login.html" aria-pressed="false">어드민 로그인</button>
+ <button type="button" data-f="sec-lock-host-fail.html" data-h="host-fail" aria-pressed="true">입점사 로그인 · 1~4회 실패</button>
+ <button type="button" data-f="sec-lock-host-login.html" data-h="host-lock" aria-pressed="false">입점사 로그인 · 5회 실패 잠김</button>
+ <button type="button" data-f="sec-lock-bo-fail.html" data-h="bo-fail" aria-pressed="false">어드민 로그인 · 1~4회 실패</button>
+ <button type="button" data-f="sec-lock-bo-login.html" data-h="bo-lock" aria-pressed="false">어드민 로그인 · 5회 실패 잠김</button>
 </nav>
-<iframe id="v" src="sec-lock-host-login.html" title="시안 화면"></iframe>
+<iframe id="v" src="sec-lock-host-fail.html" title="시안 화면"></iframe>
 <script>
-{const v=document.getElementById('v'),bs=[...document.querySelectorAll('nav button')];
-const show=f=>{v.src=f;bs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===f))};
-bs.forEach(b=>b.onclick=()=>{show(b.dataset.f);history.replaceState(null,'',b.dataset.f.includes('bo')?'#bo':'#host')});
-if(location.hash==='#bo')show('sec-lock-bo-login.html');}
+{const v=document.getElementById("v"),bs=[...document.querySelectorAll("nav button")];
+const show=b=>{v.src=b.dataset.f;bs.forEach(x=>x.setAttribute("aria-pressed",x===b))};
+bs.forEach(b=>b.onclick=()=>{show(b);history.replaceState(null,"","#"+b.dataset.h)});
+const h=bs.find(b=>"#"+b.dataset.h===location.hash);if(h)show(h);}
 </script>
 </body></html>
