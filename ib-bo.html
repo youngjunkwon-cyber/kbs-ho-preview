@@ -2502,8 +2502,8 @@ function clearDraft(){EL.draft=null;drawDraft();}
 function stLabel(r,m){if(m.unk)return '결과 확인 필요';if(r.ch==='WhatsApp')return m.cs?(m.dlv?'전달됨':'전송 접수'):'읽음';if(r.ch==='LINE')return '전송 접수';return '전송됨';}
 /* (2026-12-08) WhatsApp 승인된 템플릿 보내기 창 삭제 (1차 범위 밖) */
 
-/* 답장 (특정 메시지에 답하기, dev 뷰티톡 그대로) */
-function canReply(r){return r.ch!=='WhatsApp'&&r.ch!=='WeChat';}
+/* 답장 (특정 메시지에 답하기). (2026-12-09) 1차는 LINE만. 인앱 채팅 답장은 나중 (FO 인용 상자 포함) */
+function canReply(r){if(P.S.p1&&r.ch==='플랫폼')return false;return r.ch!=='WhatsApp'&&r.ch!=='WeChat';}
 function qText(m){if(m.unsent)return '전송 취소된 메시지입니다.';if(m.kind==='image')return m.sticker?(m.lemo?'LINE 이모지':'스티커'):'사진';if(m.kind==='product')return '상품 카드';return (m.who==='agent'&&m.ko?m.ko:m.text||'').split('\n')[0];}
 function drawReply(){if(!EL.rpd){EL.rpd=document.createElement('div');EL.rpd.id='rpd';EL.rpd.setAttribute('data-new','');(EL.dft||EL.ta.parentElement).before(EL.rpd);EL.rpd.addEventListener('click',function(e){if(e.target.closest('.rx')){clearReply();syncCount();}});}var q=EL.reply;if(!q){EL.rpd.style.display='none';EL.rpd.innerHTML='';return;}var r=P.S.bo.room&&EL.reply.room;var line=(P.room?P.room(q.room):null);var isLine=line?line.ch==='LINE':true;EL.rpd.style.display='';EL.rpd.innerHTML='<div class="rt"><b>'+(q.who==='cust'?'받은 메시지에 답장':'보낸 메시지에 답장')+'</b><div>'+(q.unsent?'전송 취소된 메시지입니다. 답장을 취소해주세요.':esc(q.text))+'</div><small>'+(isLine?'텍스트·이모지·LINE 스티커로 답장할 수 있습니다.':'텍스트로 답장할 수 있습니다.')+'</small></div><button class="rx" data-click>답장 취소</button>';}
 function clearReply(){EL.reply=null;drawReply();}
