@@ -2201,8 +2201,8 @@ var ST={wait:['대기',''],prog:['진행',''],ai:['AI 응대',''],done:['완료'
 var WHO=['AI','CS팀','입점사'];
 function P1(){return !!(P&&P.S&&P.S.p1);}
 function tp1(r){if(r.doneTopics)return r.doneTopics;if(r.status==='상담종료')return P.topics(r).list;return [];} /* CSM 1차와 같은 상담 분류 (CSM-CHAT-29) */ /* 1차 범위로 보기: AI 항목, WeChat 없음 */
-var CHR=[{ch:'플랫폼',type:'고객지원'},{ch:'플랫폼',type:'스토어 문의'},{ch:'플랫폼',type:'상품 문의'},{ch:'WhatsApp'},{ch:'LINE',lineAcct:'메인'},{ch:'LINE',lineAcct:'TW'},{ch:'WeChat'}];var CHS=null;
-var M={dtab:'info',preset:'week',f:{},store:'',q:'',quick:null,open:null,pop:null,more:false};
+var CHR=[{ch:'플랫폼',type:'고객지원'},{ch:'플랫폼',type:'스토어 문의'},{ch:'플랫폼',type:'상품 문의'},{ch:'WhatsApp'},{ch:'LINE'},{ch:'WeChat'}];var CHS=null;
+var M={dtab:'hist',preset:'week',f:{},store:'',q:'',quick:null,open:null,pop:null,more:false};
 var CATS=['피부과','치과','성형외과','헤어·메이크업','사진관','에스테틱'];
 function uniq(fn){var o=[];allRows().forEach(function(w){var v=fn(w);if(v&&o.indexOf(v)<0)o.push(v);});return o.sort();}
 /* 필터 정의. get = 대화의 값(배열이면 하나라도 맞으면 통과). more = 상세 필터 칸 */
@@ -2211,18 +2211,21 @@ var FL=[
  {k:'ch',id:'channel',label:'채널',w:80,multi:1,get:function(w){return w.ch;},opts:function(){return CHR.filter(function(o){return !(P1()&&o.ch==='WeChat');}).map(function(o){return [chLabel(o),chName(o),o];});}},
  {k:'cat',id:'f-cat',label:'카테고리',w:100,multi:1,get:function(w){return w.cat||'none';},opts:function(){return CATS.map(function(x){return [x,x];}).concat([['none','CS채팅·메신저']]);}},
  {k:'tp',id:'topic',label:'상담 분류',w:104,multi:1,get:function(w){return w.topics;},opts:function(){return P.TOPICS.concat([P.NOASK]).map(function(t){return [t,t];});}},
- {k:'lang',id:'languageId',label:'언어',w:80,multi:1,get:function(w){return w.lang;},opts:function(){return Object.keys(LN).filter(function(l){return l!=='ko';}).map(function(l){return [l,LN[l]];});}},
+ {k:'nat',id:'languageId',label:'국적',w:80,multi:1,get:function(w){return w.nat;},opts:function(){return NATS().map(function(x){return [x,x];});}}, /* (2026-12-08) 언어 구분 → 국적 (고객 정보의 국적, 비면 미입력). 칸 자리는 실화면 언어 칸 그대로 */
  {k:'who',id:'isAnswered',label:'응대주체',more:1,get:function(w){return w.who||'none';},opts:function(){return WHO.map(function(x){return [x,x];}).concat([['none','미응대']]);}},
  {k:'sub',id:'f-sub',label:'세부분류',w:140,more:1,multi:1,get:function(w){return w.sub;},opts:function(){return uniq(function(w){return w.sub;}).map(function(x){return [x,x];});}},
  {k:'src',id:'f-src',label:'유입경로',w:120,more:1,get:function(w){return w.src;},opts:function(){return [['웹','웹'],['알리페이','알리페이 앱'],['메신저','메신저']];}},
- {k:'owner',id:'f-owner',label:'담당자',more:1,get:function(w){return w.owner||'none';},opts:function(){return uniq(function(w){return w.owner;}).map(function(x){return [x,x];}).concat([['none','미배정']]);}},
+ /* (2026-12-08) 담당자 필터 없음 (담당자 배정 없음) */
  {k:'reason',id:'f-reason',label:'AI 중단사유',w:132,more:1,multi:1,get:function(w){return w.need;},opts:function(){return uniq(function(w){return w.need;}).map(function(x){return [x,x];});}},
  {k:'member',id:'f-member',label:'회원여부',more:1,get:function(w){return w.member;},opts:function(){return [['회원','회원'],['비회원','비회원']];}},
- {k:'rep',id:'f-rep',label:'재문의여부',w:150,more:1,get:function(w){return w.session>1?'re':'first';},opts:function(){return [['first','1차'],['re','2차 이상']];}},
+ /* (2026-12-08) 재문의여부(1차·2차 이상) 필터 없음: 차수 없음 */
  {k:'bk',id:'f-bk',label:'예약여부',more:1,get:function(w){return w.bookings.length?'y':'n';},opts:function(){return [['y','있음'],['n','없음']];}},
  {k:'memo',id:'f-memo',label:'메모여부',more:1,get:function(w){return w.notes.length?'y':'n';},opts:function(){return [['y','있음'],['n','없음']];}}
 ];
-function def(k){return FL.filter(function(d){return d.k===k;})[0];}
+var NAT_ALL=['중국','미국','한국','대만','홍콩','호주','캐나다','인도네시아','일본','말레이시아','몽골','필리핀','싱가포르','태국','베트남'],NAT_EN={'중국':'china cn','미국':'united states usa us','한국':'korea republic of south korea kr','대만':'taiwan tw','홍콩':'hong kong hk','호주':'australia au','캐나다':'canada ca','인도네시아':'indonesia id','일본':'japan jp','말레이시아':'malaysia my','몽골':'mongolia mn','필리핀':'philippines ph','싱가포르':'singapore sg','태국':'thailand th','베트남':'vietnam vn','미입력':'미입력 none'};
+function NATS(){return NAT_ALL.concat(['미입력']);} /* (2026-12-09) 국적 필터 = CSM 고객 정보와 같은 목록(FO 폼 15개, 같은 순서) + 미입력 */
+function NATS_HAS(){var o=uniq(function(w){return w.nat!=='미입력'?w.nat:null;});o.sort(function(a,b){return NAT_ALL.indexOf(a)-NAT_ALL.indexOf(b);});if(uniq(function(w){return w.nat==='미입력'?1:null;}).length)o.push('미입력');return o;} /* 요약 줄은 있는 국적만 */
+function def(k){return FL.concat(CFL).filter(function(d){return d.k===k;})[0];}
 function vals(d,w){var v=d.get(w);return Array.isArray(v)?v:[v];}
 function sel(k){return M.f[k]||[];}
 function optLabel(d,v){var o=d.opts().filter(function(x){return x[0]===v;})[0];return o?o[1]:v;}
@@ -2245,12 +2248,11 @@ var STORE_MGR={'k-beauty의원':['최지원','02-555-0101'],'A피부과 강남�
 var KBS_ICON='data:image/png;base64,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';
 var CHI={LINE:['#06C755','<path fill="#fff" d="M12 4.5c-4.4 0-8 2.9-8 6.4 0 3.2 2.8 5.8 6.6 6.3.3.1.6.2.7.4.1.2.1.5 0 .7l-.1.7c0 .2-.2.8.7.4.9-.4 4.8-2.8 6.5-4.8 1.2-1.3 1.6-2.4 1.6-3.7 0-3.5-3.6-6.4-8-6.4z"/>'],WhatsApp:['#25D366','<path fill="#fff" d="M12 4a8 8 0 0 0-6.9 12l-1 3.7 3.8-1A8 8 0 1 0 12 4zm4.3 11.2c-.2.5-1 1-1.5 1-.4.1-.9.1-1.5-.1-.3-.1-.8-.3-1.3-.5-2.3-1-3.8-3.3-3.9-3.5-.1-.1-.9-1.2-.9-2.3s.6-1.6.8-1.9c.2-.2.4-.3.6-.3h.4c.1 0 .3 0 .5.4l.7 1.6c.1.1.1.3 0 .4l-.2.4-.3.3c-.1.1-.2.2-.1.5.1.2.6 1 1.3 1.6.9.8 1.6 1 1.8 1.1.2.1.4.1.5-.1l.7-.8c.2-.2.3-.2.5-.1l1.5.7c.2.1.4.2.4.3.1.1.1.6-.1 1.1z"/>'],WeChat:['#07C160','<path fill="#fff" d="M9.5 5C5.9 5 3 7.4 3 10.3c0 1.7.9 3.1 2.4 4.1l-.6 1.8 2.1-1.1c.8.2 1.6.4 2.5.4h.4a4.6 4.6 0 0 1-.2-1.3c0-2.8 2.7-5 6-5h.4C15.4 6.6 12.7 5 9.5 5zm6.1 4.6c-2.9 0-5.2 1.9-5.2 4.3s2.3 4.3 5.2 4.3c.6 0 1.2-.1 1.8-.3l1.7.9-.5-1.5c1.3-.8 2.1-2 2.1-3.4.1-2.4-2.2-4.3-5.1-4.3z"/>'],'플랫폼':['#e5487a','<text x="12" y="16.3" text-anchor="middle" font-family="Arial" font-weight="700" font-size="12" fill="#fff">K</text>']};
 function chSvg(r,z){if(r.ch==='플랫폼'||!CHI[r.ch])return '<img src="'+KBS_ICON+'" width="'+z+'" height="'+z+'" alt="K-Beauty Station" style="display:block;border-radius:'+Math.round(z/4)+'px">';var c=CHI[r.ch];return '<svg width="'+z+'" height="'+z+'" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="'+c[0]+'"/>'+c[1]+'</svg>';}
-var LINE_NAME={'메인':'K-Beauty Station','TW':'K-Beauty Station TW'};
 function maskId(ch,id){id=String(id||'');if(ch!=='WhatsApp')return id;var p=id.trim().split(/\s+/);if(p.length<2)return id;var cc=p[0],rest=p.slice(1).join('').replace(/\D/g,'');if(rest.length<6)return id;return cc+' '+rest.slice(0,rest.length-8)+(rest.length>8?'-':'')+'****-'+rest.slice(-4);} /* 채널 ID가 전화번호면 가운데 가림 (CSM-CHAT-28) */
 function acctW(w){var ch=w.r&&w.r.ch;if(ch&&ch!=='플랫폼')return String(w.cid||'-');if(w.member!=='회원')return '비회원';return String((w.r&&w.r.acct)||(w.card&&w.card.email)||'-');} /* 고객 계정 (BO-MGMT-06, CSM-CHAT-28과 같은 값, 가리지 않음) */
-function chName(r){return r.ch==='LINE'?(LINE_NAME[r.lineAcct||'메인']||r.lineAcct):chLabel(r);}
+function chName(r){return chLabel(r);} /* 채널은 채널 이름으로만 (2026-12-08) */
 function chCell(r){return '<span class="cpi">'+chSvg(r,16)+'</span>'+esc(chName(r));}
-function chLabel(r){if(r.ch==='LINE')return 'LINE '+(LINE_NAME[r.lineAcct||'메인']||r.lineAcct);if(r.ch!=='플랫폼')return r.ch;return {'고객지원':'CS채팅','스토어 문의':'스토어채팅','상품 문의':'상품채팅'}[r.type]||'인앱채팅';}
+function chLabel(r){if(r.ch!=='플랫폼')return r.ch;return {'고객지원':'CS채팅','스토어 문의':'스토어채팅','상품 문의':'상품채팅'}[r.type]||'인앱채팅';}
 function tabOf(r){if(r.status==='상담종료')return 'done';if(P.aiAllowed(r)&&r.aiOn)return 'ai';if(r.handler==='agent')return 'prog';return 'wait';}
 /* 대화 하나 → 표 한 줄 */
 function rowLive(r){
@@ -2258,17 +2260,38 @@ function rowLive(r){
  var fc=null,fr=null;ms.forEach(function(m){if(!fc&&m.who==='cust')fc=m;if(fc&&!fr&&(m.who==='agent'||(m.who==='ai'&&!m.notice))&&m.at>=fc.at)fr=m;});
  var agentIn=ms.some(function(m){return m.who==='agent';});
  var who=T==='ai'?'AI':T==='prog'?(r.byStore?'입점사':'CS팀'):T==='done'?(agentIn?(r.byStore?'입점사':'CS팀'):'AI'):null;
- var since=null;if(T==='wait'){for(var i=ms.length-1;i>=0;i--){var m=ms[i];if(m.who==='cust')since=m.at;else if(!m.notice)break;if(m.newSession)break; /* 이번 회차 안에서만 */}}
- var notes=r.msgs.filter(function(m){return m.who==='note';}).map(function(m){return [m.by||'상담사',m.at,m.text];});
- return {id:r.id,live:true,r:r,name:c.name||r.name,ch:chLabel(r),store:r.store?P.storeLabel(r):'',lang:r.lang||'ko',tab:T,who:(P1()&&who==='AI')?null:who,owner:(T==='done'&&!agentIn)?'':(c.owner||''),session:r.session,
+ var since=null;if(T==='wait'){for(var i=ms.length-1;i>=0;i--){var m=ms[i];if(m.who==='cust'){since=m.at;if(m.reopen)break;}else if(!m.notice)break;/* (2026-12-08) 차수 없음: 대화 전체에서 마지막 답 뒤 고객 메시지부터. 완료 뒤 다시 열린 대화는 다시 연 고객 메시지부터 */}}
+ var notes=r.msgs.filter(function(m){return m.who==='note';}).map(function(m){return [m.by||'상담사',m.at,m.text,m.editedAt||''];}); /* (2026-12-08) 수정된 메모는 수정 시각 */
+ return {id:r.id,live:true,r:r,name:c.name||r.name,ch:chLabel(r),store:r.store?P.storeLabel(r):'',lang:r.lang||'ko',nat:String(c.nation||'').trim()||'미입력',tab:T,who:(P1()&&who==='AI')?null:who,
   topics:P1()?tp1(r):P.topics(r).list,topicEd:P1()?false:P.topics(r).edited,sum:(T==='ai'||P1())?null:P.summary(r),last:last?(last.kind==='image'?'사진':last.kind==='product'?'상품 카드':last.text):'',lastAt:last?last.at:r.first,
   first:fc&&fr?bizOrRaw(fc.at,fr.at):null,since:since,aiOnly:!P1()&&T==='done'&&!agentIn,need:(!P1()&&r.need)?r.need.reason:null,
-  ownerLog:r.ownerLog||[],cat:r.ch!=='플랫폼'?null:(r.cat||(r.store?'피부과':null)),sub:r.sub||null,cid:r.cid,chState:r.chState,prod:r.prod||null,agentAt:r.agentAt,src:r.src||(r.ch==='플랫폼'?'웹':'메신저'),member:r.member||(r.ch==='플랫폼'&&!/^게스트/.test(r.name)?'회원':'비회원'),
-  msgs:(function(){var sn=1;return ms.map(function(m,i){if(m.newSession&&i>0)sn++;return [m.who==='auto'&&m.bot?'bot':m.who,m.kind==='product'?'[상품 카드] '+(m.prod?m.prod.name:''):m.text,m.ko||'',m.at,m.notice?1:0,sn];});})(),notes:notes,card:c,bookings:c.bookings||[],links:c.links||[]};}
+  cat:r.ch!=='플랫폼'?null:(r.cat||(r.store?'피부과':null)),sub:r.sub||null,cid:r.cid,chState:r.chState,prod:r.prod||null,agentAt:r.agentAt,src:r.src||(r.ch==='플랫폼'?'웹':'메신저'),member:r.member||(r.ch==='플랫폼'&&!/^게스트/.test(r.name)?'회원':'비회원'),
+  msgs:ms.map(function(m){return [m.who==='auto'&&m.bot?'bot':m.who,m.kind==='product'?'[상품 카드] '+(m.prod?m.prod.name:''):m.kind==='image'?(m.sticker?'[스티커]':'[사진]'):m.text,m.kind==='image'?'':(m.ko||''),m.at,m.notice?1:0,1,m.st||m.by||'',m.st?1:0];}), /* (2026-12-08) 차수 없음(묶음 1). [6] = 보낸 사람. (2026-12-09) 사진·스티커는 빈 말풍선 대신 [사진] / [스티커] */notes:notes,card:c,bookings:c.bookings||[],links:c.links||[]};}
 function bizOrRaw(a,b){return Math.round((toD(b)-toD(a))/60000);}
 function allRows(){var now=P.S.now;var rows=P.DB.rooms.filter(function(r){return !(P1()&&r.ch==='WeChat')&&r.msgs.some(function(m){return m.who==='cust';});}).map(rowLive);
  rows.forEach(function(w){w.wait=w.since?bizMin(w.since,now,hrsOf(w)):null;w.long=w.tab==='wait'&&w.wait!=null&&w.wait>=LONG_MIN;w.complaint=w.topics.indexOf('불만')>=0;});
  return rows.sort(function(a,b){return a.lastAt<b.lastAt?1:-1;});}
+
+/* ===== 입점사 고객 관리 (2026-12-09 결정, BO-CUST) =====
+   상담에서 받은 고객 정보를 모아 보는 표. 한 줄 = 채널 계정 하나의 고객 (같은 사람이 WhatsApp과 LINE으로 오면 두 줄, 자동으로 합치지 않음).
+   인앱 회원은 회원 한 명에 한 줄 (CS채팅·스토어채팅·상품채팅, 어느 스토어든 고객 정보 하나, 2026-12-09 결정). 채널 칸에 그 회원이 쓴 인앱 채팅을 모두 적는다.
+   보기 전용. 값은 CSM 고객 정보(엔진 DB의 대화 card)를 그대로 읽는다. 행을 누르면 그 고객의 대화를 상담 관리 서랍(상담 내역 탭)으로 연다 */
+var CFL=[
+ {k:'cch',id:'channel',label:'채널',w:80,multi:1,get:function(c){return c.chs;},opts:function(){return def('ch').opts();}}, /* 상담 관리 채널 필터와 같은 값 */
+ {k:'cnat',id:'c-nat',label:'국적',w:80,multi:1,nat:1,get:function(c){return c.nat;},opts:function(){return NATS().map(function(x){return [x,x];});}} /* 상담 관리 국적 필터와 같은 목록·순서·검색 */
+];
+var CPG=20,CUST_SUB='상담에서 받은 고객 정보를 모아 봅니다. 고객 정보는 CSM 고객 정보 탭에서 고칩니다.';
+var CH_ORD=['CS채팅','스토어채팅','상품채팅','WhatsApp','LINE','WeChat'];
+function custKey(w){var a=acctW(w);if(w.r&&w.r.ch==='플랫폼'&&w.member==='회원')return 'member|'+a;return w.ch+'|'+(a==='비회원'?'guest:'+w.cid:a);} /* 채널 + 그 채널의 고객 계정. 인앱 회원은 회원(가입 이메일) 하나 */
+function custRows(){var m={},o=[];allRows().forEach(function(w){var k=custKey(w),c=m[k];if(!c){o.push(k);c=m[k]={key:k,chs:[]};}if(c.chs.indexOf(w.ch)<0)c.chs.push(w.ch);if(c.lastAt&&w.lastAt<=c.lastAt)return;var d=w.card||{};
+  Object.assign(c,{id:w.id,name:w.name,phone:d.phone||'',email:d.email||'',gender:d.gender||'',nat:w.nat,birth:d.birth||'',ch:w.ch,r:w.r,acct:acctW(w),lastAt:w.lastAt});});
+ return o.map(function(k){var c=m[k];c.chs.sort(function(a,b){return CH_ORD.indexOf(a)-CH_ORD.indexOf(b);});return c;}).sort(function(a,b){return a.lastAt<b.lastAt?1:a.lastAt>b.lastAt?-1:0;});} /* 최근 상담 일시 최신이 위 */
+function custHit(c){var q=String(M.cq||'').trim().toLowerCase();if(!q)return true;var dq=/^[0-9+\-\s()]+$/.test(q)?q.replace(/\D/g,''):'';
+ var h=function(s){s=String(s||'');return s.toLowerCase().indexOf(q)>=0||(dq.length>=3&&s.replace(/\D/g,'').indexOf(dq)>=0);};
+ return h(c.name)||h(c.phone)||h(c.email)||h(c.acct);} /* 이름, 연락처(숫자만 비교도), 이메일, 고객 계정 */
+function custBase(){return custRows().filter(custHit);}
+function custPass(c,skip){for(var i=0;i<CFL.length;i++){var d=CFL[i],sv=sel(d.k);if(d.k===skip||!sv.length)continue;var v=[].concat(d.get(c));if(!sv.some(function(x){return v.indexOf(x)>=0;}))return false;}return true;} /* 회원은 쓴 인앱 채팅 중 하나라도 맞으면 */
+function custList(){return custBase().filter(function(c){return custPass(c);});}
 
 /* ===== 기간 ===== */
 function range(){var n=toD(P.S.now),t=dstr(n),d=new Date(n);
@@ -2302,7 +2325,7 @@ function draw(){
   +(P1()?'':'<span data-new>'+group('응답지연',[tag(String(cnt(function(w){return w.long;}))+'',M.quick==='long'?'blue':'',' data-q="long" data-click title="운영시간(우리 CS 건은 CS 운영시간, 입점사 건은 매장 영업시간) 기준 '+LONG_MIN+'분 이상 미응답"')])+'</span>')
   +(P1()?'':'<span data-new>'+group('AI 단독처리',[tag(String(cnt(function(w){return w.aiOnly;})),M.quick==='aionly'?'blue':'',' data-q="aionly" data-click')])+'</span>')
   +'<span data-new>'+group('불만',[tag(String(cnt(function(w){return w.complaint;})),on('tp','불만')?'blue':'',' data-q="complaint" data-click')])+'</span>'
-  +group('언어별',Object.keys(LN).filter(function(l){return l!=='ko';}).map(function(l){return tag(LN[l]+' '+cnt(function(w){return w.lang===l;}),on('lang',l)?'blue':'',' data-q="lang:'+l+'" data-click');}));
+  +group('국적별',NATS_HAS().map(function(l){return tag(esc(l)+' '+cnt(function(w){return w.nat===l;}),on('nat',l)?'blue':'',' data-q="nat:'+esc(l)+'" data-click');})); /* (2026-12-08) 언어별 → 국적별 */
  /* 필터 칸 표시 */
  FL.forEach(function(d){var sv=sel(d.k);setSel(EL.sel[d.k],d.label,sv.length?(sv.length===1?optLabel(d,sv[0]):d.label+' '+sv.length):null);});
  var moreN=FL.filter(function(d){return d.more&&sel(d.k).length;}).length;
@@ -2320,24 +2343,45 @@ function draw(){
   var st='<span class="sp '+w.tab+'">'+ST[w.tab][0]+'</span>';
   return '<tr class="ant-table-row ant-table-row-level-0'+(M.open===w.id?' mg-sel':'')+'" data-row="'+w.id+'" data-click>'
    +td(String(rows.length-i))+td(esc(P.fmtTs(w.lastAt)),'nw')+td(st,'nw')+td(w.tab==='wait'&&w.wait!=null?esc(dur(w.wait)):'<span class="mg-dim">-</span>','nw mg-cw')+td(w.who?esc(w.who):'<span class="mg-dim">-</span>','nw')
-   +td(esc(w.store||'K-Beauty Station'),'nw')+td(chCell(w.r),'nw')+td(esc(LN[w.lang]||w.lang),'nw')+td(esc(w.name),'nw')
+   +td(esc(w.store||'K-Beauty Station'),'nw')+td(chCell(w.r),'nw')+td(esc(w.nat),'nw')+td(esc(w.name),'nw')
    +td(w.topics.length?esc(w.topics.join(', ')):'<span class="mg-dim">-</span>','nw')+td('<div class="mg-last">'+esc(w.last)+'</div>')
-   +td(w.owner?esc(w.owner):'<span class="mg-dim">-</span>','nw')+td(esc(dur(w.first)),'nw')+td(w.session+'차','nw')+'</tr>';}).join('')
-  :'<tr class="ant-table-placeholder"><td class="ant-table-cell" colspan="14"><div class="mg-empty">데이터 없음</div></td></tr>';
- drawPop();drawDrawer();
+   +td(esc(dur(w.first)),'nw')+'</tr>'; /* (2026-12-08) 담당자·회차 칸 없음 */}).join('')
+  :'<tr class="ant-table-placeholder"><td class="ant-table-cell" colspan="12"><div class="mg-empty">데이터 없음</div></td></tr>';
+ drawPop();drawDrawer();if(M.page==='cust')drawCust(); /* 입점사 고객 관리: CSM에서 고친 고객 정보가 바로 반영 */
+}
+/* ===== 입점사 고객 관리 표 ===== */
+function drawCust(){
+ if(!EL.custp)return;
+ var rows=custList(),n=rows.length,pages=Math.max(1,Math.ceil(n/CPG));M.cpg=Math.min(Math.max(1,M.cpg||1),pages);var from=(M.cpg-1)*CPG,view=rows.slice(from,from+CPG);
+ CFL.forEach(function(d){var sv=sel(d.k);setSel(EL.sel[d.k],d.label,sv.length?(sv.length===1?optLabel(d,sv[0]):d.label+' '+sv.length):null);});
+ var chips=[];CFL.forEach(function(d){sel(d.k).forEach(function(v){chips.push('<span class="mg-fchip">'+esc(d.label)+': '+esc(optLabel(d,v))+'<a data-crm="'+d.k+'|'+esc(v)+'" data-click title="빼기">✕</a></span>');});});
+ if(String(M.cq||'').trim())chips.push('<span class="mg-fchip">검색어: '+esc(M.cq.trim())+'<a data-crm="cq|" data-click title="빼기">✕</a></span>');
+ EL.cchips.innerHTML=chips.length?'<span class="mg-fl">선택 조건</span>'+chips.join('')+'<a class="mg-reset" data-crm="*|" data-click>초기화</a>':'';EL.cchips.style.display=chips.length?'':'none';
+ EL.ccount.textContent='총 '+n+'명';
+ var dash='<span class="mg-dim">-</span>',v=function(x){return x?esc(x):dash;};
+ EL.ctable.classList.toggle('ant-table-empty',!n);
+ EL.ctbody.innerHTML=n?view.map(function(c){return '<tr class="ant-table-row ant-table-row-level-0'+(M.open===c.id?' mg-sel':'')+'" data-crow="'+esc(c.id)+'" data-click>'
+   +td(esc(c.name),'nw')+td(v(c.phone),'nw')+td(v(c.email),'nw')+td(v(c.gender),'nw')+td(esc(c.nat),'nw')+td(v(c.birth),'nw')+(c.chs.length>1?td('<span class="cpi">'+chSvg(c.r,16)+'</span>'+c.chs.map(function(x){return '<span class="mg-nwi">'+esc(x)+'</span>';}).join(', '),'chs'):td(chCell(c.r),'nw'))+td(v(c.acct),c.acct.length>24?'wrap':'nw')+td(esc(P.fmtTs(c.lastAt)),'nw')+'</tr>';}).join('')
+  :'<tr class="ant-table-placeholder"><td class="ant-table-cell" colspan="9"><div class="mg-empty">데이터 없음</div></td></tr>';
+ var li=function(cls,title,inner,pg,dis){return '<li title="'+title+'" class="'+cls+(dis?' ant-pagination-disabled':'')+'"'+(dis?' aria-disabled="true"':' data-pg="'+pg+'" data-click')+'>'+inner+'</li>';};
+ var arrow=function(d){return '<button class="ant-pagination-item-link" type="button" tabindex="-1"'+(d?' disabled':'')+'><span class="mg-pa">'+'</span></button>';};
+ var items='';for(var i=1;i<=pages;i++)items+=li('ant-pagination-item ant-pagination-item-'+i+(i===M.cpg?' ant-pagination-item-active':''),String(i),'<a rel="nofollow">'+i+'</a>',i,false);
+ EL.cpag.innerHTML=li('ant-pagination-prev','이전 페이지',arrow(M.cpg<=1).replace('<span class="mg-pa"></span>','<span class="mg-pa">‹</span>'),M.cpg-1,M.cpg<=1)+items+li('ant-pagination-next','다음 페이지',arrow(M.cpg>=pages).replace('<span class="mg-pa"></span>','<span class="mg-pa">›</span>'),M.cpg+1,M.cpg>=pages);
 }
 function td(h,cls){return '<td class="ant-table-cell'+(cls?' mg-'+cls:'')+'">'+h+'</td>';}
 function setSel(s,label,val){if(!s)return;var c=Q('.ant-select-content',s);QA('.ant-select-placeholder,.mg-val',c).forEach(function(x){x.remove();});Array.prototype.slice.call(c.childNodes).forEach(function(n){if(n.nodeType===3)n.remove();}); /* 입력칸(id)은 남기고 글자만 바꾼다 */
- var t=document.createElement(val?'span':'div');t.className=val?'mg-val':'ant-select-placeholder';t.textContent=val||label;c.insertBefore(t,c.firstChild);s.classList.toggle('mg-on',!!val);}
+ var t=document.createElement(val?'span':'div');t.className=val?'mg-val':'ant-select-placeholder';t.textContent=val||label;c.insertBefore(t,c.firstChild);s.classList.toggle('mg-on',!!val);if(!s.dataset.w0)s.dataset.w0=s.style.width;s.style.width=val?'auto':s.dataset.w0;s.style.minWidth=s.dataset.w0;} /* (2026-12-09) 고른 값이 칸보다 길면 칸이 늘어난다 ("캐나다", "인도네시아"가 잘리지 않게) */
 
 /* ===== 필터 목록(팝업) ===== */
-function opts(k){var d=def(k),b=base().filter(function(w){return pass(w,k);});
+function opts(k){var d=def(k);if(CFL.indexOf(d)>=0){var cb=custBase().filter(function(c){return custPass(c,k);});return d.opts().map(function(o){return [o[0],o[1],cb.filter(function(c){return [].concat(d.get(c)).indexOf(o[0])>=0;}).length];});} /* 입점사 고객 관리: 고객 수 */
+ var b=base().filter(function(w){return pass(w,k);});
  return d.opts().map(function(o){return [o[0],o[1],b.filter(function(w){return vals(d,w).indexOf(o[0])>=0;}).length];});}
 function drawPop(){var p=EL.pop;if(!M.pop){p.style.display='none';return;}var k=M.pop,d=def(k),multi=!!d.multi,el=EL.sel[k];
  var cur=sel(k);var o=opts(k);
- p.innerHTML='<div class="mg-ph">'+esc(d.label)+(multi?' <small>복수 선택</small>':'')+'<a data-o="*" data-click>'+'초기화'+'</a></div>'
-  +o.map(function(x){var on=cur.indexOf(x[0])>=0;return '<button data-o="'+esc(x[0])+'" class="'+(on?'on':'')+(x[2]?'':' zero')+'" data-click><i>'+(on?'✓':'')+'</i>'+(d.id==='channel'&&d.opts().filter(function(z){return z[0]===x[0];})[0]?'<span class="cpi">'+chSvg(d.opts().filter(function(z){return z[0]===x[0];})[0][2],16)+'</span>':'')+esc(x[1])+'<small>'+x[2]+'</small></button>';}).join('');
- var rc=el.getBoundingClientRect();p.style.left=rc.left+'px';p.style.top=(rc.bottom+4+window.scrollY)+'px';p.style.display='block';}
+ p.innerHTML='<div class="mg-ph">'+esc(d.label)+(multi?' <small>복수 선택</small>':'')+'<a data-o="*" data-click>'+'초기화'+'</a></div>'+((d.k==='nat'||d.nat)?'<input class="mg-q" placeholder="나라 이름 또는 코드로 검색" value="'+esc(M.natQ||'')+'" data-click><div class="mg-qn" style="display:none">검색 결과가 없습니다</div>':'')
+  +o.map(function(x){var on=cur.indexOf(x[0])>=0;return '<button data-o="'+esc(x[0])+'"'+((d.k==='nat'||d.nat)?' data-q="'+esc((x[1]+' '+(NAT_EN[x[1]]||'')).toLowerCase())+'"':'')+' class="'+(on?'on':'')+(x[2]?'':' zero')+'" data-click><i>'+(on?'✓':'')+'</i>'+(d.id==='channel'&&d.opts().filter(function(z){return z[0]===x[0];})[0]?'<span class="cpi">'+chSvg(d.opts().filter(function(z){return z[0]===x[0];})[0][2],16)+'</span>':'')+esc(x[1])+'<small>'+x[2]+'</small></button>';}).join('');
+ var rc=el.getBoundingClientRect();p.style.left=rc.left+'px';p.style.top=(rc.bottom+4+window.scrollY)+'px';p.style.display='block';if(k==='nat'||d.nat)natFilter();} /* (2026-12-09) 국적: 검색칸 */
+function natFilter(){var p=EL.pop,v=String(M.natQ||'').trim().toLowerCase(),hit=0;[].slice.call(p.querySelectorAll('button[data-o]')).forEach(function(b){var ok=!v||(b.getAttribute('data-q')||'').indexOf(v)>=0;b.style.display=ok?'':'none';if(ok)hit++;});var nn=p.querySelector('.mg-qn');if(nn)nn.style.display=(v&&!hit)?'':'none';}
 
 /* ===== 서랍 (보기 전용) ===== */
 function sec(t,sub,body){return '<div class="mg-sec"><h4>'+esc(t)+(sub?'<small>'+esc(sub)+'</small>':'')+'</h4>'+body+'</div>';}
@@ -2345,33 +2389,22 @@ function kv(k,v){return '<div class="mg-kv2"><span>'+esc(k)+'</span><b>'+v+'</b>
 function drawDrawer(){
  var w=M.open?allRows().filter(function(x){return x.id===M.open;})[0]:null;
  EL.dw.style.display=w?'':'none';if(!w)return;
- Q('.ant-drawer-title',EL.dw).innerHTML='<div class="mg-t1">'+esc(w.name)+' <span class="sp '+w.tab+'">'+ST[w.tab][0]+'</span></div><div class="mg-sub">'+chCell(w.r)+' · '+esc(w.store||'K-Beauty Station')+' · '+esc(LN[w.lang]||w.lang)+' · '+w.session+'차</div>';
+ Q('.ant-drawer-title',EL.dw).innerHTML='<div class="mg-t1">'+esc(w.name)+' <span class="sp '+w.tab+'">'+ST[w.tab][0]+'</span></div><div class="mg-sub">'+chCell(w.r)+' · '+esc(w.store||'K-Beauty Station')+'</div>'; /* (2026-12-08) 언어·차수 표시 없음 */
  var cell=function(k,v){return '<div class="mg-cell"><span>'+esc(k)+'</span><b>'+v+'</b></div>';};
  /* 탭 위: 정보 4칸 + AI 중단사유 (항상 보임) */
- var top='<div class="mg-grid">'+cell('응대주체',esc(w.who||'-'))+cell('담당자',w.owner?esc(w.owner):'-')+cell('첫응답',esc(dur(w.first)))+cell('마지막대화',esc(P.fmtTs(w.lastAt)))+(P1()?'':cell('응답지연',w.tab==='wait'&&w.wait!=null?esc(dur(w.wait)):'-'))+'</div>';
- /* 회차 묶음 + 처리 이력(문의 접수 · 상담 시작 · AI 중단 · 상담 완료) */
- var groups=[];w.msgs.forEach(function(m){var n=m[5]||1,g=groups[groups.length-1];if(!g||g.n!==n){g={n:n,at:m[3],end:m[3],list:[]};groups.push(g);}g.list.push(m);g.end=m[3];});
- var who=w.owner||'상담사',whoAt=function(t,n){var o=(w.ownerLog||[]).filter(function(x){return x[0]>t;})[0];if(o)return o[1];var so=(w.r&&w.r.sessOwner)||{};return (n!=null&&n<w.session&&so[n])?so[n]:who;}; /* 담당 변경 전에는 그때 담당자 */
- groups.forEach(function(g,gi){var last=gi===groups.length-1,live=last&&w.tab!=='done',agentSeen=false,evs=[];
-  g.list.forEach(function(m){
-   if(m[0]==='agent'&&!agentSeen){agentSeen=true;evs.push(['ev','상담 시작 · '+whoAt(m[3],g.n)+(w.who==='입점사'?' (입점사)':''),m[3]]);}
-   evs.push(m);
-   if(m[4]&&!P1())evs.push(['ev','AI 중단'+(last&&w.need?' · '+w.need:''),m[3]]);});
-  if(last&&!agentSeen&&w.owner&&w.agentAt&&w.agentAt>=g.at)evs.push(['ev','상담 시작 · '+who,w.agentAt]);
-  var rr=P.room(w.id);((rr&&rr.scnLog)||[]).forEach(function(x){if(x[0]>=g.at&&(gi===groups.length-1||x[0]<groups[gi+1].at)){var at=evs.findIndex(function(e){return e[0]==='ev'?e[2]>x[0]:e[3]>x[0];});var row=['ev',x[1],x[0]];if(at<0)evs.push(row);else evs.splice(at,0,row);}}); /* 시나리오 흐름 시작 (CSM 처리 이력과 같은 줄) */
-  (w.ownerLog||[]).forEach(function(o){if(o[0]>=g.at&&(gi===groups.length-1||o[0]<=groups[gi+1].at)){var at=evs.findIndex(function(e){return e[0]==='ev'?e[2]>o[0]:e[3]>o[0];});var row=['ev','담당 변경 · '+o[1]+' → '+o[2],o[0]];if(at<0)evs.push(row);else evs.splice(at,0,row);}});
-  if(!live)evs.push(['ev','상담 완료'+(agentSeen?' · '+whoAt(g.end,g.n):(P1()?'':' (AI 단독)')),g.end]);
-  if(P1()){evs=g.list.slice();P.hist(w.r).filter(function(h){return h.n===g.n&&h.t!=='문의 접수';}).forEach(function(h){var at=evs.findIndex(function(e){return e[0]==='ev'?e[2]>h.at:e[3]>h.at;});var row=['ev',h.t,h.at];if(at<0)evs.push(row);else evs.splice(at,0,row);});} /* 1차: CSM 처리 이력과 같은 줄 */
-  g.evs=evs;g.last=last;g.live=live;});
- var dt=M.dtab||'info',pane='';
+ var top='<div class="mg-grid">'+cell('응대주체',esc(w.who||'-'))+ /* (2026-12-08) 담당자 칸 없음 */cell('첫응답',esc(dur(w.first)))+cell('마지막대화',esc(P.fmtTs(w.lastAt)))+(P1()?'':cell('응답지연',w.tab==='wait'&&w.wait!=null?esc(dur(w.wait)):'-'))+'</div>';
+ /* (2026-12-08) 차수 없음: 대화 하나 = 이어지는 채팅 하나. 처리 이력은 CSM과 같은 줄(P.hist), 담당 변경 줄 없음 */
+ var g={n:1,at:(w.msgs[0]||[])[3]||w.lastAt,end:w.lastAt,list:w.msgs.slice(),last:true,live:w.tab!=='done'},groups=[g],evs=g.list.slice();
+ P.hist(w.r).filter(function(h){return h.t!=='문의 접수';}).forEach(function(h){var imp=/^가져온 기록/.test(h.t),at=evs.findIndex(function(e){var t=e[0]==='ev'?e[2]:e[3];return imp?t>=h.at:t>h.at;});var row=['ev',h.t,h.at];if(at<0)evs.push(row);else evs.splice(at,0,row);});g.evs=evs;
+ var dt=M.dtab||'hist',pane=''; /* (2026-12-08) 서랍은 채팅(상담 내역)부터 보여 준다 */
  if(dt==='info'){
   var sumTxt=w.sum?(w.sum.l1+(w.sum.l2?' '+w.sum.l2:'')):(w.tab==='ai'?'AI 응대 중':'-');
-  var notes=w.notes.length?w.notes.map(function(n){return '<div class="mg-note"><b>'+esc(n[0])+' · '+esc(P.fmtTs(n[1]))+'</b>'+esc(n[2])+'</div>';}).join(''):'<div class="mg-dim">없음</div>';
+  var notes=w.notes.length?w.notes.slice().reverse().map(function(n){return '<div class="mg-note"><b>'+esc(n[0])+' · '+esc(P.fmtTs(n[1]))+(n[3]?' · 수정됨 '+esc(n[3].slice(11,16)):'')+'</b>'+esc(n[2])+'</div>';}).join(''):'<div class="mg-dim">없음</div>';
   var mg=STORE_MGR[w.store],tgt=w.prod?esc(w.prod.name)+' #'+w.prod.no:(w.ch==='스토어채팅'?esc(w.store)+' 스토어':'-');
   var meta='<div class="mg-kvgrid">'+kv('입점사',w.store?esc(w.store)+(w.cat?' · '+esc(w.cat):''):'K-Beauty Station (CS채팅)')+kv('스토어 담당',mg?esc(mg[0])+' '+esc(mg[1]):'-')
-   +kv('문의 대상',tgt)+kv('접수 일시',esc(P.fmtTs(groups[groups.length-1].at)))+kv('고객 계정',esc(acctW(w)))+kv('연결 상태',esc(w.chState||'-'))+kv('유입경로',esc(w.src||'-'))+'</div>';
-  var tl=[];if(P1())P.hist(w.r).forEach(function(h){tl.push([h.n,h.at,h.t]);});else groups.forEach(function(g){tl.push([g.n,g.at,'문의 접수']);g.evs.forEach(function(e){if(e[0]==='ev')tl.push([g.n,e[2],e[1]]);});});
-  var hist='<div class="mg-tl">'+tl.map(function(t){return '<div><span>'+t[0]+'차</span><i>'+esc(P.fmtTs(t[1]))+'</i><b>'+esc(t[2])+'</b></div>';}).join('')+'</div>';
+   +kv('문의 대상',tgt)+kv('접수 일시',esc(P.fmtTs((w.r.msgs.filter(function(m){return !m.imp;})[0]||{}).at||w.lastAt)))+kv('고객 계정',esc(acctW(w)))+kv('연결 상태',esc((function(r){if(r.ch==='LINE'&&P.S.lnOff)return '연결 끊김';if(r.ch!=='WhatsApp')return w.chState||'-';if(P.S.waOff)return '연결 끊김';return P.waBlocked(r)==='24h'?'24시간 창 닫힘':(w.chState||'-');})(w.r))) /* (2026-12-09) 상담 관리는 남은 시간 없이 열림·닫힘만 */+kv('유입경로',esc(w.src||'-'))+'</div>';
+  var tl=P.hist(w.r).map(function(h){return [h.n,h.at,h.t];}); /* (2026-12-08) CSM 처리 이력과 같은 줄, 차수 칸 없음 */
+  var hist='<div class="mg-tl">'+tl.map(function(t){return '<div><i>'+esc(P.fmtTs(t[1]))+'</i><b>'+esc(t[2])+'</b></div>';}).join('')+'</div>';
   pane=sec('상담 내용','',kv('상담 분류',w.topics.length?esc(w.topics.join(', '))+(w.topicEd?' (수정됨)':''):'-')+(P1()?'':kv('AI 요약',esc(sumTxt))+(w.need?kv('AI 중단사유',esc(w.need)):'')))
    +sec('상담 메모','',notes)+sec('접수 정보','',meta)+sec('처리 이력','',hist);
  }
@@ -2379,21 +2412,21 @@ function drawDrawer(){
   var c=w.card||{};
   var bk=w.bookings.length?w.bookings.map(function(x){return '<div class="mg-li">'+esc(P.fmtDay(x.d,'ko')+' '+x.t+' · '+x.p+' · '+x.n+'명 · '+x.st)+'</div>';}).join(''):'<div class="mg-dim">'+(c.phone||c.email?'없음':'없음 (연락처 미등록)')+'</div>';
   var ln=w.links.length?w.links.map(function(l){return '<div class="mg-li">'+esc(l.ch+' · '+P.fmtDay(l.d,'ko')+' · '+l.st)+'</div>';}).join(''):'<div class="mg-dim">없음</div>';
-  pane=sec('기본 정보','',kv('이름',esc(c.name||w.name))+kv('연락처',c.phone?esc(c.phone):'-')+kv('이메일',c.email?esc(c.email):'-')+kv('회원여부',esc(w.member))+kv('첫 상담일',esc(P.fmtDay(w.msgs[0][3].slice(0,10),'ko')))+'')
+  pane=sec('기본 정보','',kv('이름',esc(c.name||w.name))+kv('연락처',c.phone?esc(c.phone):'-')+kv('이메일',c.email?esc(c.email):'-')+kv('성별',c.gender?esc(c.gender):'-')+kv('국적',c.nation?esc(c.nation):'미입력')+kv('생년월일',c.birth?esc(c.birth):'-')+ /* (2026-12-08) 고객 정보 = 예약 폼 항목 (보기 전용) */(w.r&&w.r.ch!=='플랫폼'?'':kv('회원여부',esc(w.member))) /* 회원여부는 인앱 채팅만 (메신저 대화에는 회원·비회원 표시가 없다) */+kv('첫 상담일',esc(P.fmtDay(w.msgs[0][3].slice(0,10),'ko')))+'')
    +(P1()?'':sec('예약 내역','',bk)+sec('다른 채널 상담','',ln)); /* 1차: 기본 정보만 */
  }
- /* 상담 내역: 회차마다 한 줄(최신 위), 누르면 그 회차 대화. 진행 중 회차는 실시간 반영 */
+ /* 상담 내역: (2026-12-08) 차수 없음, 회차 목록 없이 대화를 바로 보여 준다. 진행 중이면 실시간 반영 */
  EL.cOpen=EL.cOpen||{};EL.cMore=EL.cMore||{};EL.cSeen=EL.cSeen||{};
  var keep={};QA('.mg-conv[data-conv]',EL.dw).forEach(function(cv){keep[cv.getAttribute('data-conv')]={top:cv.scrollTop,bottom:cv.scrollTop+cv.clientHeight>=cv.scrollHeight-4};});
  EL.scrollConv=EL.lastOpen!==w.id||EL.lastTab!=='hist';EL.lastOpen=w.id;EL.lastTab=dt;
  if(dt==='hist'){
-  var bubble=function(m){if(m[0]==='ev')return '<div class="mg-ev" data-new><span>'+esc(m[2].slice(11,16))+' '+esc(m[1])+'</span></div>';var by=m[0]==='cust'?'고객':m[0]==='ai'?'AI':m[0]==='auto'?'자동 응답':m[0]==='bot'?'챗봇':whoAt(m[3],m[5]||1)+(w.who==='입점사'?' (입점사)':''); /* 답한 사람 이름 */
+  var bubble=function(m){if(m[0]==='ev')return '<div class="mg-ev" data-new><span>'+esc(P.fmtTs(m[2]))+' '+esc(m[1])+'</span></div>';var by=m[0]==='cust'?'고객':m[0]==='ai'?'AI':m[0]==='auto'?'자동 응답':m[0]==='bot'?'챗봇':(m[6]||'상담사')+(m[7]?' (스토어)':''); /* 답한 사람 이름 (2026-12-08: 보낸 사람) */
    return '<div class="mg-msg '+(m[0]==='cust'?'in':'out')+'"><div class="mg-by">'+by+(m[4]?' (안내문)':'')+'</div><div class="mg-b">'+esc(m[1])+(m[2]&&m[2]!==m[1]?'<span class="mg-ko">'+esc(m[2])+'</span>':'')+'</div><div class="mg-at">'+esc(P.fmtTs(m[3]))+'</div></div>';};
   var hm=function(ts){return ts.slice(11,16);};
   var conv=groups.slice().reverse().map(function(g){var k=w.id+':'+g.n,solo=groups.length===1,open=solo||((k in EL.cOpen)?EL.cOpen[k]:g.last);
    var st=g.last?'<span class="sp '+w.tab+'">'+ST[w.tab][0]+'</span>':'<span class="sp done">완료</span>';
    var rng=esc(P.fmtTs(g.at))+' ~ '+(g.live?'':esc(g.end.slice(0,10)===g.at.slice(0,10)?hm(g.end):P.fmtTs(g.end)));
-   var head='<div class="mg-hrow'+(open?' on':'')+(solo?' solo':'')+'"'+(solo?'':' data-g="'+k+'" data-click')+'><b>'+(w.r&&w.r.impSess&&g.n<=w.r.impSess?'가져온 기록':g.n+'차 상담')+'</b>'+st+(g.live?'<span class="mg-live">실시간</span>':'')+'<span class="mg-rng">'+rng+'</span>'+(solo?'':'<span class="mg-cnt">'+(open?'▴':'▾')+'</span>')+'</div>';
+   var head=solo?'':'<div class="mg-hrow'+(open?' on':'')+(solo?' solo':'')+'"'+(solo?'':' data-g="'+k+'" data-click')+'><b>'+'대화'+'</b>'+st+(g.live?'<span class="mg-live">실시간</span>':'')+'<span class="mg-rng">'+rng+'</span>'+(solo?'':'<span class="mg-cnt">'+(open?'▴':'▾')+'</span>')+'</div>';
    if(!open)return '<div class="mg-hist">'+head+'</div>';
    var list=g.evs,more='',nMsg=g.list.length;if(nMsg>LIM_MSG&&!EL.cMore[k]){var cut=0,c=0;for(var j=list.length-1;j>=0;j--){if(list[j][0]!=='ev')c++;if(c===LIM_MSG){cut=j;break;}}more='<button type="button" class="mg-morebtn" data-more="'+k+'" data-click>이전 메시지 '+(nMsg-LIM_MSG)+'건 더보기</button>';list=list.slice(cut);}
    return '<div class="mg-hist open">'+head+'<div class="mg-conv" data-conv="'+k+'">'+more+list.map(bubble).join('')+'</div>'+(g.live?'<button type="button" class="mg-newpill" data-jump="'+k+'" data-click style="display:none">새 메시지 ↓</button>':'')+'</div>';}).join('');
@@ -2426,6 +2459,9 @@ function init(){
  EL.mLi=mLi;EL.sLi=sLi;EL.h1=h1;EL.sub=sub;
  mLi.addEventListener('click',function(e){e.preventDefault();M.page='list';drawPage();});
  sLi.addEventListener('click',function(e){e.preventDefault();M.page='set';M.open=null;drawPage();draw();});
+ /* 입점사 고객 관리 메뉴 (메뉴 이름은 그대로, 2026-12-09 결정) */
+ var cLi=QA('.ant-layout-sider li.ant-menu-item').filter(function(li){return li.textContent.trim()==='입점사 고객 관리';})[0];EL.cLi=cLi;
+ if(cLi){cLi.classList.remove('ant-menu-item-selected');cLi.setAttribute('data-click','');cLi.addEventListener('click',function(e){e.preventDefault();M.page='cust';M.open=null;M.pop=null;drawPage();draw();});}
  /* 필터 */
  var form=Q('form.ant-form');form.addEventListener('submit',function(e){e.preventDefault();});
  var ord=Q('#dateOrder').parentElement;ord.firstChild.nodeValue='마지막대화날짜기준';ord.title='마지막대화날짜기준';
@@ -2446,12 +2482,12 @@ function init(){
  EL.chips=document.createElement('div');EL.chips.className='mg-chips';EL.chips.setAttribute('data-new','');
  form.after(EL.more);EL.more.after(EL.chips);EL.more.hidden=true; /* 상세검색 없음: 줄은 숨김 */
  EL.chips.addEventListener('click',function(e){var a=e.target.closest('[data-rm]');if(!a)return;var p=a.getAttribute('data-rm').split('|');
-  if(p[0]==='*'){M.f={};M.quick=null;M.store='';EL.store.value='';}else if(p[0]==='quick')M.quick=null;else if(p[0]==='store'){M.store='';EL.store.value='';}else M.f[p[0]]=sel(p[0]).filter(function(v){return v!==p[1];});draw();});
+  if(p[0]==='*'){FL.forEach(function(d){M.f[d.k]=[];});M.quick=null;M.store='';EL.store.value='';} /* 상담 관리 초기화는 입점사 고객 관리 필터를 건드리지 않는다 */else if(p[0]==='quick')M.quick=null;else if(p[0]==='store'){M.store='';EL.store.value='';}else M.f[p[0]]=sel(p[0]).filter(function(v){return v!==p[1];});draw();});
  EL.sel={};FL.forEach(function(d){var s=selOf(d.id);EL.sel[d.k]=s;s.style.width=(d.w||110)+'px';s.setAttribute('data-click','');s.style.cursor='pointer';
   s.addEventListener('mousedown',function(e){e.preventDefault();e.stopPropagation();M.pop=M.pop===d.k?null:d.k;drawPop();},true);});
  EL.pop=document.createElement('div');EL.pop.id='mgpop';EL.pop.setAttribute('data-new','');document.body.appendChild(EL.pop);
- EL.pop.addEventListener('click',function(e){e.stopPropagation();var b=e.target.closest('[data-o]');if(!b)return;var v=b.getAttribute('data-o'),k=M.pop;M.quick=null;
-  var cur=sel(k).slice();if(v==='*')cur=[];else if(def(k).multi){var i=cur.indexOf(v);if(i<0)cur.push(v);else cur.splice(i,1);}else{cur=cur[0]===v?[]:[v];M.pop=null;}M.f[k]=cur;draw();});
+ EL.pop.addEventListener('input',function(e){if(e.target.classList.contains('mg-q')){M.natQ=e.target.value;natFilter();}});EL.pop.addEventListener('click',function(e){e.stopPropagation();var b=e.target.closest('[data-o]');if(!b)return;var v=b.getAttribute('data-o'),k=M.pop;M.quick=null;
+  var cur=sel(k).slice();if(v==='*')cur=[];else if(def(k).multi){var i=cur.indexOf(v);if(i<0)cur.push(v);else cur.splice(i,1);}else{cur=cur[0]===v?[]:[v];M.pop=null;}M.f[k]=cur;if(k==='cch'||k==='cnat')M.cpg=1;draw();});
  document.addEventListener('mousedown',function(e){if(M.pop&&!e.target.closest('#mgpop')&&!e.target.closest('.mg-on,.ant-select')){M.pop=null;drawPop();}});
  var store=Q('#storeName');store.placeholder='입점사 선택';store.closest('.ant-input-affix-wrapper').style.width='130px';EL.store=store;
  var kw=Q('#keyword');kw.placeholder='검색어';kw.style.width='190px';EL.kw=kw;
@@ -2461,7 +2497,7 @@ function init(){
  /* 요약 카드 */
  EL.sum=Q('.ant-card-small .ant-card-body');EL.sum.style.cssText+=';display:flex;flex-wrap:wrap;gap:8px 4px';
  EL.sum.addEventListener('click',function(e){var t=e.target.closest('[data-q]');if(!t)return;var q=t.getAttribute('data-q');
-  if(q==='all'){M.f={};M.quick=null;}
+  if(q==='all'){FL.forEach(function(d){M.f[d.k]=[];});M.quick=null;}
   else if(q==='long'){M.quick=M.quick==='long'?null:'long';}
   else if(q==='aionly'){M.quick=M.quick==='aionly'?null:'aionly';}
   else if(q==='complaint'){M.f.tp=(sel('tp').length===1&&sel('tp')[0]==='불만')?[]:['불만'];M.quick=null;}
@@ -2469,16 +2505,16 @@ function init(){
  /* 표 */
  var cards=QA('.ant-card');var tc=cards[cards.length-1];EL.cardTitle=Q('.ant-card-head-title',tc);
  EL.table=Q('.ant-table',tc);
- var cols=['No','마지막대화','상태','응답지연','응대주체','입점사','채널','언어','고객명','상담 분류','마지막메시지','담당자','첫응답','회차'];
- var newCols={'상태':1,'응답지연':1,'응대주체':1,'상담 분류':1,'마지막메시지':1,'담당자':0,'첫응답':1,'회차':1};
+ var cols=['No','마지막대화','상태','응답지연','응대주체','입점사','채널','국적','고객명','상담 분류','마지막메시지','첫응답']; /* (2026-12-08) 언어 → 국적, 담당자·회차 칸 없음 */
+ var newCols={'상태':1,'응답지연':1,'응대주체':1,'국적':1,'상담 분류':1,'마지막메시지':1,'첫응답':1};
  Q('thead',tc).innerHTML='<tr>'+cols.map(function(c){return '<th class="ant-table-cell'+(c==='마지막대화'?' ant-table-column-has-sorters ant-table-column-sort':'')+(c==='응답지연'?' mg-cw':'')+'" scope="col"'+(newCols[c]?' data-new':'')+'>'+(c==='마지막대화'?'<div class="ant-table-column-sorters"><span class="ant-table-column-title">마지막대화날짜</span><span class="mg-sort">▼</span></div>':c)+'</th>';}).join('')+'</tr>';
  QA('colgroup',tc).forEach(function(g){g.remove();});
  EL.tbody=Q('tbody',tc);
- EL.tbody.addEventListener('click',function(e){var tr=e.target.closest('[data-row]');if(!tr)return;M.open=tr.getAttribute('data-row');draw();});
+ EL.tbody.addEventListener('click',function(e){var tr=e.target.closest('[data-row]');if(!tr)return;var nid=tr.getAttribute('data-row');if(M.open!==nid)M.dtab='hist';M.open=nid;draw();});
  /* 서랍 (antd Drawer 구조) */
  var dw=document.createElement('div');dw.className='ant-drawer ant-drawer-right ant-drawer-open '+CSS_H;dw.setAttribute('data-new','');dw.style.cssText='position:fixed;inset:0;z-index:1000;display:none';
  dw.innerHTML='<div class="ant-drawer-mask" style="position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:0"></div><div class="ant-drawer-content-wrapper" style="position:absolute;top:0;right:0;bottom:0;width:720px;z-index:1;pointer-events:auto"><div class="ant-drawer-content" style="height:100%"><div class="ant-drawer-wrapper-body" style="display:flex;flex-direction:column;height:100%">'
-  +'<div class="ant-drawer-header"><div class="ant-drawer-header-title"><button type="button" class="ant-drawer-close" data-click aria-label="Close">✕</button><div class="ant-drawer-title"></div><button type="button" class="ant-btn '+CSS_H+' ant-btn-primary ant-btn-color-primary ant-btn-variant-solid mg-csm" data-click data-new title="CSM 응대 화면으로 이동"><span>CSM에서 열기</span></button></div></div>'
+  +'<div class="ant-drawer-header"><div class="ant-drawer-header-title"><button type="button" class="ant-drawer-close" data-click aria-label="Close">✕</button><div class="ant-drawer-title"></div></div></div>' /* (2026-12-08) 상담 관리는 보기 전용: CSM에서 열기 버튼 없음 */
   +'<div class="ant-drawer-body" style="flex:1;overflow:auto"></div>'
   +'</div></div></div>';
  document.body.appendChild(dw);EL.dw=dw;
@@ -2488,7 +2524,7 @@ function init(){
   var g=e.target.closest('[data-g]');if(g){var k=g.getAttribute('data-g'),was=!!Q('.mg-conv[data-conv="'+k+'"]',EL.dw);EL.cOpen[k]=!was;drawDrawer();return;}
   var jp=e.target.closest('[data-jump]');if(jp){var jk=jp.getAttribute('data-jump'),jc=Q('.mg-conv[data-conv="'+jk+'"]',EL.dw);jc.scrollTop=jc.scrollHeight;jp.style.display='none';return;}
   var mo=e.target.closest('[data-more]');if(mo){var cv=Q('.mg-conv[data-conv="'+mo.getAttribute('data-more')+'"]',EL.dw),h0=cv.scrollHeight,t0=cv.scrollTop;EL.cMore[mo.getAttribute('data-more')]=true;drawDrawer();cv=Q('.mg-conv[data-conv="'+mo.getAttribute('data-more')+'"]',EL.dw);cv.scrollTop=t0+(cv.scrollHeight-h0);return;}
-  if(e.target.closest('.mg-csm')){var w=allRows().filter(function(x){return x.id===M.open;})[0];if(w&&w.live){M.open=null;draw();parent.go('BO');P.openRoom(w.id);}else toast('시안 예시 데이터 (CSM 연결 없음)');return;}if(e.target.closest('.ant-drawer-close')||e.target.classList.contains('ant-drawer-mask')){M.open=null;draw();}});
+  if(e.target.closest('.ant-drawer-close')||e.target.classList.contains('ant-drawer-mask')){M.open=null;draw();}});
  var ph=Q('[class*=_pageHeader_]'),bottom=Q('[class*=_pageHeaderBottom_]');EL.listParts=[bottom,ph.nextElementSibling];
  EL.setp=document.createElement('div');EL.setp.id='setp';EL.setp.setAttribute('data-new','');EL.setp.style.display='none';ph.parentNode.appendChild(EL.setp);
  EL.setp.addEventListener('click',function(e){var t=e.target.closest('[data-st]');if(t){SET.tab=t.getAttribute('data-st');drawPage();return;}
@@ -2497,12 +2533,37 @@ function init(){
   if(act==='save')toast('저장했습니다');else if(act==='add')toast('계정 추가 창은 dev 화면 그대로 씁니다');else if(act==='edit'||act==='guide')toast(a.innerText+' 창은 dev 화면 그대로 씁니다');});
  EL.setp.addEventListener('input',function(e){if(e.target.getAttribute('data-act')==='cstext'){SET.csText=e.target.value;var c=Q('.sp-cnt',EL.setp);if(c)c.textContent=SET.csText.length+' / 12000';}});
  EL.setp.addEventListener('change',function(e){if(e.target.getAttribute('data-act')==='store'){SET.store=e.target.value;drawPage();}});
+ /* 입점사 고객 관리: 필터 줄(채널 · 국적 · 검색어 · 검색)은 상담 관리 필터 부품을 복제, 표·쪽 번호는 같은 antd 표 */
+ EL.custBar=document.createElement('div');EL.custBar.className=bottom.className;EL.custBar.id='custBar';EL.custBar.setAttribute('data-new','');EL.custBar.style.display='none';
+ var cf=document.createElement('form');cf.className=form.className;cf.addEventListener('submit',function(e){e.preventDefault();});EL.custBar.appendChild(cf);
+ var cSel=function(src,d){var it=src.cloneNode(true);it.removeAttribute('data-new');var inp=Q('input',it);inp.id=d.id==='channel'?'c-channel':d.id;var s=Q('.ant-select',it);s.classList.remove('mg-on');s.style.width=(d.w||110)+'px';s.setAttribute('data-click','');s.style.cursor='pointer';
+  s.addEventListener('mousedown',function(e){e.preventDefault();e.stopPropagation();M.pop=M.pop===d.k?null:d.k;drawPop();},true);EL.sel[d.k]=s;cf.appendChild(it);};
+ cSel(chItem,def('cch'));cSel(lgItem,def('cnat'));
+ var kwItem=Q('#keyword').closest('.ant-form-item'),subBtn=Q('button[type=submit]',form),subItem=subBtn&&subBtn.closest('.ant-form-item');
+ var ckwItem=kwItem.cloneNode(true);cf.appendChild(ckwItem);var ckw=Q('input',ckwItem);ckw.id='c-keyword';ckw.value='';ckw.placeholder='이름, 연락처, 이메일, 고객 계정 검색';ckw.style.width='250px';EL.ckw=ckw;
+ if(subItem&&subItem!==kwItem)cf.appendChild(subItem.cloneNode(true));
+ var cgo=function(){M.cq=ckw.value;M.cpg=1;draw();};
+ QA('button[type=submit]',cf).forEach(function(b){b.setAttribute('data-click','');b.addEventListener('click',function(e){e.preventDefault();cgo();});});
+ ckw.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();cgo();}});
+ EL.cchips=document.createElement('div');EL.cchips.className='mg-chips';EL.cchips.style.display='none';EL.custBar.appendChild(EL.cchips);
+ EL.cchips.addEventListener('click',function(e){var a=e.target.closest('[data-crm]');if(!a)return;var p=a.getAttribute('data-crm').split('|');
+  if(p[0]==='*'){CFL.forEach(function(d){M.f[d.k]=[];});M.cq='';ckw.value='';}else if(p[0]==='cq'){M.cq='';ckw.value='';}else M.f[p[0]]=sel(p[0]).filter(function(v){return v!==p[1];});M.cpg=1;draw();});
+ bottom.after(EL.custBar);
+ EL.custp=document.createElement('div');EL.custp.id='custp';EL.custp.setAttribute('data-new','');EL.custp.style.display='none';ph.parentNode.appendChild(EL.custp);
+ var ccols=['이름','연락처','이메일','성별','국적','생년월일','채널','고객 계정','최근 상담 일시'];
+ EL.custp.innerHTML='<div class="ant-card ant-card-bordered '+CSS_H+'"><div class="ant-card-head"><div class="ant-card-head-wrapper"><div class="ant-card-head-title">고객 목록</div><div class="ant-card-extra"><span class="mg-ccount"></span></div></div></div><div class="ant-card-body">'
+  +'<div class="ant-table-css-var ant-table-wrapper '+CSS_H+'"><div class="ant-table '+CSS_H+' ant-table-css-var"><div class="ant-table-container"><div class="ant-table-content"><table style="table-layout:auto"><thead class="ant-table-thead"><tr>'
+  +ccols.map(function(c){return '<th class="ant-table-cell'+(c==='최근 상담 일시'?' ant-table-column-has-sorters ant-table-column-sort':'')+'" scope="col">'+(c==='최근 상담 일시'?'<div class="ant-table-column-sorters"><span class="ant-table-column-title">최근 상담 일시</span><span class="mg-sort">▼</span></div>':c)+'</th>';}).join('')
+  +'</tr></thead><tbody class="ant-table-tbody"></tbody></table></div></div></div><ul class="ant-pagination ant-table-pagination ant-table-pagination-end '+CSS_H+'"></ul></div></div></div>';
+ EL.ccount=Q('.mg-ccount',EL.custp);EL.ctable=Q('.ant-table',EL.custp);EL.ctbody=Q('tbody',EL.custp);EL.cpag=Q('.ant-pagination',EL.custp);
+ EL.custp.addEventListener('click',function(e){var pg=e.target.closest('[data-pg]');if(pg){M.cpg=+pg.getAttribute('data-pg');drawCust();return;}
+  var tr=e.target.closest('[data-crow]');if(!tr)return;M.open=tr.getAttribute('data-crow');M.dtab='hist';M.pop=null;draw();}); /* 그 고객의 대화를 상담 관리 서랍, 상담 내역 탭으로 (보기 전용) */
  var st=document.createElement('style');st.textContent=
   'body.mk [data-new]{outline:2px dashed #e8537a;outline-offset:1px}body.hl [data-click]{box-shadow:0 0 0 2px #16a34a!important}'
   +'.p1v .mg-cw{display:none}.mg-nw{white-space:nowrap}.mg-dim{color:#1d2939}.mg-last{max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#1d2939}'
-  +'tr.ant-table-row{cursor:pointer}tr.ant-table-row:hover>td{background:#f5f8ff}tr.mg-sel>td{background:#e6f0ff!important}.mg-empty{padding:40px;text-align:center;color:#98a2b3}.mg-sort{font-size:9px;color:#1677ff;margin-left:4px}'
+  +'tr.ant-table-row{cursor:pointer}tr.ant-table-row:hover>td{background:#f5f8ff}tr.mg-sel>td{background:#e6f0ff!important}.mg-empty{padding:40px;text-align:center;color:#1d2939}.mg-sort{font-size:9px;color:#1677ff;margin-left:4px}'
   +'.ant-select.mg-on{border-color:#91caff}.mg-val{color:#0958d9}.ant-card-small .ant-tag[data-q]{cursor:pointer}'
-  +'#mgpop{position:absolute;z-index:1100;width:230px;background:#fff;border:1px solid #e3e6ea;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:8px;display:none;font-family:inherit}'
+  +'#mgpop .mg-q{width:100%;box-sizing:border-box;height:30px;margin:0 0 6px;padding:4px 8px;border:1px solid #d9d9d9;border-radius:6px;font:13px Pretendard,sans-serif;outline:none}#mgpop .mg-q:focus{border-color:#1677ff}#mgpop .mg-qn{padding:8px 6px;font-size:12px;color:#1d2939}#mgpop{position:absolute;z-index:1100;width:230px;background:#fff;border:1px solid #e3e6ea;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:8px;display:none;font-family:inherit}'
   +'#mgpop .mg-ph{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:2px 4px 6px}#mgpop .mg-ph small{font-weight:400;color:#98a2b3}#mgpop .mg-ph a{margin-left:auto;font-weight:400;font-size:11px;color:#1677ff;cursor:pointer}'
   +'#mgpop button{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;padding:6px;border-radius:4px;font:13px inherit;color:#1d2939;cursor:pointer;text-align:left}#mgpop button:hover{background:#f5f7fa}#mgpop button i{width:16px;height:16px;border:1px solid #d9d9d9;border-radius:3px;font-style:normal;font-size:11px;line-height:14px;text-align:center;color:#fff;flex:none}#mgpop button.on i{background:#1677ff;border-color:#1677ff}#mgpop button small{margin-left:auto;color:#98a2b3}#mgpop button.zero{color:#b0b7c0}'
   +'.mg-foot{display:flex;align-items:center;gap:12px;justify-content:space-between;font-size:13px;color:#1d2939}'
@@ -2537,6 +2598,8 @@ function init(){
   +'.mg-tabpane .mg-kv2{grid-template-columns:96px 1fr}.mg-kvgrid .mg-kv2{grid-template-columns:76px 1fr}'
   +'#setp{padding:16px 24px 24px}.sp-tabs{margin:0 0 16px}.sp-desc{font-size:13px;color:#1d2939;margin-bottom:12px}.sp-desc.top{margin:0 0 12px}.sp-row{display:flex;align-items:center;gap:16px;padding:8px 0}.sp-row.top{align-items:flex-start}.sp-lb{flex:none;width:120px;font-size:14px;color:#344054}.sp-fl{flex:1;min-width:0;max-width:760px}.sp-fl textarea{width:100%;font-family:inherit}.sp-cnt{text-align:right;font-size:12px;color:#1d2939;margin-top:4px}.sp-act{display:flex;justify-content:flex-end;padding-top:8px}.sp-sel{height:32px;min-width:220px;border:1px solid #d9d9d9;border-radius:6px;padding:0 8px;font:14px inherit}'
   +'#mgtoast{position:fixed;left:50%;top:80px;transform:translateX(-50%);background:#1d2939;color:#fff;font-size:13px;padding:8px 14px;border-radius:6px;z-index:1200;display:none}';
+ st.textContent+='/* 2026-12-09 입점사 고객 관리 */#custp{padding:16px}#custp .ant-table-content{overflow:auto}#custp .ant-card-extra{font-size:14px;color:#1d2939}#custp .ant-table-pagination{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:16px 0 0;padding:0;list-style:none}#custp .ant-pagination li{min-width:32px;height:32px;line-height:30px;text-align:center;border:1px solid transparent;border-radius:6px;cursor:pointer}#custp .ant-pagination-item-active{border-color:#1677ff!important;font-weight:600}#custp .ant-pagination-item-active a{color:#1677ff}#custp .ant-pagination-disabled{cursor:not-allowed;opacity:.4}#custp .ant-pagination-item-link{border:0;background:none;width:100%;height:100%;font-size:16px;cursor:inherit;color:#1d2939}#custBar .mg-chips{margin-top:10px}#custp .ant-table-thead>tr>th,#custp .ant-table-tbody>tr>td{padding:14px 10px}#custp td.mg-chs{white-space:normal;min-width:100px}#custp .mg-nwi{white-space:nowrap}#custp td.mg-wrap{white-space:normal;word-break:break-all;min-width:150px;max-width:190px}@media (max-width:1400px){#custp .ant-table-thead>tr>th,#custp .ant-table-tbody>tr>td{padding:12px 6px;font-size:13px}#custp td.mg-wrap{min-width:130px;max-width:160px}}';
+ st.textContent+='/* 2026-12-08 */.mg-grid{grid-template-columns:repeat(auto-fit,minmax(0,1fr))!important}.mg-tl>div{grid-template-columns:150px 1fr!important}';
  document.head.appendChild(st);
  var t=document.createElement('div');t.id='mgtoast';document.body.appendChild(t);EL.toast=t;
 }
@@ -2547,9 +2610,9 @@ function radios(name,cur,opts){return '<div class="ant-radio-group ant-radio-gro
 function btn(t,primary,attr){return '<button type="button" class="ant-btn '+CSS_H+(primary?' ant-btn-primary ant-btn-color-primary ant-btn-variant-solid':' ant-btn-default ant-btn-color-default ant-btn-variant-outlined')+'" data-click '+(attr||'')+'><span>'+t+'</span></button>';}
 function tbl(cols,rows){return '<div class="ant-table-css-var ant-table-wrapper '+CSS_H+'"><div class="ant-table '+CSS_H+' ant-table-css-var"><div class="ant-table-container"><div class="ant-table-content"><table style="table-layout:auto"><thead class="ant-table-thead"><tr>'+cols.map(function(c){return '<th class="ant-table-cell">'+c+'</th>';}).join('')+'</tr></thead><tbody class="ant-table-tbody">'+rows.map(function(r){return '<tr class="ant-table-row">'+r.map(function(c){return '<td class="ant-table-cell">'+c+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table></div></div></div></div>';}
 function drawPage(){
- var set=M.page==='set';EL.mLi.classList.toggle('ant-menu-item-selected',!set);EL.sLi.classList.toggle('ant-menu-item-selected',set);
- EL.h1.textContent=set?'상담 설정':'상담 관리';if(P1()&&SET.tab!=='ch')SET.tab='ch';EL.sub.textContent=set?(P1()?'메신저 채널 연결을 관리합니다.':'메신저 채널 연결, AI 응대 기준, 상담 시나리오를 관리합니다.'):'우리 CS와 입점사의 전체 채팅 상담 내역을 확인할 수 있습니다.';
- EL.listParts.forEach(function(x){x.style.display=set?'none':'';});EL.setp.style.display=set?'':'none';if(!set)return;
+ var pg=M.page||'list',set=pg==='set',cu=pg==='cust';EL.mLi.classList.toggle('ant-menu-item-selected',pg==='list');EL.sLi.classList.toggle('ant-menu-item-selected',set);if(EL.cLi)EL.cLi.classList.toggle('ant-menu-item-selected',cu);
+ EL.h1.textContent=set?'상담 설정':cu?'입점사 고객 관리':'상담 관리';if(P1()&&SET.tab!=='ch')SET.tab='ch';EL.sub.textContent=set?(P1()?'메신저 채널 연결을 관리합니다.':'메신저 채널 연결, AI 응대 기준, 상담 시나리오를 관리합니다.'):cu?CUST_SUB:'우리 CS와 입점사의 전체 채팅 상담 내역을 확인할 수 있습니다.';
+ EL.listParts.forEach(function(x){x.style.display=pg==='list'?'':'none';});EL.setp.style.display=set?'':'none';EL.custBar.style.display=cu?'':'none';EL.custp.style.display=cu?'':'none';if(cu)drawCust();if(!set)return;
  var body='';
  if(SET.tab==='ch'){
   body='<div class="ant-card ant-card-bordered '+CSS_H+'"><div class="ant-card-head"><div class="ant-card-head-wrapper"><div class="ant-card-head-title">연결 계정</div><div class="ant-card-extra">'+btn('계정 추가',true,'data-act="add"')+'</div></div></div><div class="ant-card-body">'
@@ -2578,7 +2641,7 @@ function drawPage(){
 function toast(s){EL.toast.textContent=s;EL.toast.style.display='block';clearTimeout(EL.tt);EL.tt=setTimeout(function(){EL.toast.style.display='none';},1800);}
 window.draw=draw;
 window.MGU={CSS_H:CSS_H,btn:btn,toast:toast};
-window.MG={reset:function(){Object.assign(M,{dtab:'info',preset:'week',f:{},store:'',q:'',quick:null,open:null,pop:null,more:false,page:'list'});if(EL.kw)EL.kw.value='';if(EL.store)EL.store.value='';if(EL.mLi)drawPage();draw();}, /* 콘솔에서 케이스를 새로 열면 필터·상세 창을 처음 상태로 */state:M,rows:function(){return base().filter(function(w){return pass(w);});},open:function(id){M.open=id;draw();}};
+window.MG={reset:function(){Object.assign(M,{dtab:'hist',preset:'week',f:{},store:'',q:'',quick:null,open:null,pop:null,more:false,page:'list',cq:'',cpg:1,natQ:''});if(EL.kw)EL.kw.value='';if(EL.ckw)EL.ckw.value='';if(EL.store)EL.store.value='';if(EL.mLi)drawPage();draw();}, /* 콘솔에서 케이스를 새로 열면 필터·상세 창을 처음 상태로 */state:M,rows:function(){return base().filter(function(w){return pass(w);});},open:function(id){M.open=id;draw();},page:function(p){M.page=p||'list';M.open=null;M.pop=null;drawPage();draw();},custRows:function(){return custList();}}; /* 입점사 고객 관리: 콘솔·검수용 */
 
 /* 사이드바 하위 메뉴를 펼쳐 시안 페이지로 연결 */
 function subMenu(title,items,open){var t=QA('.ant-layout-sider .ant-menu-submenu-title').filter(function(x){return x.textContent.trim()===title;})[0];if(!t)return;var li=t.parentNode,ul=Q('ul.ant-menu-sub',li);
@@ -2586,7 +2649,7 @@ function subMenu(title,items,open){var t=QA('.ant-layout-sider .ant-menu-submenu
  QA('li.ant-menu-item',ul).forEach(function(m){var it=items.filter(function(x){return x[0]===m.textContent.trim();})[0];if(it&&it[1]){m.setAttribute('data-click','');m.style.cursor='pointer';m.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();location.href=new URL(it[1],location.href).href;},true);}});
  function set(o){li.classList.toggle('ant-menu-submenu-open',o);t.setAttribute('aria-expanded',o?'true':'false');ul.style.display=o?'':'none';}
  set(open);t.setAttribute('data-click','');t.addEventListener('click',function(e){e.preventDefault();set(!li.classList.contains('ant-menu-submenu-open'));},true);}
-function start(){try{init();subMenu('통계',[['상담ㆍ채팅 통계','ib-stat-cc.html'],['스토어 문의 통계','ib-stat-si.html'],['예약자 설문조사','']],true);if(location.hash==='#set')M.page='set';if(location.hash==='#scn'){M.page='set';SET.tab='scn';}}catch(e){console.error(e);}draw();drawPage();}
+function start(){try{init();subMenu('통계',[['상담ㆍ채팅 통계',''],['스토어 문의 통계',''],['예약자 설문조사','']],false); /* (2026-12-09) 통계는 1차 범위 밖: 현행 그대로라 시안 통계 화면(ib-stat-*)으로 잇지 않는다 */if(location.hash==='#set')M.page='set';if(location.hash==='#cust')M.page='cust';if(location.hash==='#scn'){M.page='set';SET.tab='scn';}}catch(e){console.error(e);}draw();drawPage();}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 

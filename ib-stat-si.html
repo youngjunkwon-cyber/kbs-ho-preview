@@ -6217,7 +6217,7 @@ div.ck.ck-balloon-panel.ck-mention-balloon { z-index: calc(var(--ck-z-dialog) + 
 var Q=function(s,r){return (r||document).querySelector(s);},QA=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
 var CSS_H='css-19u5a7b css-var-root';
 var TOPICS=['가격','이벤트·혜택','예약','취소·환불','시술 상담','위치·운영시간','결제','불만','제휴·협찬','기타'],NOASK='문의 없음';
-/* 문의 1건 = 상담 완료 때 확정된 분류 기록(SYS-CHAT-06). bk = 상담 뒤 다음 상담 전까지 만든 예약의 상태 (SYS-CHAT-10) */
+/* 문의 1건 = 대화 1개 (2026-12-08: 차수 없음, 다시 완료하면 그 대화의 분류를 새 값으로 바꿈) (SYS-CHAT-06). bk = 상담 뒤 다음 상담 전까지 만든 예약의 상태 (SYS-CHAT-10). (2026-12-08) 완료 뒤 다시 열린 대화는 마지막으로 상담 완료한 뒤 만든 첫 예약으로 센다. WhatsApp 연결 때 가져온 지난 대화는 가져올 때 자동 분류한 값으로 센다 (SYS-CHAT-18) */
 var REC=[
  {d:'2026-10-16',store:'에이바이봄',kind:'상품문의',lang:'영어',ch:'입점사왓츠앱',topics:['예약'],who:'입점사',bk:['취소','방문완료']},
  {d:'2026-10-20',store:'아비쥬 홍대점',kind:'스토어문의',lang:'영어',ch:'채팅문의',topics:['가격'],who:'AI',bk:[]}
@@ -6278,7 +6278,7 @@ function drawSI(){var L=recs(),e=EL.si;
  var ink=Q('.ant-tabs-ink-bar',e.card),act=QA('.ant-tabs-tab',e.card).filter(function(t){return t.classList.contains('ant-tabs-tab-active');})[0];if(ink&&act){ink.style.left=act.offsetLeft+'px';ink.style.width=act.offsetWidth+'px';ink.style.transform='none';}
  if(det){var cols=['일자','스토어','총건수','문의 구분','구분 총건수','언어','언어 건수','문의 상세','상세 건수','상담 분류','분류 건수'];
   e.det.innerHTML='<div class="css-var-root ant-table-css-var ant-table-wrapper '+CSS_H+'"><div class="ant-table '+CSS_H+' ant-table-css-var"><div class="ant-table-container"><div class="ant-table-content"><table style="table-layout:auto"><thead class="ant-table-thead"><tr>'+cols.map(function(c,i){return '<th class="ant-table-cell"'+(i>=9?' data-new':'')+'>'+c+'</th>';}).join('')+'</tr></thead><tbody class="ant-table-tbody">'
-   +L.map(function(r){return '<tr class="ant-table-row">'+[r.d,r.store,1,r.kind,1,r.lang,1,r.ch,1,r.topics.join(', '),r.topics.length].map(function(v){return '<td class="ant-table-cell">'+esc(v)+'</td>';}).join('')+'</tr>';}).join('')+(L.length?'':'<tr><td class="ant-table-cell" colspan="11" style="text-align:center;color:#1d2939">조회된 문의 통계가 없습니다.</td></tr>')+'</tbody></table></div></div></div></div>';}
+   +L.map(function(r){return '<tr class="ant-table-row">'+[r.d,r.store,1,r.kind,1,r.lang,1, /* (2026-12-09) 통계 화면은 현행대로 언어 (국적은 CSM·상담 관리에만) */r.ch,1,r.topics.join(', '),r.topics.length].map(function(v){return '<td class="ant-table-cell">'+esc(v)+'</td>';}).join('')+'</tr>';}).join('')+(L.length?'':'<tr><td class="ant-table-cell" colspan="11" style="text-align:center;color:#1d2939">조회된 문의 통계가 없습니다.</td></tr>')+'</tbody></table></div></div></div></div>';}
 }
 
 /* ===== 상담ㆍ채팅 통계 ===== */
@@ -6300,7 +6300,7 @@ function drawCC(){var b=Q('.ant-card-body',EL.cc.box);
  var tot=line('합계',REC.filter(function(r){return r.topics.indexOf(NOASK)<0;})),no=line(NOASK,REC.filter(function(r){return r.topics.indexOf(NOASK)>=0;}));
  var ct=(Q('table[class*=_collapseTable_]')||{}).className||'';
  b.innerHTML='<table class="'+ct+' sx-tt"><thead><tr>'+['상담 분류','건수','AI 단독','CS팀 처리','입점사 처리','AI 단독 비율','예약 전환','전환율','취소율','노쇼율'].map(function(c){return '<th>'+c+'</th>';}).join('')+'</tr></thead><tbody>'
-  +rows.concat([tot,no]).map(function(r,i){return '<tr'+(i===rows.length?' class="sx-tot"':i>rows.length?' class="sx-no"':'')+'>'+r.map(function(v){return '<td>'+esc(v)+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table><div class="sx-note">상담 완료 시 확정된 분류 기준. 분류가 여럿이면 각 1건. 전환은 취소·노쇼 제외, 취소율·노쇼율은 상담 뒤 예약 기준. 합계와 비율에서 문의 없음 제외</div>';}
+  +rows.concat([tot,no]).map(function(r,i){return '<tr'+(i===rows.length?' class="sx-tot"':i>rows.length?' class="sx-no"':'')+'>'+r.map(function(v){return '<td>'+esc(v)+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table><div class="sx-note">상담 완료 시 확정된 분류 기준 (가져온 지난 대화는 가져올 때 자동 분류한 값). 분류가 여럿이면 각 1건. 전환은 취소·노쇼 제외, 다시 열린 대화는 마지막 상담 완료 뒤 첫 예약 기준. 취소율·노쇼율은 상담 뒤 예약 기준. 합계와 비율에서 문의 없음 제외</div>';}
 
 var EL={};
 function init(){var st=document.createElement('style');st.textContent=
