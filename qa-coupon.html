@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>쿠폰 스토어 상세 노출·쿠폰함 현행화 검수 | K-Beauty Station</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Pretendard,"Noto Sans KR","Malgun Gothic",sans-serif;font-size:13px;color:#1f1f1f;background:#fff;display:flex;overflow:hidden}
+#left{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+#ltop{flex:none;display:flex;align-items:center;gap:6px;padding:6px 10px;background:#f5f5f5;border-bottom:1px solid #e5e5e5;flex-wrap:wrap}
+#ltop .b{height:26px;padding:0 10px;border:1px solid #d0d0d0;border-radius:4px;background:#fff;cursor:pointer;font:inherit;font-size:12px}
+#ltop .b.on{background:#1f1f1f;color:#fff;border-color:#1f1f1f}
+#ltop .sp{flex:1}
+#frame{flex:1;border:0;width:100%}
+#ov{position:absolute;inset:38px 0 0 0;background:#fff;overflow:auto;display:none;padding:28px 40px;z-index:5}
+#ov.on{display:block}
+#right{width:480px;flex:none;border-left:1px solid #e5e5e5;display:flex;flex-direction:column}
+body.wide #right{width:720px}
+#rtop{flex:none;padding:10px 12px;border-bottom:1px solid #eee;display:flex;flex-direction:column;gap:8px}
+#rtop h1{font-size:15px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{height:26px;padding:0 10px;border:1px solid #d0d0d0;border-radius:13px;background:#fff;cursor:pointer;font:inherit;font-size:12px;display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:#1f1f1f;color:#fff;border-color:#1f1f1f}
+.bar{width:44px;height:5px;background:#eee;border-radius:3px;overflow:hidden;display:inline-flex}
+.bar i{display:block;height:100%}
+.bar .p{background:#2e9e4f}.bar .f{background:#e5484d}
+#sum{font-size:12px;color:#555}
+#list{flex:1;overflow:auto;padding:8px 12px 40px}
+.case{border:1px solid #eee;border-radius:8px;padding:10px 12px;margin-bottom:8px}
+.case.pass{border-color:#bfe5c9;background:#f6fcf8}
+.case.fail{border-color:#f5c2c4;background:#fff7f7}
+.case h3{font-size:13px;display:flex;gap:6px;align-items:baseline}
+.case h3 .id{flex:none;font-size:11px;color:#666;font-weight:600;background:#f2f2f2;border-radius:4px;padding:1px 6px}
+.case .area{flex:none;font-size:11px;color:#fff;border-radius:4px;padding:1px 6px}
+.area.BO{background:#1677ff}.area.HOST{background:#e8547a}
+.case .lab{font-size:11px;color:#888;margin-top:6px}
+.case ol,.case ul{margin:2px 0 0 18px;line-height:1.6}
+.case .exp{line-height:1.6;margin-top:2px}
+.act{display:flex;gap:6px;margin-top:8px;align-items:center}
+.act button{height:26px;padding:0 10px;border:1px solid #d0d0d0;border-radius:4px;background:#fff;cursor:pointer;font:inherit;font-size:12px}
+.act .open{background:#1f1f1f;color:#fff;border-color:#1f1f1f}
+.act .ok.on{background:#2e9e4f;color:#fff;border-color:#2e9e4f}
+.act .ng.on{background:#e5484d;color:#fff;border-color:#e5484d}
+.case textarea{width:100%;margin-top:6px;min-height:52px;border:1px solid #f0b4b6;border-radius:6px;padding:6px;font:inherit;font-size:12px;display:none}
+.case.fail textarea{display:block}
+.grp{font-size:12px;font-weight:700;color:#444;margin:14px 0 6px}
+.note{font-size:12px;color:#555;line-height:1.6;background:#fafafa;border:1px solid #eee;border-radius:8px;padding:10px 12px;margin-top:14px}
+.note b{display:block;margin-bottom:4px;color:#1f1f1f}
+#ov h1{font-size:22px;margin:0 0 12px}#ov h2{font-size:18px;margin:28px 0 10px;padding-top:12px;border-top:1px solid #eee}#ov h3{font-size:15px;margin:18px 0 8px}
+#ov p,#ov li{line-height:1.75;font-size:14px}#ov ul{margin:4px 0 8px 20px}#ov ol{margin:4px 0 8px 22px}
+#ov table{border-collapse:collapse;margin:8px 0 14px;font-size:13px}#ov th,#ov td{border:1px solid #e5e5e5;padding:6px 10px;text-align:left;vertical-align:top;line-height:1.6}#ov th{background:#fafafa}
+#ov pre{background:#f7f7f7;border-radius:6px;padding:12px;font-size:12px;line-height:1.5;overflow:auto;margin:8px 0}
+#ov blockquote{color:#666;border-left:3px solid #ddd;padding-left:10px;margin:6px 0}
+#ov code{background:#f2f2f2;border-radius:3px;padding:0 4px;font-size:12px}
+#left{background:#f5f5f5}
+body.isfo #frame{width:375px;flex:1;align-self:center;border-left:1px solid #e5e5e5;border-right:1px solid #e5e5e5;background:#fff}
+.area.FO{background:#fde7f1;color:#c2185b}
+</style>
+</head>
+<body class="isfo">
+<div id="left">
+ <div id="ltop">
+  <button class="b on" data-a="FO">FO (웹, 375px)</button><button class="b" data-a="BO">BO</button>
+  <span class="sp"></span>
+  <button class="b" data-a="reload">새로고침</button><button class="b" data-a="seed">시드 초기화</button><button class="b" data-a="wide">체크리스트 넓게</button><button class="b" data-a="newwin">새 창</button>
+ </div>
+ <iframe id="frame" src="coupon-fo.html" title="시안"></iframe>
+ <div id="ov"></div>
+</div>
+<div id="right">
+ <div id="rtop">
+  <h1>쿠폰 스토어 상세 노출·쿠폰함 현행화 검수</h1>
+  <div class="row" id="areas"></div>
+  <div class="row" id="groups"></div>
+  <div class="row"><span id="sum"></span><span style="flex:1"></span><button class="chip" data-f="all">전체</button><button class="chip" data-f="todo">미확인</button><button class="chip" data-f="fail">실패만</button><button class="chip" data-a="copy">결과 복사</button></div>
+ </div>
+ <div id="list"></div>
+</div>
+<script>
+'use strict';
+var G={"T":"쿠폰함 탭·카드","U":"사용 처리","S":"쿠폰 받기","B":"BO 노출 채널"};
+var CASES=[["T-01","T","FO","쿠폰함 탭 이름",["(쿠폰함 Available 탭으로 열림) 위쪽 탭 세 개를 본다."],
+["탭이 Available / Used / Unavailable 순서다.","세 번째 탭이 \"Expired\"가 아니라 \"Unavailable\"이다(분홍 점선)."],"go('box','avail')"],
+["T-02","T","FO","사용 기간 표기",["(Available 탭) 카드마다 \"24 days left\" 오른쪽 날짜를 본다."],
+["\"2026.12.09 + 30d\"가 아니라 \"2026.12.09 - 2027.01.08\"처럼 받은 날부터 끝나는 날까지 날짜로 나온다.","날짜가 한 줄로 나온다. 폭이 모자라면 \"View Product\"가 다음 줄 오른쪽으로 내려간다."],"go('box','avail')"],
+["T-03","T","FO","최대 할인 금액 쉼표",["(Available 탭) \"20% Off Items Coupon\" 카드의 설명 줄을 본다."],
+["\"Up to 10000 KRW off\"가 아니라 \"Up to 10,000 KRW off\"로 천 단위 쉼표가 있다."],"go('box','avail')"],
+["T-04","T","FO","Unavailable 탭 카드 상태",["(Unavailable 탭으로 열림) 카드 세 장의 왼쪽 아래 상태 글자를 본다."],
+["맨 위 \"₩10,000 Off Coupon\" 카드는 \"Inactive\"(분홍 점선)다.","나머지 두 장은 \"Expired\"다.","상태 글자는 셋 다 회색이고, 탭 이름 \"Unavailable\"과 같은 말이 카드에 나오지 않는다."],"go('box','unavail')"],
+["T-05","T","FO","Inactive 카드 누르면 안내",["(Unavailable 탭) 맨 위 \"₩10,000 Off Coupon\" 카드를 누른다.","[OK]를 누른다."],
+["제목 \"Unavailable\", 쿠폰 이름, \"There are no stores or products where you can use this coupon right now.\" 창이 뜬다.","[OK]를 누르면 창이 닫히고 Unavailable 탭이 그대로 보인다."],"go('box','unavail')"],
+["T-06","T","FO","Used 탭",["(Used 탭으로 열림) 카드를 본다."],
+["\"Free Gift Coupon\" 카드에 상태 \"Used\"가 보인다.","사용 기간이 \"+ 30d\"가 아니라 날짜 범위로 나온다."],"go('box','used')"],
+["U-01","U","FO","인증번호 맞게 넣기",["(Available 탭) 첫 카드 [Use]를 누른다.","인증번호 칸에 1234를 넣고 [Verify]를 누른다."],
+["사용 창에 쿠폰 이름과 안내 두 줄, 숫자 4자리 칸이 보인다.","[Verify] 뒤 \"The coupon has been used.\" 창이 뜬다. (시안에서는 1234를 맞는 번호로 둠)"],"go('box','avail')"],
+["U-02","U","FO","인증번호 틀리게 넣기",["(Available 탭) 첫 카드 [Use]를 누른다.","0000을 넣고 [Verify]를 누른다.","[OK]를 누른다."],
+["\"The verification code is incorrect. Please check with the staff.\" 창이 뜬다.","[OK]를 누르면 다시 인증번호 넣는 창으로 돌아온다."],"go('box','avail')"],
+["U-03","U","FO","다섯 번째 틀리면 막힘",["(이미 4번 틀린 상태로 열림) 첫 카드 [Use]를 누른다.","0000을 넣고 [Verify]를 누른다."],
+["\"You entered the wrong verification code 5 times.\" / \"Please try again tomorrow.\" 창이 뜬다(분홍 점선).","인증번호 칸과 [Cancel]은 없고 [OK]만 있다."],"go('box','avail');DB.fails=4"],
+["U-04","U","FO","막힌 뒤 다른 쿠폰도 막힘",["(5번 틀려 막힌 상태로 열림) 두 번째 카드 [Use]를 누른다."],
+["인증번호 칸 없이 바로 U-03과 같은 막힘 창이 뜬다(그날 모든 쿠폰 사용이 막힘)."],"go('box','avail');DB.fails=5;DB.locked=true"],
+["S-01","S","FO","상품 상세 쿠폰 받기 창",["(상품 상세에서 쿠폰 받기 창이 열린 상태) 쿠폰 줄마다 오른쪽 아이콘을 본다."],
+["이미 받은 \"20% Off Items Coupon\"은 받기 아이콘 대신 체크 표시다(분홍 점선).","아직 안 받은 쿠폰은 받기(아래 화살표) 아이콘이다."],"go('prod')"],
+["S-02","S","FO","받기 누르면 체크로 바뀜",["(쿠폰 받기 창) \"15% Off Items Coupon\" 오른쪽 받기 아이콘을 누른다.","같은 자리를 한 번 더 누른다."],
+["받기 아이콘이 체크 표시로 바뀐다.","다시 눌러도 아무 일도 일어나지 않는다(두 번 받지 않음)."],"go('prod')"],
+["S-03","S","FO","다 나간 쿠폰",["(쿠폰 받기 창) 아래로 내려 \"Free Gift Coupon\"을 본다.","그 줄을 누른다."],
+["줄 전체가 어둡게 덮이고 가운데 \"Sold out\"이 보인다.","눌러도 받아지지 않는다."],"go('prod')"],
+["S-04","S","FO","스토어 상세 쿠폰 칸",["(스토어 상세 Intro로 열림) 상담 채널 아래 쿠폰 칸을 본다.","쿠폰 칸을 누른다."],
+["\"20% Off Store Coupon / Up to 10,000 KRW off\" 칸이 있다.","누르면 쿠폰 받기 창이 아래에서 열린다."],"go('storepage')"],
+["S-05","S","FO","스토어 받기 창 상태가 상품과 같음",["(스토어 상세 쿠폰 받기 창) 쿠폰 줄을 본다."],
+["스토어 쿠폰, 상품 쿠폰, 플랫폼 쿠폰(ONLY K-BEAUTY STATION)이 함께 나온다.","상품 상세에서 받은 \"20% Off Items Coupon\"은 여기서도 체크 표시다."],"go('store')"],
+["B-01","B","BO","쿠폰 관리 노출 채널 필터",["(BO 쿠폰 관리 목록) 위쪽 필터 줄에서 \"쿠폰 노출 유형\" 오른쪽 칸을 본다.","그 칸을 눌러 \"웹\"을 고른다.","다시 눌러 \"전체 채널\"을 고른다."],
+["\"노출 채널\" 필터가 있다(분홍 점선). 고르는 값은 전체 채널 / 전체 / 웹 / 알리페이 앱이다.","\"웹\"을 고르면 노출 채널이 \"웹\"인 쿠폰만 남는다(시안의 기존 쿠폰은 모두 \"전체\"라 목록이 빈다).","\"전체 채널\"을 고르면 다시 다 보인다."],"go('list')"],
+["B-02","B","BO","쿠폰 관리 노출 채널 칸",["(BO 쿠폰 관리 목록) 표 머리줄을 본다."],
+["\"쿠폰 노출 유형\" 바로 오른쪽에 \"노출 채널\" 칸이 있다(분홍 점선).","기존 쿠폰은 모두 \"전체\"로 나온다."],"go('list')"],
+["B-03","B","BO","쿠폰 생성 노출 채널",["(쿠폰 생성 창으로 열림) \"쿠폰 노출 유형\" 아래를 본다.","\"알리페이 앱\"을 누른다."],
+["\"노출 채널\" 줄에 전체 / 웹 / 알리페이 앱 라디오가 있고 \"전체\"가 골라져 있다(분홍 점선).","누른 값으로 바뀐다. 줄 높이와 글자 크기가 위 \"쿠폰 노출 유형\" 줄과 같다."],"go('new')"],
+["B-04","B","BO","쿠폰 수정 노출 채널",["(쿠폰 수정 창으로 열림) \"노출 채널\" 줄을 본다."],
+["저장된 값 \"전체\"가 골라져 있고 다른 값으로 바꿀 수 있다."],"go('edit')"],
+["B-05","B","BO","쿠폰 발급 관리 채널",["(BO 쿠폰 발급 관리) 필터 줄과 표 머리줄을 본다."],
+["\"언어\" 필터 오른쪽에 \"채널\" 필터(전체 채널 / 웹 / 알리페이 앱)가 있다.","표의 \"언어\" 오른쪽에 \"채널\" 칸이 있고 받은 곳(웹 또는 알리페이 앱)이 나온다."],"go('issues')"]];
+var KEY='kbs.qa.coupon.v1';
+var R={};try{R=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(R));}catch(e){}}
+var V={area:'',grp:'',f:'all'};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function shown(){return CASES.filter(function(c){return (!V.area||c[2]===V.area)&&(!V.grp||c[1]===V.grp)&&(V.f==='all'||(V.f==='todo'&&!(R[c[0]]&&R[c[0]].s))||(V.f==='fail'&&R[c[0]]&&R[c[0]].s==='fail'));});}
+function stat(list){var p=0,f=0;list.forEach(function(c){var r=R[c[0]];if(r&&r.s==='pass')p++;if(r&&r.s==='fail')f++;});return {p:p,f:f,n:list.length};}
+function bar(s){return '<span class="bar"><i class="p" style="width:'+(s.n?s.p/s.n*100:0)+'%"></i><i class="f" style="width:'+(s.n?s.f/s.n*100:0)+'%"></i></span>';}
+function draw(){
+ document.getElementById('areas').innerHTML=[['','전체'],['FO','FO'],['BO','BO']].map(function(a){return '<button class="chip'+(V.area===a[0]?' on':'')+'" data-area="'+a[0]+'">'+a[1]+'</button>';}).join('');
+ document.getElementById('groups').innerHTML=['','T','U','S','B'].map(function(g){var l=CASES.filter(function(c){return !g||c[1]===g;});return '<button class="chip'+(V.grp===g?' on':'')+'" data-grp="'+g+'">'+(g?G[g]:'전체 묶음')+' '+bar(stat(l))+'</button>';}).join('');
+ var s=stat(CASES);document.getElementById('sum').textContent='통과 '+s.p+' · 실패 '+s.f+' · 전체 '+s.n+'건 (결과는 이 브라우저에 저장)';
+ Array.prototype.forEach.call(document.querySelectorAll('[data-f]'),function(b){b.classList.toggle('on',b.getAttribute('data-f')===V.f);});
+ var html='',last='';
+ shown().forEach(function(c){
+  if(c[1]!==last){html+='<div class="grp">'+G[c[1]]+'</div>';last=c[1];}
+  var r=R[c[0]]||{};
+  html+='<div class="case '+(r.s||'')+'" data-id="'+c[0]+'"><h3><span class="id">'+c[0]+'</span><span class="area '+c[2]+'">'+c[2]+'</span>'+esc(c[3])+'</h3>'
+   +'<div class="lab">절차</div><ol>'+c[4].map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ol>'
+   +'<div class="lab">기대</div><ul>'+c[5].map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>'
+   +'<div class="act"><button class="open">이 화면 열기</button><button class="ok'+(r.s==='pass'?' on':'')+'">통과</button><button class="ng'+(r.s==='fail'?' on':'')+'">실패</button></div>'
+   +'<textarea placeholder="실패 내용을 적어 주세요">'+esc(r.m||'')+'</textarea></div>';
+ });
+ html+="<div class=\"note\"><b>확인하지 않는 것 (시안 한계)</b>· 인증번호 1234, 실패 횟수, 받은 쿠폰은 시안 안에서만 기억합니다. [시드 초기화]를 누르면 처음 상태로 돌아갑니다.<br>· 한국 시간 자정에 막힘이 풀리는 것, 사용처가 바뀌어 Inactive가 되는 시점, 노출 채널에 따라 웹·알리페이 앱에 쿠폰이 보이고 안 보이는 것은 서버 동작이라 시안에서 확인하지 않습니다.<br>· 쿠폰 생성·수정의 [확인]은 저장하지 않고 목록으로 돌아갑니다. 문구는 영어만 시안으로 두었습니다.</div>";
+ document.getElementById('list').innerHTML=html;
+}
+var FR=document.getElementById('frame');
+function W(){return FR.contentWindow;}
+function openCase(c){setFrame(c[2],function(){try{W().resetDB();W().eval(c[6]);}catch(e){alert('세팅 실패: '+e.message);}});}
+document.addEventListener('click',function(e){
+ var t=e.target;
+ var a=t.closest('[data-area]');if(a){V.area=a.getAttribute('data-area');draw();return;}
+ var g=t.closest('[data-grp]');if(g){V.grp=g.getAttribute('data-grp');draw();return;}
+ var f=t.closest('[data-f]');if(f){V.f=f.getAttribute('data-f');draw();return;}
+ var o=t.closest('[data-ov]');if(o){showOv(o.getAttribute('data-ov'));return;}
+ var ac=t.closest('[data-a]');if(ac){var k=ac.getAttribute('data-a');
+  if(k==='reload')FR.contentWindow.location.reload();
+  if(k==='BO'||k==='FO')setFrame(k);
+  if(k==='seed')W().resetDB();
+  if(k==='wide')document.body.classList.toggle('wide');
+  if(k==='newwin')window.open(CUR==='BO'?'coupon.html':'coupon-fo.html','_blank');
+  if(k==='copy'){var out=CASES.filter(function(c){return R[c[0]]&&R[c[0]].s==='fail';}).map(function(c){return '['+c[0]+'] '+c[2]+' '+c[3]+'\n- '+(R[c[0]].m||'(메모 없음)');}).join('\n\n')||'실패 없음';
+   var s2=stat(CASES);out='쿠폰 스토어 상세 노출·쿠폰함 현행화 검수: 통과 '+s2.p+' · 실패 '+s2.f+' / '+s2.n+'\n\n'+out;
+   navigator.clipboard.writeText(out).then(function(){ac.textContent='복사됨';setTimeout(function(){ac.textContent='결과 복사';},1200);});}
+  return;}
+ var cs=t.closest('.case');if(!cs)return;var id=cs.getAttribute('data-id'),c=CASES.filter(function(x){return x[0]===id;})[0];
+ if(t.closest('.open'))openCase(c);
+ if(t.closest('.ok')){R[id]={s:R[id]&&R[id].s==='pass'?'':'pass',m:''};save();draw();}
+ if(t.closest('.ng')){R[id]={s:R[id]&&R[id].s==='fail'?'':'fail',m:(R[id]&&R[id].m)||''};save();draw();}
+});
+document.addEventListener('input',function(e){var cs=e.target.closest('.case');if(cs&&e.target.tagName==='TEXTAREA'){var id=cs.getAttribute('data-id');R[id]=R[id]||{s:'fail'};R[id].m=e.target.value;save();}});
+
+function showOv(k){document.getElementById('ov').classList.remove('on');}
+
+var CUR='FO';
+function setFrame(a,cb){var url=a==='BO'?'coupon.html':'coupon-fo.html';
+ Array.prototype.forEach.call(document.querySelectorAll('[data-a=BO],[data-a=FO]'),function(b){b.classList.toggle('on',b.getAttribute('data-a')===a);});
+ document.body.classList.toggle('isfo',a==='FO');
+ if(CUR===a&&FR.contentWindow&&FR.contentWindow.go){CUR=a;cb&&cb();return;}
+ CUR=a;FR.onload=function(){FR.onload=null;var n=W().document.body;if(n)n.classList.add('cp-show-new');cb&&cb();};FR.src=url;}
+
+FR.onload=function(){FR.onload=null;try{W().document.body.classList.add('cp-show-new');}catch(e){}};
+draw();
+</script>
+</body>
+</html>
