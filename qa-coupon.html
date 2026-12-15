@@ -19,6 +19,11 @@ body{font-family:Pretendard,"Noto Sans KR","Malgun Gothic",sans-serif;font-size:
 #ov.on{display:block}
 #right{width:480px;flex:none;border-left:1px solid #e5e5e5;display:flex;flex-direction:column}
 body.wide #right{width:720px}
+body.big #right{display:none}
+.rp-x{margin-left:auto;font-weight:600}
+.rp-open{display:none;position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:30;writing-mode:vertical-rl;padding:14px 7px;border:1px solid #e5e5e5;border-right:0;border-radius:8px 0 0 8px;background:#fff;font:inherit;font-weight:600;cursor:pointer;box-shadow:-2px 0 8px rgba(0,0,0,.08)}
+body.big .rp-open{display:block}
+#rtop .hd{display:flex;align-items:center;gap:8px}
 #rtop{flex:none;padding:10px 12px;border-bottom:1px solid #eee;display:flex;flex-direction:column;gap:8px}
 #rtop h1{font-size:15px}
 .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -71,9 +76,10 @@ body.isfo #frame{width:375px;flex:1;align-self:center;border-left:1px solid #e5e
  <iframe id="frame" src="coupon-fo.html" title="시안"></iframe>
  <div id="ov"></div>
 </div>
+<button class="rp-open" data-a="big" title="검수 목록 펼치기">◀ 검수 목록 펼치기</button>
 <div id="right">
  <div id="rtop">
-  <h1>쿠폰 1차 현행화·스토어별 인증번호 검수</h1>
+  <div class="hd"><h1>쿠폰 1차 현행화·스토어별 인증번호 검수</h1><button class="chip rp-x" data-a="big" title="검수 목록 접기">접기 ▶</button></div>
   <div class="row" id="areas"></div>
   <div class="row" id="groups"></div>
   <div class="row"><span id="sum"></span><span style="flex:1"></span><button class="chip" data-f="all">전체</button><button class="chip" data-f="todo">미확인</button><button class="chip" data-f="fail">실패만</button><button class="chip" data-a="copy">결과 복사</button></div>
@@ -170,6 +176,7 @@ document.addEventListener('click',function(e){
   if(k==='BO'||k==='FO'||k==='BOS')setFrame(k);
   if(k==='seed')W().resetDB();
   if(k==='wide')document.body.classList.toggle('wide');
+  if(k==='big'){document.body.classList.toggle('big');try{localStorage.setItem('kbs.qa.coupon.big',document.body.classList.contains('big')?'1':'0');}catch(e){}}
   if(k==='newwin')window.open(PAGE[CUR],'_blank');
   if(k==='copy'){var out=CASES.filter(function(c){return R[c[0]]&&R[c[0]].s==='fail';}).map(function(c){return '['+c[0]+'] '+c[2]+' '+c[3]+'\n- '+(R[c[0]].m||'(메모 없음)');}).join('\n\n')||'실패 없음';
    var s2=stat(CASES);out='쿠폰 1차 현행화·스토어별 인증번호 검수: 통과 '+s2.p+' · 실패 '+s2.f+' / '+s2.n+'\n\n'+out;
@@ -193,6 +200,7 @@ function setFrame(a,cb){var url=PAGE[a];
  CUR=a;FR.onload=function(){FR.onload=null;var n=W().document.body;if(n)n.classList.add('cp-show-new');cb&&cb();};FR.src=url;}
 
 FR.onload=function(){FR.onload=null;try{W().document.body.classList.add('cp-show-new');}catch(e){}};
+try{if(localStorage.getItem('kbs.qa.coupon.big')==='1')document.body.classList.add('big');}catch(e){}
 draw();
 </script>
 </body>
