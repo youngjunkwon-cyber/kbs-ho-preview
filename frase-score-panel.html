@@ -27,6 +27,9 @@ body{margin:0;font-family:"Pretendard Variable",Pretendard,sans-serif;color:var(
 .right{flex:none;width:440px}
 body.real .frame{overflow:auto}
 body.big .right{display:none}
+.rp-x{margin-left:8px;font-weight:600}
+.rp-open{display:none;position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:30;writing-mode:vertical-rl;padding:14px 7px;border:1px solid var(--line);border-right:0;border-radius:8px 0 0 8px;background:#fff;font:inherit;font-weight:600;cursor:pointer;box-shadow:-2px 0 8px rgba(0,0,0,.08)}
+body.big .rp-open{display:block}
 .fl{display:flex;gap:6px;margin:0 0 10px;align-items:center;flex-wrap:wrap}
 .fl button.on{background:#222;color:#fff;border-color:#222}
 .fl .sum{margin-left:auto;color:var(--muted)}
@@ -64,8 +67,9 @@ body.big .right{display:none}
   <div class="frame" id="frm"><iframe id="fr" src="about:blank"></iframe></div>
   <p class="where" id="where"></p>
  </div>
+ <button class="rp-open" onclick="toggleBig()" title="검수 목록 펼치기">◀ 검수 목록 펼치기</button>
  <div class="right">
-  <div class="fl"><button data-f="all" class="on" onclick="setF('all')">전체</button><button data-f="todo" onclick="setF('todo')">미확인</button><button data-f="fail" onclick="setF('fail')">실패만</button><span class="sum" id="sum"></span></div>
+  <div class="fl"><button data-f="all" class="on" onclick="setF('all')">전체</button><button data-f="todo" onclick="setF('todo')">미확인</button><button data-f="fail" onclick="setF('fail')">실패만</button><span class="sum" id="sum"></span><button class="rp-x" onclick="toggleBig()" title="검수 목록 접기">접기 ▶</button></div>
   <div id="list"></div>
   <p class="note"><b>확인하지 않는 것</b><br>
   화면은 STG 실화면(2026-11-16~23, 스토어 칼럼 등록 화면과 HOST LNB는 2026-11-27)을 떠 왔고, 분홍 점선(새 요소 표시)이 이번에 더하는 부분입니다.<br>
@@ -123,19 +127,19 @@ const CASES=[
 ["L-03","펼친 언어 줄의 점수","(목록 첫 화면으로 열림) 모두 펼치기를 누르고 언어 줄의 점수 열을 봅니다.","글 줄 아래에 언어마다 한 줄씩 나오고(번역 제목, 노출 언어 하나, 관리 칸에 수정·숨김), 점수 열에 그 언어의 점수가 나옵니다.\n4번 substack: 중국어(간체) 61, 영어 55, 중국어(번체) 47, 일본어 채점 중. 3번 substack: 중국어(간체) 58, 영어 63, 중국어(번체) -, 일본어 44. 2번 substack: 중국어(간체) 채점 중, 영어 52, 중국어(번체) 49, 일본어 57. 버튼 글자가 모두 접기로 바뀌고, 다시 누르면 접힙니다.","hl",""],
 ["L-04","펼친 채로 정렬","(언어 줄을 펼친 상태로 열림) 점수 열 이름을 한 번 누릅니다.","글 줄이 원본 점수 낮은 순(48, 51, 채점 중)으로 바뀌고, 각 글의 언어 줄은 자기 글 줄 바로 아래에 원래 순서대로 따라갑니다.","hl","postMessage({fzExpand:1},'*')"],
 ["L-05","점수 열 숨김(계약 종료·API 키 오류)","(Frase 계약이 끝났거나 API 키 오류인 상태로 열림) 목록 열을 봅니다.","점수 열이 없고, 상태 다음에 노출수가 바로 이어집니다. 나머지 열과 행은 그대로입니다.","hl","postMessage({fzOff:1},'*')"],
-["M-15","매거진 작성 처음 열기(본문 없음)","(매거진 작성 서랍을 막 연 상태) 오른쪽 콘텐츠 점수 카드와 언어 탭을 봅니다.","서랍 제목은 \"매거진 작성\"이고 입력 칸은 모두 비어 있습니다. 게시 언어 버튼 대신 편집기 위 기본 정보 구역에 원본·영어·일본어·중국어(간체)·중국어(번체)·인도네시아어·몽골어 탭이 있고 원본 탭이 선택되어 있습니다(HOST 칼럼 등록과 같은 구조). 탭에 점수 칩은 없습니다. 점수 카드는 N-01과 같은 빈 상태(그래프 \"–\", \"아직 점수가 없어요\", 막대 빈 회색)이고 BO 파란색, 카드 머리는 원본입니다. 본문이 비어 있어 \"점수 확인\"이 꺼지고 \"본문을 쓰면 확인할 수 있어요.\"가 나옵니다.","mn","postMessage({fzState:'new',fzChk:'empty'},'*')"],
+["M-15","매거진 작성 처음 열기(본문 없음)","(매거진 작성 서랍을 막 연 상태) 기본 정보, 본문 작성 구역의 탭, 오른쪽 콘텐츠 점수 카드를 봅니다.","서랍 제목은 \"매거진 작성\"이고 입력 칸은 모두 비어 있습니다. 기본 정보(글 전체)에는 내부 관리용 제목, 게시 언어 체크 칸 6개(영어·일본어·중국어(간체)·중국어(번체)·인도네시아어·몽골어, 여러 개 선택), 언어별 게시 상태, 대표·기타 태그가 있습니다. 본문 작성 구역에는 대표 이미지(글 전체) 아래에 원본 탭과 고른 언어 탭이 있고, 탭 아래에 그 언어의 노출 제목·Slug·본문 입력이 이어집니다(HOST 칼럼 등록과 같은 구조). 게시 언어는 아무것도 고르지 않아 탭은 원본 하나뿐이고, 언어별 게시 상태 칸에는 \"게시 언어를 고르면 언어마다 게시 상태가 나와요\"가 나옵니다. 점수 칩은 없습니다. 점수 카드는 N-01과 같은 빈 상태(\"아직 점수가 없어요\", 막대 빈 회색)이고 BO 파란색, 카드 머리는 원본입니다. 본문이 비어 있어 \"점수 확인\"이 꺼지고 \"본문을 쓰면 확인할 수 있어요.\"가 나옵니다.","mn","postMessage({fzState:'new',fzChk:'empty'},'*')"],
 ["M-21","매거진 작성 본문을 쓴 뒤","(원본 탭에 본문을 쓴 상태로 열림) 점수 확인 줄을 봅니다.","\"점수 확인\"이 켜지고 왼쪽 안내가 \"저장 전 글로 점수를 확인해요\", 남은 횟수는 \"오늘 10회 남음\"입니다. 카드 머리는 원본이고 탭 점수 칩은 없습니다. 점수 확인은 돋보기 아이콘이 붙은 채운 버튼(BO 파랑)이고, 남은 횟수는 버튼 오른쪽 글자입니다.","mn","postMessage({fzState:'new',fzChk:''},'*')"],
 ["M-10","매거진 작성 점수 확인","(M-21과 같은 상태로 열림) \"점수 확인\"을 누릅니다.","누르면 N-03처럼 카드 머리 원본 그대로 \"저장 전 점수\" 꼬리표와 점수가 나오고(예시: 52, 검색 노출 70 · AI 답변 63 · 신뢰도 24), 남은 횟수는 \"오늘 9회 남음\", 아래 \"개선 제안 2개\" 체크리스트에 Frase 제안(표로 바꾸기 +5, 핵심 요약 +3)이 [본문으로] 버튼과 함께 나옵니다. 식약처·임상 연구 링크 넣기 같은 외부 링크 권장은 대행사 원고 규칙(외부 링크 금지)에 따라 매거진에서 뺍니다.","mn","postMessage({fzState:'new',fzChk:''},'*')"],
 ["M-16","매거진 작성 점수 확인 뒤 글을 고침","(M-21과 같은 상태로 열림) \"점수 확인\"을 누른 뒤 왼쪽 본문 편집기에 글자를 입력합니다.","N-04와 같이 결과는 그대로 두고 \"글을 고쳤어요. 다시 확인하면 새 점수가 나와요.\" 한 줄이 생깁니다.","mn","postMessage({fzState:'new',fzChk:''},'*')"],
-["M-22","매거진 작성 언어 탭 바꾸기","(M-15와 같은 상태로 열림) 영어 탭을 누른 뒤 원본 탭을 다시 누릅니다.","영어 탭을 누르면 카드 머리가 영어로 바뀌고 빈 상태가 그대로 나오고, 안내가 \"게시중인 언어는 저장하면 점수를 매기기 시작해요. 저장하기 전에는 아래 점수 확인으로 미리 볼 수 있어요.\"로 바뀝니다. 원본 탭으로 돌아오면 머리가 원본입니다. 저장 전 점수 확인은 확인한 탭에만 남습니다(N-0x와 같은 규칙).","mn","postMessage({fzState:'new',fzChk:'empty'},'*')"],
-["M-01","점수 패널 기본 모습","(영어 탭이 열린 상태로 열림) 화면 오른쪽 점수 패널과 언어 탭을 봅니다.","매거진 수정(전체 화면 서랍) 오른쪽에 고정 패널이 편집기와 나란히 보입니다. 머리에 영어. 편집기 위 기본 정보 구역에 원본·영어·일본어·중국어(간체)·중국어(번체)·인도네시아어·몽골어 탭이 있고 영어 탭이 선택되어 있습니다. 마지막 채점 2026-11-17 15:59, 종합 52점, 검색 노출 70 · AI 답변 63 · 신뢰도 24. 점수 모양은 H-01과 같고, 그래프와 막대는 BO 파란색입니다.\n개선 제안 3개(H-01과 같은 체크리스트 모양):\n1. 제목 29자 줄이기 / 지금 70자 · 41자까지 / [제목 칸으로]\n2. 시술 뜻을 한 문장으로 쓰기 / \"울쎄라는 ~ 시술입니다\"처럼 / [본문으로]\n3. 글 끝에 핵심 요약 넣기 / 가장 중요한 내용을 3~5줄로 / [본문으로]\n(FAQ 구조화 데이터 문제는 입점사가 고칠 수 없는 유형이라 빠집니다.) 그 아래로 세부 항목 11개가 접지 않고 이어서 나옵니다. 등급과 빨간 표시는 없습니다.","me","postMessage({fzState:'scored'},'*')"],
+["M-22","매거진 작성 게시 언어 고르기·탭 바꾸기","(M-15와 같은 상태로 열림) 게시 언어에서 영어를 고른 뒤 본문 작성 구역의 영어 탭을 누르고, 다시 영어 체크를 풉니다.","영어를 고르면 원본 옆에 영어 탭이 생기고, 언어별 게시 상태에 \"영어 작성 중\"이 나옵니다. 영어 탭을 누르면 카드 머리가 영어로 바뀌고 빈 상태가 그대로이며, 안내는 \"게시중인 언어는 저장하면 점수를 매기기 시작해요. 저장하기 전에는 아래 점수 확인으로 미리 볼 수 있어요.\"로 바뀝니다. 영어 체크를 풀면 영어 탭이 사라지고 원본 탭으로 돌아갑니다.","mn","postMessage({fzState:'new',fzChk:'empty'},'*')"],
+["M-01","점수 패널 기본 모습","(영어 탭이 열린 상태로 열림) 화면 오른쪽 점수 패널과 언어 탭을 봅니다.","매거진 수정(전체 화면 서랍) 오른쪽에 고정 패널이 편집기와 나란히 보입니다. 머리에 영어. 본문 작성 구역에 원본·영어·일본어·중국어(간체)·중국어(번체)·인도네시아어·몽골어 탭이 있고 영어 탭이 선택되어 있습니다. 마지막 채점 2026-11-17 15:59, 종합 52점, 검색 노출 70 · AI 답변 63 · 신뢰도 24. 점수 모양은 H-01과 같고, 그래프와 막대는 BO 파란색입니다.\n개선 제안 3개(H-01과 같은 체크리스트 모양):\n1. 제목 29자 줄이기 / 지금 70자 · 41자까지 / [제목 칸으로]\n2. 시술 뜻을 한 문장으로 쓰기 / \"울쎄라는 ~ 시술입니다\"처럼 / [본문으로]\n3. 글 끝에 핵심 요약 넣기 / 가장 중요한 내용을 3~5줄로 / [본문으로]\n(FAQ 구조화 데이터 문제는 입점사가 고칠 수 없는 유형이라 빠집니다.) 그 아래로 세부 항목 11개가 접지 않고 이어서 나옵니다. 등급과 빨간 표시는 없습니다.","me","postMessage({fzState:'scored'},'*')"],
 ["M-02","세부 항목 11개(늘 표시)","(M-01과 같은 상태로 열림) 패널을 아래로 스크롤해 개선 제안 아래의 세부 항목을 봅니다.","\"전체 보기\" 버튼 없이 개선 제안 아래에 검색 노출(SEO) 3개(메타·구조·가독성), AI 답변(GEO) 5개, 신뢰도(EEAT) 3개(경험·전문성·신뢰)가 묶음별로 늘 나옵니다(BO 매거진만 세부 항목을 보여 줌). 항목 이름은 고정 번역표 이름만 있고 영어 이름은 없습니다. Frase가 측정하지 않은 항목(키워드, 권위)은 나오지 않습니다. 값은 만점 대비 100점으로 바꾼 값입니다.","me","postMessage({fzState:'scored'},'*')"],
-["M-03","언어 탭 옆 점수 칩","(M-01과 같은 상태로 열림) 기본 정보의 언어 탭을 봅니다.","게시 언어 버튼 대신 편집기 위 기본 정보 구역에 원본·영어·일본어·중국어(간체)·중국어(번체)·인도네시아어·몽골어 탭이 있습니다. 원본 옆 54, 영어 옆 52 점수 칩이 있고, 점수가 아직 없는 언어 탭에는 칩이 없습니다. 탭 줄 오른쪽에 그 언어의 게시 상태 \"이 언어 게시중\"이 있습니다. 내부 관리용 제목은 언어 꼬리 없이 \"블로그-101\"입니다.","me","postMessage({fzState:'scored'},'*')"],
+["M-03","게시 언어·언어 탭·점수 칩","(M-01과 같은 상태로 열림) 기본 정보의 게시 언어·언어별 게시 상태와 본문 작성 구역의 탭을 봅니다.","기본 정보(글 전체)에는 내부 관리용 제목, 게시 언어 체크 칸 6개(영어·일본어·중국어(간체)·중국어(번체)·인도네시아어·몽골어, 여러 개 선택), 언어별 게시 상태, 대표·기타 태그가 있습니다. 본문 작성 구역에는 대표 이미지(글 전체) 아래에 원본 탭과 고른 언어 탭이 있고, 탭 아래에 그 언어의 노출 제목·Slug·본문 입력이 이어집니다(HOST 칼럼 등록과 같은 구조). 이 글은 6개 언어가 모두 체크되어 있고, 언어별 게시 상태는 6개 모두 \"게시중\"입니다. 탭은 원본·영어·일본어·중국어(간체)·중국어(번체)·인도네시아어·몽골어이고, 원본 옆 54, 영어 옆 52 점수 칩이 있으며 점수가 아직 없는 언어 탭에는 칩이 없습니다. 내부 관리용 제목은 언어 꼬리 없이 \"블로그-101\"입니다.","me","postMessage({fzState:'scored'},'*')"],
 ["M-23","원본 탭 점수","(M-01과 같은 상태로 열림) 원본 탭을 누릅니다.","카드 머리가 원본으로 바뀌고 원본 점수 54(검색 노출 74 · AI 답변 57 · 신뢰도 31, 마지막 채점 시각 포함)가 나옵니다. 원본은 게시 전 채점(글 가져오기)이라 개선 제안 칸이 없고, 세부 항목은 그대로 나옵니다. 원본 점수는 매거진 가져오기 채점 실측이 없어 같은 방식으로 매긴 칼럼 영어 원문 값을 빌린 예시입니다.","me","postMessage({fzState:'scored'},'*')"],
 ["M-24","점수가 아직 없는 언어 탭","(M-01과 같은 상태로 열림) 일본어 탭을 누릅니다.","카드 머리가 일본어로 바뀌고 빈 원형 \"–\", \"채점하고 있어요\"와 \"저장한 글로 점수를 매기는 중이에요. 끝나면 점수가 나와요.\"가 나옵니다. 원본(54)과 영어(52) 탭 칩은 그대로 있고 일본어 탭에는 칩이 없습니다(언어마다 따로 채점, 끝난 언어부터 점수).","me","postMessage({fzState:'scored'},'*')"],
 ["M-04","다시 채점 중","(다시 채점 중 상태로 열림) 패널을 봅니다.","이전 점수(52, 검색 노출 70 · AI 답변 63 · 신뢰도 24)와 마지막 채점 시각이 그대로 있고, 아래에 \"수정한 내용으로 다시 채점하고 있어요. 끝나면 점수가 바뀌어요.\"가 나옵니다.","me",ST_('busy')],
-["M-05","숨긴 언어(마지막 점수 있음)","(영어를 숨김으로 바꾼 상태로 열림) 패널과 언어 탭을 봅니다.","H-11과 같이 마지막 점수(52, 검색 노출 70 · AI 답변 63 · 신뢰도 24)를 그대로 보여 주고, 세 막대 아래에 \"숨김 언어라 새로 채점하지 않아요. 게시중으로 바꾸면 다시 채점해요.\" 한 줄이 있습니다. 영어 탭 칩 52도 그대로이고, 탭 줄 오른쪽 상태는 \"이 언어 숨김\"입니다. 저장 전 점수 확인 줄은 그대로 씁니다.","me","postMessage({fzState:'unpub'},'*')"],
-["M-25","숨긴 언어(점수 한 번도 없음)","(점수가 한 번도 없는 언어를 숨긴 상태로 열림) 패널과 언어 탭을 봅니다.","패널에 \"게시중으로 바꾸면 점수가 나와요.\"와 저장 전 점수 확인 줄만 나오고, 그 탭에는 칩이 없습니다. 탭 줄 오른쪽 상태는 \"이 언어 숨김\"입니다.","me","postMessage({fzState:'unpub0'},'*')"],
+["M-05","숨긴 언어(마지막 점수 있음)","(영어를 숨김으로 바꾼 상태로 열림) 패널과 언어 탭을 봅니다.","H-11과 같이 마지막 점수(52, 검색 노출 70 · AI 답변 63 · 신뢰도 24)를 그대로 보여 주고, 세 막대 아래에 \"숨김 언어라 새로 채점하지 않아요. 게시중으로 바꾸면 다시 채점해요.\" 한 줄이 있습니다. 영어 탭 칩 52도 그대로이고, 언어별 게시 상태의 영어는 \"숨김\"입니다. 저장 전 점수 확인 줄은 그대로 씁니다.","me","postMessage({fzState:'unpub'},'*')"],
+["M-25","숨긴 언어(점수 한 번도 없음)","(점수가 한 번도 없는 언어를 숨긴 상태로 열림) 패널과 언어 탭을 봅니다.","패널에 \"게시중으로 바꾸면 점수가 나와요.\"와 저장 전 점수 확인 줄만 나오고, 그 탭에는 칩이 없습니다. 언어별 게시 상태의 영어는 \"숨김\"입니다.","me","postMessage({fzState:'unpub0'},'*')"],
 ["M-06","첫 채점 실패(이전 점수 없음)","(첫 채점부터 실패한 상태로 열림) 패널과 언어 탭을 봅니다.","패널에 \"점수를 아직 매기지 못했어요.\"만 나오고, 영어 탭 옆 점수 칩이 없습니다. 빈 원형 아래에 \"저장 전 글로 점수를 확인해요 / 점수 확인 / 오늘 10회 남음\" 줄이 있어, 이 상태에서도 저장 전 점수를 확인할 수 있습니다.","me",ST_('fail')],
 ["M-07","점수 카드 아래 미리보기","(M-01과 같은 상태에서 오른쪽 열을 미리보기 칸까지 내린 채 열림) 미리보기 칸을 본 뒤, 미리보기 칸 머리의 460px를 누릅니다.","세부 항목 아래 회색 띠 다음에 미리보기 칸이 이어지고, 머리 왼쪽에 \"미리보기 영어\", 오른쪽에 375px·460px 전환(375px 선택)과 \"새 탭으로 보기 ↗\"가 있습니다. 460px를 누르면 460px가 선택되고 미리보기 폭이 넓어집니다. 매거진은 세부 항목이 있어 미리보기 칸이 첫 화면 아래에서 시작합니다. 패널 닫기 ✕와 닫기·열기 버튼은 없습니다.","me","postMessage({fzState:'scored'},'*');setTimeout(function(){var v=document.querySelector('.fz-pv');var d=document.querySelector('.fz-dock');if(v&&d)d.scrollTop=v.offsetTop-16;},300)"],
 ["M-08","대표 이미지 위치·머리 버튼","(첫 화면으로 열림) 머리 버튼과 본문 작성 구역을 봅니다.","머리에는 목록으로와 저장만 있습니다(미리보기 버튼 없음). 대표 이미지 입력은 편집기 위에 있습니다. \"에디터/미리보기 폭\" 줄은 편집 화면에서 빠지고, 375px·460px 전환은 오른쪽 미리보기 칸 머리에 있습니다(M-07).","me","scrollTo(0,0)"],
@@ -194,7 +198,7 @@ function open_(i){CUR=i;const c=CASES[i];load(c[4],after);document.querySelector
 function openNew(){const c=CASES[CUR];const w=window.open(PAGE+'?t='+Date.now(),'_blank');if(!w)return;let done=false;const go=()=>{if(done)return;done=true;setTimeout(()=>{try{w.postMessage({fzNew:NEW},'*');if(c&&c[5])w.eval(c[5]);}catch(e){alert('새 창 세팅 실패: '+e.message)}},700)};w.addEventListener('load',go);const t=setInterval(()=>{try{if(w.document.readyState==='complete'&&w.location.href.includes(PAGE)){clearInterval(t);go()}}catch(e){}},200);setTimeout(()=>clearInterval(t),15000)}
 function reloadFrame(){if(CUR>=0)open_(CUR)}
 function toggleNew(){NEW=!NEW;document.getElementById('nwbtn').classList.toggle('on',NEW);try{W().postMessage({fzNew:NEW},'*')}catch(e){}}
-function toggleBig(){document.body.classList.toggle('big');document.getElementById('bigbtn').classList.toggle('on',document.body.classList.contains('big'));fit()}
+function toggleBig(){document.body.classList.toggle('big');try{localStorage.setItem('fzBig',document.body.classList.contains('big')?'1':'0')}catch(e){}document.getElementById('bigbtn').classList.toggle('on',document.body.classList.contains('big'));fit()}
 function mark(id,v){ST[id]=ST[id]||{};ST[id].s=ST[id].s===v?null:v;save();draw()}
 function memo(id,v){ST[id]=ST[id]||{};ST[id].m=v;save()}
 function setF(f){FIL=f;document.querySelectorAll('.fl button').forEach(b=>b.classList.toggle('on',b.dataset.f===f));draw()}
@@ -209,6 +213,7 @@ function draw(){
 }
 function copyResult(){const fails=CASES.filter(c=>ST[c[0]]?.s==='fail').map(c=>`[${c[0]}] ${c[1]}\n  메모: ${ST[c[0]].m||'(없음)'}`);const p=CASES.filter(c=>ST[c[0]]?.s==='pass').length;const txt=`Frase 점수 검수 결과: 통과 ${p} / 실패 ${fails.length} / 전체 ${CASES.length}\n\n`+(fails.join('\n')||'실패 없음');navigator.clipboard.writeText(txt).then(()=>alert('복사했습니다.'),()=>prompt('복사하세요',txt))}
 draw();fit();addEventListener('resize',fit);open_(0);
+try{if(localStorage.getItem('fzBig')==='1')toggleBig()}catch(e){}
 </script>
 </body>
 </html>
