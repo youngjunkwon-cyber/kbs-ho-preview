@@ -2422,15 +2422,43 @@ function addColumn(afterText,title,valueFn){
   });
 }
 /* 목록 필터: 기준 셀렉트 뒤에 같은 모양 셀렉트 */
-function addFilter(afterPlaceholder,placeholder,options){
+function addFilter(afterPlaceholder,placeholder,options,onPick){
   const ph=T('.ant-select-placeholder',afterPlaceholder)[0]; if(!ph) return;
   const item=ph.closest('.ant-form-item'); const c=item.cloneNode(true);
   c.querySelector('.ant-select-placeholder').textContent=placeholder; c.querySelector('input').id='cpFilter_'+placeholder;
   markNew(c); item.after(c);
   const sel=c.querySelector('.ant-select');
   sel.style.cursor='pointer';
-  sel.addEventListener('click',e=>{e.stopPropagation();openDropdown(sel,options,v=>{const p=c.querySelector('.ant-select-placeholder');p.textContent=v;p.classList.add('cp-picked');window.CP_FILTER=v;applyChannelFilter();});});
+  sel.addEventListener('click',e=>{e.stopPropagation();openDropdown(sel,options,v=>{const p=c.querySelector('.ant-select-placeholder');p.textContent=v;p.classList.add('cp-picked');if(onPick)onPick(v);else{window.CP_FILTER=v;applyChannelFilter();}});});
 }
+/* 쿠폰 이력: 사용매장 필터 (표의 사용매장 칸으로 거름) */
+function colIndex(title){const th=[...document.querySelectorAll('thead th')].find(x=>x.textContent.trim()===title);return th?[...th.parentNode.children].indexOf(th):-1;}
+function applyIssueFilters(){
+  const ch=window.CP_FILTER, st=window.CP_STORE, si=colIndex('사용매장');
+  document.querySelectorAll('tbody tr.ant-table-row').forEach(tr=>{
+    const chCell=tr.querySelector('td.cp-new'); const okCh=!ch||ch==='전체 채널'||(chCell&&chCell.textContent===ch);
+    const stCell=tr.children[si]; const okSt=!st||st==='전체 매장'||(stCell&&stCell.textContent.trim()===st);
+    tr.style.display=(okCh&&okSt)?'':'none';});
+}
+function storeOptions(){const si=colIndex('사용매장');const set=new Set();document.querySelectorAll('tbody tr.ant-table-row').forEach(tr=>{const c=tr.children[si];const t=c&&c.textContent.trim();if(t&&t!=='-')set.add(t);});return ['전체 매장',...set];}
+/* 쿠폰 이력: 화면 위 오른쪽 엑셀 다운로드 (실화면 스토어 정보 관리의 버튼 모양) */
+const EXCEL_BTN='<button type="button" class="ant-btn css-19u5a7b css-var-root ant-btn-default ant-btn-color-default ant-btn-variant-outlined"><span class="ant-btn-icon"><span role="img" aria-label="file-excel" class="anticon anticon-file-excel"><svg viewBox="64 64 896 896" focusable="false" data-icon="file-excel" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M854.6 288.6L639.4 73.4c-6-6-14.1-9.4-22.6-9.4H192c-17.7 0-32 14.3-32 32v832c0 17.7 14.3 32 32 32h640c17.7 0 32-14.3 32-32V311.3c0-8.5-3.4-16.7-9.4-22.7zM790.2 326H602V137.8L790.2 326zm1.8 562H232V136h302v216a42 42 0 0042 42h216v494zM514.1 580.1l-61.8-102.4c-2.2-3.6-6.1-5.8-10.3-5.8h-38.4c-2.3 0-4.5.6-6.4 1.9-5.6 3.5-7.3 10.9-3.7 16.6l82.3 130.4-83.4 132.8a12.04 12.04 0 0010.2 18.4h34.5c4.2 0 8-2.2 10.2-5.7L510 664.8l62.3 101.4c2.2 3.6 6.1 5.7 10.2 5.7H620c2.3 0 4.5-.7 6.5-1.9 5.6-3.6 7.2-11 3.6-16.6l-84-130.4 85.3-132.5a12.04 12.04 0 00-10.1-18.5h-35.7c-4.2 0-8.1 2.2-10.3 5.8l-61.2 102.3z"></path></svg></span></span><span>엑셀 다운로드</span></button>';
+function addExcelButton(){
+  const top=document.querySelector('[class*=_pageHeaderTop_]'); if(!top||top.querySelector('.cp-excel')) return;
+  const right=document.createElement('div'); right.className='_pageHeaderTopRight_1w5g8_41 cp-excel'; right.innerHTML=EXCEL_BTN; markNew(right); top.appendChild(right);
+  right.querySelector('button').onclick=downloadIssues;
+}
+/* 지금 걸러진 줄만 내려받는다 */
+function downloadIssues(){
+  const heads=[...document.querySelectorAll('thead tr')][0]; const cols=[...heads.children].map(th=>th.textContent.trim());
+  const rows=[...document.querySelectorAll('tbody tr.ant-table-row')].filter(tr=>tr.style.display!=='none').map(tr=>[...tr.children].map(td=>td.textContent.trim()));
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const csv='﻿'+[cols,...rows].map(r=>r.map(q).join(',')).join('\r\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='쿠폰_이력.csv'; document.body.appendChild(a); a.click(); a.remove();
+  window.CP_LAST_EXPORT={cols:cols.length,rows:rows.length};
+}
+/* 생성·수정 창: 쿠폰별 인증번호 칸 삭제 (스토어별 인증번호로 바뀜) */
+function removeVerifyNumber(){const l=document.querySelector('label[for="verifyNumber"]'); if(!l) return; const it=l.closest('.ant-form-item'); const col=it.closest('.ant-col')||it; col.remove();}
 function openDropdown(anchor,options,onPick){
   closeDropdown(); const r=anchor.getBoundingClientRect();
   const d=document.createElement('div'); d.className='cp-dd'; d.style.left=(r.left+scrollX)+'px'; d.style.top=(r.bottom+scrollY+4)+'px'; d.style.minWidth=r.width+'px';
@@ -2460,9 +2488,9 @@ function addChannelRadio(value){
 }
 window.BO_PATCH={
   list(){ addFilter('쿠폰 노출 유형','노출 채널',['전체 채널','전체','웹','알리페이 앱']); addColumn('쿠폰 노출 유형','노출 채널',()=> '전체'); },
-  issues(){ addFilter('언어','채널',['전체 채널','웹','알리페이 앱']); addColumn('언어','채널',()=> '웹'); },
-  new(){ addChannelRadio('전체'); },
-  edit(){ addChannelRadio('전체'); }
+  issues(){ window.CP_FILTER=null; window.CP_STORE=null; addFilter('언어','채널',['전체 채널','웹','알리페이 앱'],v=>{window.CP_FILTER=v;applyIssueFilters();}); addColumn('언어','채널',()=> '웹'); addFilter('발행 주체','사용매장',storeOptions(),v=>{window.CP_STORE=v;applyIssueFilters();}); addExcelButton(); },
+  new(){ addChannelRadio('전체'); removeVerifyNumber(); },
+  edit(){ addChannelRadio('전체'); removeVerifyNumber(); }
 };
 })();
 </script>
