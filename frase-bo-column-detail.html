@@ -6534,12 +6534,13 @@ div.ck.ck-balloon-panel.ck-mention-balloon { z-index: calc(var(--ck-z-dialog) + 
   d.textContent=txt;b.disabled=off;t.textContent=bt;l.textContent='오늘 '+Math.max(LEFT,0)+'회 남음';l.style.display=q?'none':'';});}
 
  function st(k){return panel.querySelector('.fz-state[data-s="'+k+'"]');}
- // 채점 실패(자동 재요청까지 실패): 다시 채점 줄 대신 실패 줄과 "다시 채점"(실패 건 다시 보내기라 하루 횟수와 따로 셈, 8장 마 7 라)
- function failBox(msg){return '<div class="cd-fail"><b>⚠ 채점 실패</b>'+msg+'</div><button type="button" class="cd-retry" data-retry>다시 채점</button>';}
+ // 채점 실패(자동 재요청까지 실패): 실패 줄만. BO에는 "다시 채점"이 없음(2026-12-15)
+ function failBox(msg){return '<div class="cd-fail"><b>⚠ 채점 실패</b>'+msg+'</div>';}
  var fp=st('scored').cloneNode(true);fp.setAttribute('data-s','failprev');fp.querySelector('.fz-re').outerHTML=failBox("Frase 응답 없음(60초 넘김) · 2026-11-21 10:22 · 1시간 간격으로 3번 자동으로 다시 채점했지만 실패 · 이전 점수를 보여 주는 중");panel.appendChild(fp);
  st('fail').querySelector('.fz-re').outerHTML=failBox("Frase 오류 · 2026-11-20 16:40 · 1시간 간격으로 3번 자동으로 다시 채점했지만 실패");
- var fq=st('fail').cloneNode(true);fq.setAttribute('data-s','quota');var qb=fq.querySelector('[data-retry]');if(qb){qb.disabled=true;qb.removeAttribute('data-retry');qb.title='Frase 월 한도 소진';qb.style.cursor='not-allowed';qb.style.opacity='.5';}fq.querySelector('.cd-fail').outerHTML='<div class="cd-fail"><b>⚠ 채점 실패</b>'+"Frase 월 한도 소진 · 2026-11-22 09:10 · 한도가 다시 차면 자동으로 다시 채점"+'</div>';panel.appendChild(fq);
+ var fq=st('fail').cloneNode(true);fq.setAttribute('data-s','quota');fq.querySelector('.cd-fail').outerHTML='<div class="cd-fail"><b>⚠ 채점 실패</b>'+"Frase 월 한도 소진 · 2026-11-22 09:10 · 한도가 다시 차면 자동으로 다시 채점"+'</div>';panel.appendChild(fq);
  var bl=st('unpub').cloneNode(true);bl.setAttribute('data-s','blind');panel.appendChild(bl);
+ panel.querySelectorAll('.fz-re,.fz-stale').forEach(function(x){x.remove();});
  var LN={original:'원본',en:'영어','zh-CN':'중국어(간체)',mn:'몽골어'};
  function engOf(s){return s==='busyfirst'?'engbusy':(s==='fail'||s==='unpub0'||s==='quota')?'eng0':s==='off'?'off':s==='partial'?'engpartial':'eng';}
  function tab(k){TAB=k;document.querySelectorAll('.cd-tab').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-k')===k)});
