@@ -37,7 +37,9 @@ p{line-height:1.3}
 .b-txt{height:36px;display:flex;align-items:center;padding:8px;font-size:12px;font-weight:500;color:var(--heading);border-radius:12px;cursor:pointer}
 .b-pri{height:36px;min-width:92px;display:flex;align-items:center;justify-content:center;padding:0 8px;font-size:12px;font-weight:500;color:#fff;background:var(--pri);border:1px solid var(--pri);border-radius:12px;filter:drop-shadow(0 0 4px rgba(0,0,0,.1));cursor:pointer;white-space:nowrap}
 .b-ph{width:92px;height:36px}
-.empty{padding:120px 0;text-align:center;font-size:14px;color:var(--body)}
+.empty{height:370px;padding:52px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.em-i{position:relative;display:block;width:170px;height:180px;overflow:hidden}.em-i img{position:absolute;left:0;top:-20.18%;width:100%;height:121.47%}
+.empty p{font-size:16px;font-weight:700;text-align:center;width:100%}
 .nv{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:375px;display:flex;justify-content:space-between;padding:0 27px;background:#fff;border:1px solid var(--bdl);border-bottom:0;border-radius:16px 16px 0 0;z-index:5}
 .nv-i{width:60px;height:70px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .nv-i p{font-size:8px;font-weight:700;letter-spacing:1px;line-height:1.2;color:#717171}.nv-i p.on{color:var(--pri)}
@@ -62,7 +64,8 @@ p{line-height:1.3}
 .b-sm.dark{width:60px;height:36px;display:flex;align-items:center;justify-content:center;background:var(--heading);color:#fff;border-radius:12px;font-size:12px;font-weight:500;cursor:pointer}
 .md-cta{padding:0 20px 20px;display:flex;gap:8px}
 .b-md{height:44px;display:flex;align-items:center;justify-content:center;padding:8px;border-radius:12px;font-size:14px;font-weight:500;cursor:pointer;text-align:center}
-.b-md.pri{background:var(--pri);color:#fff}.b-md.full,.b-md.grow{flex:1}.b-md.txt{width:100px;color:var(--pri)}
+.b-md.pri{background:var(--pri);color:#fff}.b-md.dis{background:#f2f2f2;color:var(--ph);cursor:default}
+.cc.so{position:relative}.so-ov{position:absolute;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;border-radius:12px}.so-ov p{color:#fff;font-size:20px;font-weight:700}.b-md.full,.b-md.grow{flex:1}.b-md.txt{width:100px;color:var(--pri)}
 .cp-notice{display:flex;flex-direction:column;gap:6px}
 .cp-ko{font-size:18px;font-weight:700;color:var(--heading);line-height:1.3}
 .cp-sub{font-size:14px;font-weight:500;color:var(--heading);line-height:1.3}
@@ -104,7 +107,7 @@ const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function seed(){return {
   avail:[
     {id:'c1',store:'K-Beauty Station',name:'₩10,000 Off Visit Coupon',cond:'Min. spend 10,100 KRW · 10,000 KRW off',dday:'D-24',until:'2027.01.08',where:'store'},
-    {id:'c2',store:'Abijou Hongdae',name:'20% Off Items Coupon',cond:'Min. spend 30,000 KRW · Up to 10,000 KRW off',dday:'D-1',until:'2026.12.16',where:'store'},
+    {id:'c2',kind:'product',store:'Abijou Hongdae',name:'20% Off Items Coupon',cond:'Min. spend 30,000 KRW · Up to 10,000 KRW off',dday:'D-1',until:'2026.12.16',where:'store'},
     {id:'c3',store:'Gangnam Daum Clinic',name:'₩5,000 Off Coupon',cond:'Min. spend 30,000 KRW · 5,000 KRW off',dday:'D-10',until:'2026.12.25',where:'store'}],
   used:[
     {id:'u1',store:'By Seoul',name:'Free Gift Coupon',cond:'Free gift with booking',dday:'D+3',until:'2027.01.05'},
@@ -120,7 +123,12 @@ function seed(){return {
       {store:'Abijou Hongdae',name:'20% Off Store Coupon',cond:'Min. spend 30,000 KRW · Up to 10,000 KRW off',dday:'D-30',until:'2027.01.14'},
       {store:'Abijou Hongdae',name:'20% Off Items Coupon',cond:'Min. spend 30,000 KRW · Up to 10,000 KRW off',dday:'D-1',until:'2026.12.16'},
       {store:'K-Beauty Station',name:'₩10,000 Off Visit Coupon',cond:'Min. spend 10,100 KRW · 10,000 KRW off',dday:'D-24',until:'2027.01.08'}]},
-  received:false, soldout:false};}
+  event:[
+    {id:'e1',store:'K-Beauty Station',name:'₩3,000 Off Welcome Coupon',cond:'Min. spend 20,000 KRW · 3,000 KRW off',dday:'D-1',until:'2026.12.16',soldout:true},
+    {id:'e2',store:'K-Beauty Station',name:'₩10,000 Off Visit Coupon',cond:'Min. spend 10,100 KRW · 10,000 KRW off',dday:'D-24',until:'2027.01.08'},
+    {id:'e3',store:'Abijou Hongdae',name:'20% Off Items Coupon',cond:'Min. spend 30,000 KRW · Up to 10,000 KRW off',dday:'D-30',until:'2027.01.14'},
+    {id:'e4',store:'By Seoul',name:'Free Gift Coupon',cond:'Free gift with booking',dday:'D-10',until:'2026.12.25'}],
+  loggedIn:true, failKind:'', received:false, soldout:false};}
 function resetDB(){DB=seed();go('box','avail');}
 /* 공통 부품 */
 const homeIcon=`<span class="ic24"><img class="hv1" src="${A}home_v1.svg" alt=""><img class="hv2" src="${A}home_v2.svg" alt=""></span>`;
@@ -144,8 +152,22 @@ function couponModalHead(c){return `<div class="md-h row"><p class="md-t">${esc(
   <div class="md-c"><div class="ci"><div class="ci-s"><p>Store</p><p>${esc(c.store)}</p></div><p class="ci-c">${esc(c.cond)}</p></div><div class="dv"></div>`;}
 function openInfo(c){const ov=overlay(`<div class="md">${couponModalHead(c)}
   <div class="vbox col"><p class="vb-t">Coupon Info</p><ul><li>${esc(c.cond)}.</li><li>Can be used once per store and can't be combined with other discounts.</li><li>Can be used only during the validity period.</li><li>The coupon isn't restored if the booking is canceled or refunded.</li></ul></div></div>
-  <div class="md-cta"><span class="b-md pri full" data-k="ok">Use Coupon</span></div></div>`,'center');
+  <div class="md-cta"><span class="b-md pri full" data-k="ok">Apply</span></div></div>`,'center');
   $('[data-k=x]',ov).onclick=closeModal;$('[data-k=ok]',ov).onclick=()=>openUse(c.name);}
+/* 쿠폰 상세 창 (/coupons/[id], /mypage/coupons/[id]) */
+const INFO_LIS=c=>`<li>${esc(c.cond)}.</li><li>Can be used once per store and can't be combined with other discounts.</li><li>Can be used only during the validity period.</li><li>The coupon isn't restored if the booking is canceled or refunded.</li>`;
+function detailModal(c,o){const ov=overlay(`<div class="md">${couponModalHead(c)}
+  <div class="vbox col"><p class="vb-t">${o.boxTitle}</p><ul>${INFO_LIS(c)}</ul></div></div>
+  <div class="md-cta"><span class="b-md ${o.disabled?'dis':'pri'} full" data-k="ok">${o.cta}</span></div></div>`,'center');
+  $('[data-k=x]',ov).onclick=closeModal;if(!o.disabled)$('[data-k=ok]',ov).onclick=o.onOk||closeModal;}
+function openEventDetail(c){if(c.soldout)return;detailModal(c,{boxTitle:'Coupon Info',cta:c.issued?'Issued':'Get Coupon',disabled:c.issued,onOk:()=>{
+  if(!DB.loggedIn){alertBox({title:'Please log in to use this feature.',buttons:['OK']});return;}
+  if(DB.failKind){alertBox({title:FAIL[DB.failKind],buttons:['OK']});return;}
+  c.issued=true;openEventDetail(c);}});}
+const FAIL={received:'You already have this coupon.<br>Please check My Coupons.',used:'You already used this coupon.<br>Please check My Coupons.',
+  none:"We can't find this coupon.<br>It may have ended or the link may be wrong.",period:'The coupon download period has ended.<br>You can\'t get it now.',
+  error:'An error occurred while issuing the coupon.<br>Please try again later.'};
+function openMyDetail(c){detailModal(c,{boxTitle:'Coupon Details',cta:'View Product'});}
 /* 스토어 인증번호(예시): 사용처 스토어 482951, 사용처가 아닌 스토어 730264 */
 const STORE_CODES={'482951':{usable:true},'730264':{usable:false}};
 function findCoupon(name){return DB.avail.find(c=>c.name===name)||DB.avail[0];}
@@ -179,7 +201,7 @@ function viewBox(){const tabs=[['avail','Available'],['used','Used'],['unavail',
   const list=TAB==='avail'?DB.avail:TAB==='used'?DB.used:DB.unavail;
   const cards=list.map(c=>TAB==='avail'?card(c,{buttons:1}):TAB==='used'?card(c,{disabled:1,prefix:'Used'}):card(c,{disabled:1,tap:1,prefix:c.state,prefixNew:c.state==='Inactive'})).join('');
   return `${header('My Coupons')}<div class="tabs">${tabs.map(([k,l])=>`<div class="tb${k===TAB?' on':''}" data-tab="${k}"><p class="${k==='unavail'?'cp-new':''}">${l}</p><span></span></div>`).join('')}</div><div class="dv0"></div>
-  <main class="bx">${list.length?`<p class="tot">Total ${list.length}</p><div class="cl">${cards}</div>`:`<div class="empty"><p>No coupons yet.</p></div>`}</main>${nav()}`;}
+  <main class="bx">${list.length?`<p class="tot">Total ${list.length}</p><div class="cl">${cards}</div>`:`<p class="tot">Total 0</p><div class="empty"><span class="em-i"><img src="${A}empty.png" alt=""></span><p>${({avail:"No available coupons.",used:"No used coupons.",unavail:"No unavailable coupons."})[TAB]}</p></div>`}</main>${nav()}`;}
 function viewWhere(){const c=DB.avail[0];const st=n=>`<div class="sc"><div class="sc-img"><img src="${A}store.png" alt=""><span></span></div><div class="sc-i"><p class="sc-n">${n}</p><p class="sc-m">Hair · Open</p><p class="sc-r"><img src="${A}star.svg" width="14" height="14" alt=""><b>5.0</b> (1,300+) <img src="${A}pin.svg" width="14" height="14" alt=""><span>Hongdae</span></p></div></div>`;
   return `${header('Where to Use')}<section class="wh"><p class="wh-t">[${esc(c.store)}]<br>${esc(c.name)}</p><p class="wh-c">${esc(c.cond)}</p><p class="wh-u"><img src="${A}alarm_grey.svg" width="16" height="16" alt="">Until ${c.until}</p></section>
   <main class="bx"><p class="tot">Available at 4 stores</p><div class="cl">${['Abijou Hongdae','By Seoul','Gangnam Daum Clinic','Jiyu Clinic'].map(st).join('')}</div></main>
@@ -188,21 +210,26 @@ function viewStorePage(){return `<header class="hd"><span class="hd-b"><img src=
   <section class="sp"><div class="sp-logo">K-Beauty<br><small>STATION</small></div><p class="sp-n">Abijou Hongdae</p><p class="sp-r"><img src="${A}star.svg" width="16" height="16" alt=""> 5.0 <span>(123)</span></p>
   <div class="sp-cp" data-k="sheet"><div><p class="sp-cp-t">20% Off Store Coupon</p><p class="sp-cp-c">Up to 10,000 KRW off</p></div><img src="${A}bar_down.svg" width="24" height="24" alt=""></div>
   <div class="dv"></div><p class="sp-x">Store intro, services and location follow below.</p></section>`;}
+function viewEvent(){const L=DB.event;
+  const cards=L.map(c=>{const h=card(c,{buttons:1});return c.soldout?h.replace('<div class="cc"','<div class="cc so"').replace(/<\/div>$/,'<div class="so-ov"><p>SOLD OUT</p></div></div>'):h;}).join('');
+  return `${header('Event')}<main class="bx ev">${L.length?`<p class="tot">Total ${L.length}</p><div class="cl">${cards}</div>`:`<p class="tot">Total 0</p><div class="empty"><span class="em-i"><img src="${A}empty.png" alt=""></span><p>No coupons available.</p></div>`}</main>${nav()}`;}
 function go(v,tab){
   if(v==='use'){VIEW='box';TAB='avail';render();openUse(DB.avail[0].name);return;}
   VIEW=v;if(tab)TAB=tab;render();
   if(v==='prod'){openSheet('prod');} if(v==='store'){openSheet('store');}
 }
 function render(){closeModal();const r=document.getElementById('cp-root');
-  r.innerHTML=VIEW==='box'?viewBox():VIEW==='where'?viewWhere():VIEW==='storepage'?viewStorePage():`<div class="blank"></div>`;
+  r.innerHTML=VIEW==='event'?viewEvent():VIEW==='box'?viewBox():VIEW==='where'?viewWhere():VIEW==='storepage'?viewStorePage():`<div class="blank"></div>`;
   $$('[data-tab]',r).forEach(t=>t.onclick=()=>go('box',t.dataset.tab));
-  $$('.cc',r).forEach(el=>{const id=el.dataset.id;const c=[...DB.avail,...DB.used,...DB.unavail].find(x=>x.id===id);if(!c)return;
+  $$('.cc',r).forEach(el=>{const id=el.dataset.id;const c=[...DB.avail,...DB.used,...DB.unavail,...DB.event].find(x=>x.id===id);if(!c)return;
+    if(VIEW==='event'){$('.cc-info',el).onclick=()=>openEventDetail(c);}
     const u=$('[data-act=use]',el),w=$('[data-act=where]',el);if(u)u.onclick=e=>{e.stopPropagation();openUse(c.name);};if(w)w.onclick=e=>{e.stopPropagation();go('where');};
-    if(TAB==='avail'&&VIEW==='box')$('.cc-info',el).onclick=()=>openInfo(c);
+    if(TAB==='avail'&&VIEW==='box')$('.cc-info',el).onclick=()=>c.kind==='product'?openMyDetail(c):openInfo(c);
     if(el.classList.contains('tap'))el.onclick=()=>c.state==='Inactive'?inactiveModal():expiredModal();});
   const s=$('[data-k=sheet]',r);if(s)s.onclick=()=>openSheet('store');
   const u=$('[data-k=use]',r);if(u)u.onclick=()=>openUse(DB.avail[0].name);
   window.scrollTo(0,0);}
+function emptyAll(t){DB.avail=[];DB.used=[];DB.unavail=[];go('box',t);}
 function showNew(on){document.body.classList.toggle('cp-show-new',on);}
 resetDB();
 (function(){const q=new URLSearchParams(location.search);if(q.get('v'))go(q.get('v'),q.get('t')||'avail');})();
