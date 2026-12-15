@@ -90,7 +90,7 @@ body.isfo #frame{width:375px;flex:1;align-self:center;border-left:1px solid #e5e
 'use strict';
 var G={"T":"쿠폰함 탭·카드","E":"쿠폰존","U":"사용 처리","S":"상품·스토어 쿠폰 받기","B":"BO 쿠폰 관리·이력","K":"BO 스토어 인증번호"};
 var CASES=[["T-01","T","FO","쿠폰함 탭 이름",["(쿠폰함 Available 탭으로 열림) 위쪽 탭 세 개를 본다."],
-["탭이 Available / Used / Unavailable 순서다.","세 번째 탭이 \"Expired\"가 아니라 \"Unavailable\"이다(분홍 점선). 화면 모양은 피그마 쿠폰함 디자인과 같다."],"go('box','avail')"],
+["탭이 Available / Used / Unavailable 순서다.","세 번째 탭이 \"Expired\"가 아니라 \"Unavailable\"이다(분홍 점선)."],"go('box','avail')"],
 ["T-02","T","FO","사용 기한 표기",["(Available 탭) 카드마다 왼쪽 아래 시계 아이콘 옆을 본다."],
 ["윗줄에 남은 날 \"D-24\"가 빨간 글자로, 아랫줄에 \"Until 2027.01.08\"처럼 끝나는 날이 나온다.","[Where to Use]와 [Use Coupon] 버튼이 같은 줄 오른쪽에 있다."],"go('box','avail')"],
 ["T-03","T","FO","쿠폰 정보 창",["(Available 탭) 첫 카드의 위쪽(쿠폰 이름 부분)을 누른다.","[Apply]를 누른다."],
@@ -118,7 +118,7 @@ var CASES=[["T-01","T","FO","쿠폰함 탭 이름",["(쿠폰함 Available 탭으
 ["U-05","U","FO","숫자만 6자리까지",["(Available 탭) 첫 카드 [Use Coupon]을 누른다.","인증번호 칸에 \"12ab345678\"을 친다."],
 ["글자는 들어가지 않고 숫자만 앞에서부터 6자리 \"123456\"까지 들어간다."],"go('box','avail')"],
 ["U-06","U","FO","6자리보다 적게 넣기",["(Available 탭) 첫 카드 [Use Coupon]을 누른다.","123을 넣고 [OK]를 누른다.","[OK]를 누른다."],
-["\"Please enter the 6-digit verification code.\" 창이 뜬다(분홍 점선, 피그마의 4자리 안내를 6자리로 바꿈).","[OK]를 누르면 다시 인증번호 넣는 창으로 돌아온다."],"go('box','avail')"],
+["\"Please enter the 6-digit verification code.\" 창이 뜬다(분홍 점선).","[OK]를 누르면 다시 인증번호 넣는 창으로 돌아온다."],"go('box','avail')"],
 ["U-07","U","FO","확인 창에서 [No]",["(Available 탭) 첫 카드 [Use Coupon]을 누른다.","482951을 넣고 [OK]를 누른다.","확인 창에서 [No]를 누른다."],
 ["다시 인증번호 넣는 창으로 돌아오고, 쿠폰은 사용되지 않는다(Available에 그대로 있다)."],"go('box','avail')"],
 ["S-01","S","FO","상품 상세 쿠폰 받기 시트",["(상품 상세에서 쿠폰 받기 시트가 열린 상태) 시트를 본다."],
@@ -202,7 +202,7 @@ function draw(){
    +'<div class="act"><button class="open">이 화면 열기</button><button class="ok'+(r.s==='pass'?' on':'')+'">통과</button><button class="ng'+(r.s==='fail'?' on':'')+'">실패</button></div>'
    +'<textarea placeholder="실패 내용을 적어 주세요">'+esc(r.m||'')+'</textarea></div>';
  });
- html+="<div class=\"note\"><b>확인하지 않는 것 (시안 한계)</b>· 스토어 인증번호(사용처 482951, 사용처가 아닌 스토어 730264)와 받은 쿠폰은 시안 안에서만 기억합니다. [시드 초기화]를 누르면 처음 상태로 돌아갑니다.<br>· BO에서 바꾼 번호가 FO 사용 처리에 바로 쓰이는 것, 예전 번호가 바로 안 되는 것, 스토어 등록 때 번호가 자동으로 붙는 것, 사용처가 바뀌어 Inactive가 되는 시점, 노출 채널에 따라 웹·알리페이 앱에 쿠폰이 보이고 안 보이는 것은 서버 동작이라 시안에서 확인하지 않습니다.<br>· 쿠폰 생성·수정의 [확인]은 저장하지 않고 목록으로 돌아갑니다. FO는 피그마 「쿠폰 워싱」 디자인으로 그렸고(STG FO는 이 디자인 반영 전), 문구는 피그마 한국어 문구를 영어로 옮겨 두었습니다. BO 화면은 2026-12-15 STG 화면 그대로입니다.</div>";
+ html+="<div class=\"note\"><b>확인하지 않는 것 (시안 한계)</b>· 스토어 인증번호(사용처 482951, 사용처가 아닌 스토어 730264)와 받은 쿠폰은 시안 안에서만 기억합니다. [시드 초기화]를 누르면 처음 상태로 돌아갑니다.<br>· BO에서 바꾼 번호가 FO 사용 처리에 바로 쓰이는 것, 예전 번호가 바로 안 되는 것, 스토어 등록 때 번호가 자동으로 붙는 것, 사용처가 바뀌어 Inactive가 되는 시점, 노출 채널에 따라 웹·알리페이 앱에 쿠폰이 보이고 안 보이는 것은 서버 동작이라 시안에서 확인하지 않습니다.<br>· 쿠폰 생성·수정의 [확인]은 저장하지 않고 목록으로 돌아갑니다. FO는 화면 흐름과 문구를 확인하는 용도입니다. 모양은 기획 확정 전에 만든 피그마 임시 시안을 참고했을 뿐 디자인 확정본이 아니며, 디자인은 기획 완료 후 따로 요청합니다. BO 화면은 2026-12-15 STG 화면 그대로입니다.</div>";
  document.getElementById('list').innerHTML=html;
 }
 var FR=document.getElementById('frame');
