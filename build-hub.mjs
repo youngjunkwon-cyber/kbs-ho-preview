@@ -103,6 +103,8 @@ const GROUP_NAMES = {
 // done=true 는 배포 끝난 버전. 목록에서 맨 아래로 가고 흐리게 보인다.
 // 순서 = 필터·"버전별" 보기 공통: 최신 버전 → 별도 진행 → 신규 프로젝트 → 백로그 → 완료 버전(최신부터) → Flow 업무 없음. (사용자 지정 2026-11-27)
 const FLOW_GROUPS = [
+  { id: 'v1.6', label: 'v1.6', when: '2026-12-22 배포', view: 0.5 },
+  { id: 'v1.7', label: 'v1.7', when: '배포일 미정', view: 0.7 },
   { id: 'v1.5', label: 'v1.5', when: '배포일 미정', view: 1 },
   { id: '12-10 배포', label: '12-10 배포', when: '', view: 1.5 }, // #3540 전용. 사용자 지시 2026-12-08: 이 업무는 버전 정보를 표기하지 않음
   { id: 'v1.4', label: 'v1.4', when: '2026-12-03 배포', note: '통합인박스 병행', view: 2 },
@@ -124,10 +126,10 @@ const FLOW = {
   'qa-alipay-channel-split.html': ['v1.4', '알리페이 채널 분리 관리', '진행'],
   'qa-operating-hours.html': ['백로그', '[FO/HOST] 운영시간 - 자정 넘어 끝나는 영업시간 처리', '대기'],
   'qa-alipay-member.html': ['별도 진행', '회원정보 연동 및 알리페이 홍콩 연동', '진행'],
-  'frase-score-panel.html': ['신규 프로젝트', '칼럼·매거진 최적화 점수', '진행'],
+  'frase-score-panel.html': ['v1.6', '칼럼·매거진 최적화 점수', '진행'],
   'qa-fo-catalog-explore.html': ['v1.5', '카탈로그 개편', '진행'],
   'qa-fo-figma-v18.html': ['v1.5', '카탈로그 개편', '진행'],
-  'qa-notice.html': ['백로그', '[HOST] 공지사항 - 팝업과 배너 기능 추가', '진행'],
+  'qa-notice.html': ['v1.6', '[HOST] 공지사항 - 팝업과 배너 기능 추가', '개발 요청'],
   'booking-calendar.html': ['백로그', '[BO/HOST] 예약 현황·예약 관리 - 캘린더 보기 추가', '진행'],
   'qa-product-booking.html': ['v1.3', '[공통] 상품 예약 기능 개발', '완료'],
   'qa-integrated.html': ['v1.3', '[공통] 상품 예약 기능 개발', '완료'],
@@ -136,6 +138,8 @@ const FLOW = {
   'legal/terms.html': ['v1.3', '[FO] 약관 - 이용약관·개인정보 처리방침 개정본으로 변경', '완료'],
 };
 
+// 아티팩트 본을 다시 올린 날(github 커밋보다 늦을 때). 아티팩트를 다시 게시하면 여기 날짜를 고침
+const ART_UPDATED = { 'frase-score-panel.html': '2026-12-15' };
 // 묶음 대표 → 아티팩트 본 (2026-11-27~ 시안은 아티팩트가 기본, github.io 원본 URL 은 유지)
 const ART = 'https://claude.ai/artifact/';
 const ARTIFACTS = {
@@ -180,7 +184,7 @@ const items = files.map((f) => {
   const raw = (html.match(/<title>([^<]*)/i) || [])[1] || f;
   const title = TITLE_OVERRIDES[f] || clean(raw) || f;
   const log = git(`log --format=%ad --date=short -- "${f}"`).split('\n').filter(Boolean);
-  const updated = staged.has(f) ? today : log[0] || today;
+  const updated = ART_UPDATED[f] || (staged.has(f) ? today : log[0] || today);
   const created = log[log.length - 1] || today;
   const topic = (TOPICS.find(([, re]) => re.test(f)) || ['미분류'])[0];
   const who = /(host|입점사)/i.test(f + title) ? '입점사' : /(^bo-|-bo\.|admin|운영사|어드민)/i.test(f + title) ? '어드민' : /(^fo-|-fo\.|member|cust|고객|회원|^legal\/|gl-proto)/i.test(f + title) ? '고객' : '';
