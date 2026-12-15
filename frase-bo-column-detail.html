@@ -6534,7 +6534,7 @@ div.ck.ck-balloon-panel.ck-mention-balloon { z-index: calc(var(--ck-z-dialog) + 
   var LN={original:'원본','zh-CN':'중국어(간체)',mn:'몽골어'};document.getElementById('cdLang').textContent=LN[k];
   document.getElementById('cdRe').textContent=k==='original'?'언어 탭을 선택하면 표시됩니다':'재심사 요청 상태가 아닙니다';
   document.getElementById('cdHist').textContent=k==='original'?'제재·조치 이력 (전체 언어)':'제재·조치 이력 ('+LN[k]+')';}
- function show(s){card.style.display=s==='off'?'none':'';if(s==='orig')tab('original');else if(/^mn/.test(s))tab('mn');else tab('zh-CN');
+ function show(s){if(s==='off')window.FZOFF=1;else if(window.FZOFF)s='off';card.style.display=s==='off'?'none':'';if(s==='orig')tab('original');else if(/^mn/.test(s))tab('mn');else tab('zh-CN');
   panel.querySelectorAll('.fz-state').forEach(function(e){e.style.display=e.getAttribute('data-s')===s?'block':'none'});
   panel.classList.remove('fz-open');panel.querySelectorAll('[data-fz-more]').forEach(function(b){b.textContent='전체 보기'});
   var hide=(s==='unpub0'||s==='fail'||s==='busyfirst'||s==='quota'||s==='partial');var c=document.querySelector('[data-chip="zh-CN"]');if(c)c.style.display=hide?'none':'';document.querySelectorAll('[data-chip]').forEach(function(x){if(s==='off')x.style.display='none';else if(x!==c)x.style.display='';});
@@ -6546,7 +6546,7 @@ div.ck.ck-balloon-panel.ck-mention-balloon { z-index: calc(var(--ck-z-dialog) + 
   var r=e.target.closest('[data-retry]');if(r){var cur=r.closest('.fz-state').getAttribute('data-s');show(cur==='failprev'?'busy':'busyfirst');return;}
  },true);
  window.addEventListener('message',function(e){var d=e.data||{};
-  if(d.fzState){show(d.fzState);if(d.open){panel.classList.add('fz-open');panel.querySelectorAll('[data-fz-more]').forEach(function(b){b.textContent='접기'});}}
+  if(d.fzState){window.FZOFF=0;show(d.fzState);if(d.open){panel.classList.add('fz-open');panel.querySelectorAll('[data-fz-more]').forEach(function(b){b.textContent='접기'});}}
   if('fzNew' in d)root.classList.toggle('fz-new',!!d.fzNew);});
  root.classList.add('fz-new');show('scored');
 })();
