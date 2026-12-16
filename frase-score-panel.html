@@ -83,7 +83,7 @@ body.big .rp-open{display:block}
   <div class="fl"><button data-f="all" class="on" onclick="setF('all')">전체</button><button data-f="todo" onclick="setF('todo')">미확인</button><button data-f="fail" onclick="setF('fail')">실패만</button><span class="sum" id="sum"></span><button class="rp-x" onclick="toggleBig()" title="검수 목록 접기">접기 ▶</button></div>
   <div id="list"></div>
   <p class="note"><b>확인하지 않는 것</b><br>
-  화면은 STG 실화면(2026-11-16~23, 스토어 칼럼 등록 화면은 2026-11-27, HOST LNB는 2026-12-16)을 떠 왔고, 헤더의 "새 요소 표시"를 켜면 이번에 더하는 부분에 분홍 점선이 나옵니다.<br>
+  화면은 STG 실화면(2026-11-16~23, 스토어 칼럼 등록 화면은 2026-11-27, HOST·BO LNB는 2026-12-16)을 떠 왔고, 헤더의 "새 요소 표시"를 켜면 이번에 더하는 부분에 분홍 점선이 나옵니다.<br>
   점수는 영어 페이지만 채점하고, 원본과 다른 언어 탭·언어 줄은 영어 점수를 그대로 보여 줍니다(2026-12-15). 저장 전 점수 확인은 없고, "다시 채점" 버튼은 없고, HOST 칼럼 수정·BO 매거진 수정에서 영어 내용을 고쳐 저장하면 자동으로 다시 채점합니다(글마다 하루 1회).<br>
   편집 화면 점수는 Frase 영어 페이지 감사 실측값(2026-11-17: HOST·BO 스토어 칼럼 상세는 실리프팅 칼럼 영어, BO 매거진은 Juvelook 매거진 영어)입니다. HOST 스냅샷 글은 중국어(간체)만 있어 영어 탭·영어 게시 상태를 같은 모양으로 더해 그렸고, 편집기 글자는 STG 화면 그대로입니다. 목록 점수는 BO 매거진 목록의 블로그-101(52, 실측)을 빼면 예시입니다.<br>
   BO 매거진은 언어 통합 구조(원본 + 언어 탭, 언어별 게시 상태, 2026-12-01)로 그렸습니다. BO 스토어 칼럼 목록과 상세는 실화면 마크업을 복사할 수 없어 같은 BO 화면 틀에 실화면의 배치·글자·크기를 재서 다시 만들었습니다. 한 페이지만 떠 와서 여러 페이지에 걸친 전체 글 기준 정렬은 확인할 수 없습니다.<br>
@@ -217,7 +217,7 @@ const flat=g=>STATES[g].flatMap(x=>x[1]);
 let SEL=null;
 function openState(g,k){SEL=g+k;const v=flat(g)[k][1];if(typeof v==='string')open_(CASES.findIndex(c=>c[0]===v),1);else{CUR=-1;markOpen();run(v[0],v[1]);}drawStates();}
 function drawStates(){let k=0;document.getElementById('states').innerHTML=STATES[GRP].map(([n,l])=>'<div class="sg"><b>'+n+'</b>'+l.map(([t])=>{const i=k++;const on=SEL===GRP+i;return '<button class="st'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="openState(\''+GRP+'\','+i+')">'+t+'</button>'}).join('')+'</div>').join('');fit();}
-const KEY='qa-frase-v40';let ST={};try{ST=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const KEY='qa-frase-v41';let ST={};try{ST=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
 let GRP='N',FIL='all',PAGE=P.hn,NEW=false,CUR=-1,NOW=null;
 const F=()=>document.getElementById('fr');const W=()=>F().contentWindow;
