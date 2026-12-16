@@ -2371,6 +2371,7 @@ html body { overflow-y: hidden; }</style><style>
 .cp-show-new .cp-new{outline:2px dashed #ff4fa3!important;outline-offset:-2px}
 .cp-dd{position:absolute;z-index:3000;background:#fff;border-radius:8px;box-shadow:0 6px 16px rgba(0,0,0,.08),0 3px 6px -4px rgba(0,0,0,.12),0 9px 28px 8px rgba(0,0,0,.05);padding:4px;font-size:14px}
 .cp-dd-item{padding:5px 12px;border-radius:4px;cursor:pointer;color:rgba(0,0,0,.88)}.cp-dd-item:hover{background:rgba(0,0,0,.04)}
+.cp-layer .ant-modal{top:100px}.cp-pf{display:flex;gap:16px;align-items:center}.cp-pf .ant-select{width:auto;min-width:124px}.cp-why{display:inline-block;margin-left:8px;font-size:12px;color:#d4380d}.cp-blk{margin:12px 0 20px;line-height:1.6}.cp-blk ul{margin:8px 0 0;padding-left:20px}
 .cp-picked{color:rgba(0,0,0,.88)!important}
 </style></head><body class="cp-show-new">
 <div id="cp-root"></div>
@@ -2481,16 +2482,81 @@ function addChannelRadio(value){
     w.classList.remove('ant-radio-wrapper-disabled');rr.classList.remove('ant-radio-disabled');const inp=w.querySelector('input');inp.disabled=false;inp.removeAttribute('disabled');inp.checked=false;inp.value=opt;inp.name='cpChannel';
     const txt=[...w.children].find(x=>!x.classList.contains('ant-radio'));txt.textContent=opt;
     if(opt===value){w.classList.add('ant-radio-wrapper-checked');rr.classList.add('ant-radio-checked');inp.checked=true;}
-    w.addEventListener('click',e=>{e.preventDefault();group.querySelectorAll('.ant-radio-wrapper').forEach(x=>{x.classList.remove('ant-radio-wrapper-checked');x.querySelector('.ant-radio').classList.remove('ant-radio-checked');x.querySelector('input').checked=false;});
+    w.addEventListener('click',e=>{e.preventDefault();const bl=blockedBy(opt);if(bl.length){channelBlocked(opt,bl);return;}group.querySelectorAll('.ant-radio-wrapper').forEach(x=>{x.classList.remove('ant-radio-wrapper-checked');x.querySelector('.ant-radio').classList.remove('ant-radio-checked');x.querySelector('input').checked=false;});
       w.classList.add('ant-radio-wrapper-checked');rr.classList.add('ant-radio-checked');inp.checked=true;window.CP_CH=opt;});
     group.appendChild(w);});
   markNew(c); item.after(c); window.CP_CH=value;
 }
+/* 사용처 선택: STG의 스토어 선택·상품 선택 창 모양에 노출 채널 칸과 선택 불가 표시를 더함 */
+const STORES=[
+  {n:'우리성형외과',ch:'웹',cat:'성형외과',l:['중국어(간체)','영어','중국어(번체)','일본어','인도네시아어','몽골어']},
+  {n:'바이서울',ch:'전체',cat:'헤어/메이크업',l:['중국어(간체)','영어','중국어(번체)','일본어']},
+  {n:'강남다움의원',ch:'전체',cat:'피부과',l:['중국어(간체)','영어','중국어(번체)']},
+  {n:'아비쥬 홍대점',ch:'알리페이 앱',cat:'피부과',l:['중국어(간체)','영어','중국어(번체)']},
+  {n:'지유의원',ch:'전체',cat:'피부과',l:['중국어(간체)','영어'],priv:true}];
+const PRODS=[
+  {n:'WOORI Eye Contouring',l:'영어',cat:'성형외과',sub:'눈'},
+  {n:'WOORI Nose Reshaping',l:'영어',cat:'성형외과',sub:'코'},
+  {n:'WOORI Facial Fat Grafting',l:'영어',cat:'성형외과',sub:'지방이식'},
+  {n:'WOORI Summer Package',l:'영어',cat:'성형외과',sub:'눈',hid:true}];
+const tplEl=id=>{const d=document.createElement('div');d.innerHTML=document.getElementById('tpl-'+id).innerHTML;return d;};
+const fits=(coupon,store)=>coupon==='전체'||store==='전체'||coupon===store;
+const tags=l=>'<div class="ant-space css-19u5a7b ant-space-horizontal ant-space-align-center ant-space-gap-row-small ant-space-gap-col-small css-var-root">'+l.map(x=>'<div class="ant-space-item"><span class="ant-tag ant-tag-filled css-19u5a7b css-var-root">'+x+'</span></div>').join('')+'</div>';
+const ck=(on,dis)=>'<label class="ant-checkbox-wrapper css-var-root ant-checkbox-css-var css-19u5a7b'+(dis?' ant-checkbox-wrapper-disabled':'')+'"><span class="ant-checkbox css-19u5a7b'+(on?' ant-checkbox-checked':'')+(dis?' ant-checkbox-disabled':'')+'"><input class="ant-checkbox-input" type="checkbox"'+(on?' checked':'')+(dis?' disabled':'')+'></span></label>';
+function setCk(tr,on){const i=tr.querySelector('input[type=checkbox]');i.checked=on;tr.querySelector('.ant-checkbox').classList.toggle('ant-checkbox-checked',on);}
+const mainModal=()=>[...document.querySelectorAll('.ant-modal')].find(m=>/적용 범위 설정/.test(m.textContent));
+const scopeCard=()=>[...mainModal().querySelectorAll('.ant-card')].find(c=>/^스토어 \d+개/.test((c.querySelector('.ant-card-head-title')||{}).textContent||''));
+const scopeBodies=()=>[...scopeCard().querySelectorAll('.ant-table-body tbody')];
+const rowsOf=i=>{const t=scopeBodies()[i];return t?[...t.querySelectorAll('tr.ant-table-row')]:[];};
+const pickedStores=()=>rowsOf(0).map(r=>r.children[1].firstChild.textContent.trim());
+function scopeTitle(){const two=scopeBodies().length>1;scopeCard().querySelector('.ant-card-head-title').textContent='스토어 '+rowsOf(0).length+'개'+(two?', 상품 '+rowsOf(1).length+'개':'')+' 선택';}
+function bindDelete(){rowsOf(0).forEach(r=>{const d=r.querySelector('button');if(d)d.onclick=()=>{const s=r.children[1].firstChild.textContent.trim();r.remove();rowsOf(1).forEach(p=>{if(p.children[3].textContent.includes('('+s+')'))p.remove();});scopeTitle();};});
+  rowsOf(1).forEach(r=>{const d=r.querySelector('button');if(d)d.onclick=()=>{r.remove();scopeTitle();};});}
+function addStoreRow(s){const body=scopeBodies()[0];body.querySelectorAll('.ant-table-placeholder').forEach(x=>x.remove());
+  const tr=tplEl('edit').querySelector('tr[data-row-key="154"]');tr.children[1].textContent=s.n;tr.children[2].innerHTML=tags(s.l);tr.children[3].textContent=s.cat;
+  if(s.priv){const t=document.createElement('span');t.className='ant-tag ant-tag-filled css-19u5a7b css-var-root cp-new';t.style.marginLeft='8px';t.textContent='비공개';tr.children[1].appendChild(t);}
+  body.appendChild(tr);}
+function addProdRow(p){const tr=tplEl('edit').querySelector('tr[data-row-key="4427"]');tr.children[1].textContent=p.n;tr.children[2].textContent=p.l;scopeBodies()[1].appendChild(tr);}
+function layer(width,title,inner,footer){
+  const r=document.createElement('div');r.className='ant-modal-root css-19u5a7b css-var-root ant-modal-css-var cp-layer';
+  r.innerHTML='<div class="ant-modal-mask"></div><div class="ant-modal-wrap"><div role="dialog" class="ant-modal css-19u5a7b" style="width:'+width+'px"><div class="ant-modal-container"><button type="button" aria-label="닫기" class="ant-modal-close"><span class="ant-modal-close-x">'+tplEl('edit').querySelector('.ant-modal-close-x').innerHTML+'</span></button><div class="ant-modal-header"><div class="ant-modal-title">'+title+'</div></div><div class="ant-modal-body">'+inner+'</div><div class="ant-modal-footer">'+footer+'</div></div></div></div>';
+  document.getElementById('cp-root').appendChild(r);r.querySelector('.ant-modal-close').onclick=()=>r.remove();return r;}
+const btn=(t,pri)=>'<button type="button" class="ant-btn css-19u5a7b css-var-root '+(pri?'ant-btn-primary ant-btn-color-primary ant-btn-variant-solid':'ant-btn-default ant-btn-color-default ant-btn-variant-outlined')+'"><span>'+t+'</span></button>';
+function picker(o){/* o:{title,cols,rows:[{cells,dis,on,key,lang,cat}],onOk} */
+  const r=layer(1024,o.title,'<div class="ant-divider css-19u5a7b css-var-root ant-divider-horizontal ant-divider-rail" style="margin:16px 0 24px"></div><div class="cp-pf"></div><div class="ant-divider css-19u5a7b css-var-root ant-divider-horizontal ant-divider-rail" style="margin:24px 0"></div><div class="css-var-root ant-table-css-var ant-table-wrapper css-19u5a7b"><div class="ant-table css-var-root ant-table-css-var css-19u5a7b"><div class="ant-table-container"><div class="ant-table-content" style="max-height:500px;overflow:auto"><table style="width:100%;table-layout:auto"><thead class="ant-table-thead"><tr><th class="ant-table-cell ant-table-selection-column">'+ck(false,false)+'</th>'+o.cols.map(c=>'<th class="ant-table-cell'+(c==='노출 채널'?' cp-new':'')+'">'+c+'</th>').join('')+'</tr></thead><tbody class="ant-table-tbody">'+o.rows.map((x,i)=>'<tr class="ant-table-row" data-i="'+i+'"><td class="ant-table-cell ant-table-selection-column'+(x.dis?' cp-new':'')+'">'+ck(x.on,!!x.dis)+'</td>'+x.cells.map((c,j)=>'<td class="ant-table-cell">'+c+(j===0&&x.dis?'<div class="cp-why cp-new">'+x.dis+'</div>':'')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></div></div></div>',btn('취소')+btn('확인',1));
+  const pf=r.querySelector('.cp-pf');const list=tplEl('list');const proto=[...list.querySelectorAll('.ant-select')][0];let fl='',fc='';
+  const mk=(ph,opts,set)=>{const s=proto.cloneNode(true);const p=s.querySelector('.ant-select-placeholder');p.textContent=ph;s.querySelector('input').removeAttribute('id');s.style.cursor='pointer';s.onclick=e=>{e.stopPropagation();openDropdown(s,['전체',...opts],v=>{p.textContent=v==='전체'?ph:v;p.classList.toggle('cp-picked',v!=='전체');set(v==='전체'?'':v);});};pf.appendChild(s);};
+  const uniq=a=>[...new Set(a)];mk('지원 언어 선택',uniq(o.rows.flatMap(x=>x.lang)),v=>fl=v);mk('카테고리 선택',uniq(o.rows.map(x=>x.cat)),v=>fc=v);
+  const q=document.createElement('input');q.className='ant-input ant-input-outlined css-19u5a7b css-var-root ant-input-css-var';q.placeholder='검색어 입력';q.style.width='184px';pf.appendChild(q);
+  const sb=document.createElement('div');sb.innerHTML=btn('검색',1);pf.appendChild(sb.firstChild);
+  const trs=[...r.querySelectorAll('tbody tr')];const head=r.querySelector('thead tr');const ok=[...r.querySelectorAll('.ant-modal-footer button')][1],no=r.querySelector('.ant-modal-footer button');
+  const free=()=>trs.filter(t=>!o.rows[+t.dataset.i].dis&&t.style.display!=='none');
+  const sync=()=>{const f=free();setCk(head,f.length>0&&f.every(t=>t.querySelector('input').checked));const any=trs.some(t=>{const x=o.rows[+t.dataset.i];return !x.dis&&!x.on&&t.querySelector('input').checked;});ok.disabled=!any;};
+  pf.lastChild.onclick=()=>{trs.forEach(t=>{const x=o.rows[+t.dataset.i];t.style.display=(!q.value||t.textContent.toLowerCase().includes(q.value.toLowerCase()))&&(!fl||x.lang.includes(fl))&&(!fc||x.cat===fc)?'':'none';});sync();};
+  trs.forEach(t=>t.querySelector('label').onclick=e=>{e.preventDefault();if(o.rows[+t.dataset.i].dis)return;setCk(t,!t.querySelector('input').checked);sync();});
+  head.querySelector('label').onclick=e=>{e.preventDefault();const on=!head.querySelector('input').checked;free().forEach(t=>setCk(t,on));sync();};
+  no.onclick=()=>r.remove();ok.onclick=()=>{const got=trs.filter(t=>t.querySelector('input').checked&&!o.rows[+t.dataset.i].on).map(t=>+t.dataset.i);r.remove();o.onOk(got);};sync();return r;}
+function openStorePicker(){const ch=window.CP_CH||'전체',cur=pickedStores();
+  picker({title:'스토어 선택',cols:['스토어명','지원 언어','노출 채널','카테고리'],
+    rows:STORES.map(s=>({cells:[s.n,tags(s.l),s.ch,s.cat],lang:s.l,cat:s.cat,on:cur.includes(s.n),dis:cur.includes(s.n)?'':s.priv?'비공개 스토어':!fits(ch,s.ch)?'쿠폰 노출 채널과 맞지 않음':''})),
+    onOk:g=>{g.forEach(i=>addStoreRow(STORES[i]));scopeTitle();bindDelete();}});}
+function openProductPicker(){const cur=rowsOf(1).map(r=>r.children[1].textContent.trim());
+  picker({title:'상품 선택',cols:['상품명','언어','스토어코드','카테고리','세부 분류'],
+    rows:PRODS.filter(p=>!cur.includes(p.n)).map(p=>({p,cells:[p.n,p.l,'우리성형외과',p.cat,p.sub],lang:[p.l],cat:p.cat,dis:p.hid?'숨김 상품':''})),
+    onOk:function(g){const left=PRODS.filter(p=>!cur.includes(p.n));g.forEach(i=>addProdRow(left[i]));scopeTitle();bindDelete();}});}
+/* 고른 사용처와 맞지 않는 노출 채널로는 바꿀 수 없음 */
+function blockedBy(ch){return pickedStores().map(n=>STORES.find(s=>s.n===n)).filter(s=>s&&!fits(ch,s.ch));}
+function channelBlocked(ch,list){const r=layer(416,'노출 채널을 바꿀 수 없습니다','<div class="cp-blk cp-new"><p>고른 사용처 중 '+ch+'에 노출되지 않는 스토어가 있습니다.</p><ul>'+list.map(s=>'<li>'+s.n+' (노출 채널: '+s.ch+')</li>').join('')+'</ul></div>',btn('확인',1));r.querySelector('.ant-modal-footer button').onclick=()=>r.remove();}
+function bindScope(){[...scopeCard().querySelectorAll('button')].forEach(x=>{const t=x.textContent.trim();if(t==='스토어 추가')x.onclick=openStorePicker;if(t==='상품 추가')x.onclick=openProductPicker;});bindDelete();}
+/* 검수용: 고른 뒤 비공개가 된 스토어가 들어 있는 수정 창 */
+function samplePrivate(){addStoreRow(STORES[4]);scopeTitle();bindDelete();scopeCard().scrollIntoView({block:'center'});}
+function setChannel(v){const w=[...document.querySelectorAll('input[name=cpChannel]')].find(i=>i.value===v);if(w)w.closest('.ant-radio-wrapper').click();}
+Object.assign(window,{openStorePicker,openProductPicker,samplePrivate,setChannel});
 window.BO_PATCH={
   list(){ addFilter('쿠폰 노출 유형','노출 채널',['전체 채널','전체','웹','알리페이 앱']); addColumn('쿠폰 노출 유형','노출 채널',()=> '전체'); },
   issues(){ window.CP_FILTER=null; window.CP_STORE=null; addFilter('언어','채널',['전체 채널','웹','알리페이 앱'],v=>{window.CP_FILTER=v;applyIssueFilters();}); addColumn('언어','채널',()=> '웹'); addFilter('발행 주체','사용매장',storeOptions(),v=>{window.CP_STORE=v;applyIssueFilters();}); addExcelButton(); },
-  new(){ addChannelRadio('전체'); removeVerifyNumber(); },
-  edit(){ addChannelRadio('전체'); removeVerifyNumber(); }
+  new(){ addChannelRadio('전체'); removeVerifyNumber(); bindScope(); },
+  edit(){ addChannelRadio('전체'); removeVerifyNumber(); bindScope(); }
 };
 })();
 </script>
