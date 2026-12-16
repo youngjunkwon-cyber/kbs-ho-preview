@@ -2536,14 +2536,14 @@ function picker(o){/* o:{title,cols,rows:[{cells,dis,on,key,lang,cat}],onOk} */
   trs.forEach(t=>t.querySelector('label').onclick=e=>{e.preventDefault();if(o.rows[+t.dataset.i].dis)return;setCk(t,!t.querySelector('input').checked);sync();});
   head.querySelector('label').onclick=e=>{e.preventDefault();const on=!head.querySelector('input').checked;free().forEach(t=>setCk(t,on));sync();};
   no.onclick=()=>r.remove();ok.onclick=()=>{const got=trs.filter(t=>t.querySelector('input').checked&&!o.rows[+t.dataset.i].on).map(t=>+t.dataset.i);r.remove();o.onOk(got);};sync();return r;}
-function openStorePicker(){const ch=window.CP_CH||'전체',cur=pickedStores();
+function openStorePicker(){const ch=window.CP_CH||'전체',cur=pickedStores(),list=STORES.filter(s=>!s.priv);/* 비공개 스토어는 목록에 없음 */
   picker({title:'스토어 선택',cols:['스토어명','지원 언어','노출 채널','카테고리'],
-    rows:STORES.map(s=>({cells:[s.n,tags(s.l),s.ch,s.cat],lang:s.l,cat:s.cat,on:cur.includes(s.n),dis:cur.includes(s.n)?'':s.priv?'비공개 스토어':!fits(ch,s.ch)?'쿠폰 노출 채널과 맞지 않음':''})),
-    onOk:g=>{g.forEach(i=>addStoreRow(STORES[i]));scopeTitle();bindDelete();}});}
-function openProductPicker(){const cur=rowsOf(1).map(r=>r.children[1].textContent.trim());
+    rows:list.map(s=>({cells:[s.n,tags(s.l),s.ch,s.cat],lang:s.l,cat:s.cat,on:cur.includes(s.n),dis:cur.includes(s.n)?'':!fits(ch,s.ch)?'쿠폰 노출 채널과 맞지 않음':''})),
+    onOk:g=>{g.forEach(i=>addStoreRow(list[i]));scopeTitle();bindDelete();}});}
+function openProductPicker(){const cur=rowsOf(1).map(r=>r.children[1].textContent.trim());const left=PRODS.filter(p=>!p.hid&&!cur.includes(p.n));/* 숨김 상품은 목록에 없음 */
   picker({title:'상품 선택',cols:['상품명','언어','스토어코드','카테고리','세부 분류'],
-    rows:PRODS.filter(p=>!cur.includes(p.n)).map(p=>({p,cells:[p.n,p.l,'우리성형외과',p.cat,p.sub],lang:[p.l],cat:p.cat,dis:p.hid?'숨김 상품':''})),
-    onOk:function(g){const left=PRODS.filter(p=>!cur.includes(p.n));g.forEach(i=>addProdRow(left[i]));scopeTitle();bindDelete();}});}
+    rows:left.map(p=>({p,cells:[p.n,p.l,'우리성형외과',p.cat,p.sub],lang:[p.l],cat:p.cat,dis:''})),
+    onOk:function(g){g.forEach(i=>addProdRow(left[i]));scopeTitle();bindDelete();}});}
 /* 고른 사용처와 맞지 않는 노출 채널로는 바꿀 수 없음 */
 function blockedBy(ch){return pickedStores().map(n=>STORES.find(s=>s.n===n)).filter(s=>s&&!fits(ch,s.ch));}
 function channelBlocked(ch,list){const r=layer(416,'노출 채널을 바꿀 수 없습니다','<div class="cp-blk cp-new"><p>고른 사용처 중 '+ch+'에 노출되지 않는 스토어가 있습니다.</p><ul>'+list.map(s=>'<li>'+s.n+' (노출 채널: '+s.ch+')</li>').join('')+'</ul></div>',btn('확인',1));r.querySelector('.ant-modal-footer button').onclick=()=>r.remove();}
