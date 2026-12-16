@@ -2455,6 +2455,22 @@ function addHistory(){const m=mainModal();const form=m.querySelector('form');con
   const w=document.createElement('div');w.className='cp-hist';w.appendChild(dv);const b=document.createElement('div');b.className='css-var-root ant-table-css-var ant-table-wrapper css-19u5a7b';
   b.innerHTML='<div class="ant-table css-var-root ant-table-css-var css-19u5a7b"><div class="ant-table-container"><div class="ant-table-content"><table style="width:100%;table-layout:auto"><thead class="ant-table-thead"><tr>'+['변경 일시','변경한 운영진','항목','변경 전','변경 후'].map(x=>'<th class="ant-table-cell">'+x+'</th>').join('')+'</tr></thead><tbody class="ant-table-tbody">'+HISTORY.map(r=>'<tr class="ant-table-row">'+r.map(x=>'<td class="ant-table-cell">'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></div></div>';
   markNew(b);w.appendChild(b);form.appendChild(w);}
+/* 사용 시작일은 발급 시작일보다 늦을 수 없음 (등록 창. 수정도 같은 규칙) */
+const pad=s=>{const m=s.trim().match(/^(\d{4}-\d{2}-\d{2})(?: (\d{2}:\d{2}))?$/);return m?m[1]+' '+(m[2]||'00:00'):'';};
+function usageItem(){return [...mainModal().querySelectorAll('.ant-form-item')].find(x=>{const l=x.querySelector('label[title="사용기간"]');return !!l;});}
+function usageError(on){const it=usageItem(),p=it.querySelector('.ant-picker');it.querySelectorAll('.cp-uerr').forEach(x=>x.remove());if(p)p.style.borderColor=on?'#ff4d4f':'';
+  if(on){const e=document.createElement('div');e.className='cp-uerr cp-new';e.style.cssText='color:#ff4d4f;font-size:14px;line-height:22px;margin-top:4px';e.textContent='사용 시작일은 발급 시작일보다 늦을 수 없습니다.';it.querySelector('.ant-form-item-control').appendChild(e);}}
+function setUsage(v){const m=mainModal(),c=usageItem().querySelector('.ant-form-item-control-input-content');
+  m.querySelectorAll('#usagePeriodType .ant-radio-wrapper').forEach(w=>{const on=w.querySelector('input').value===v;w.classList.toggle('ant-radio-wrapper-checked',on);w.querySelector('.ant-radio').classList.toggle('ant-radio-checked',on);w.querySelector('input').checked=on;});
+  usageError(false);
+  if(v==='FIXED_DATE'){const p=m.querySelector('#displayPeriodAt').closest('.ant-picker').cloneNode(true);p.querySelector('input').id='usagePeriodAt';p.querySelectorAll('input').forEach(i=>{i.value='';i.oninput=()=>usageError(false);});c.innerHTML='';c.appendChild(p);}
+  else if(v==='FROM_ISSUE_DATE'){c.innerHTML=tplEl('edit').querySelector('#validDaysFromIssue').closest('.ant-form-item-control-input-content').innerHTML;}
+  else c.textContent='발급기간 동일';}
+function bindUsage(){const m=mainModal();m.querySelectorAll('#usagePeriodType .ant-radio-wrapper').forEach(w=>w.addEventListener('click',e=>{e.preventDefault();setUsage(w.querySelector('input').value);}));
+  const ok=[...m.querySelectorAll('button')].find(b=>b.textContent.trim()==='확인');
+  ok.addEventListener('click',e=>{const u=m.querySelector('#usagePeriodAt');if(!u)return;const a=pad(m.querySelector('#displayPeriodAt').value),b=pad(u.value);if(a&&b&&b>a){e.stopImmediatePropagation();e.preventDefault();usageError(true);}},true);}
+/* 검수용: 발급은 12-20부터, 사용은 01-01부터로 넣은 등록 창 */
+function sampleUsage(){const m=mainModal();setUsage('FIXED_DATE');const d=m.querySelectorAll('#displayPeriodAt')[0].closest('.ant-picker').querySelectorAll('input'),u=m.querySelector('#usagePeriodAt').closest('.ant-picker').querySelectorAll('input');d[0].value='2026-12-20 00:00';d[1].value='2027-01-31 23:59';u[0].value='2027-01-01 00:00';u[1].value='2027-01-31 23:59';u[0].scrollIntoView({block:'center'});}
 function storeOptions(){const si=colIndex('사용매장');const set=new Set();document.querySelectorAll('tbody tr.ant-table-row').forEach(tr=>{const c=tr.children[si];const t=c&&c.textContent.trim();if(t&&t!=='-')set.add(t);});return ['전체 매장',...set];}
 /* 쿠폰 이력: 화면 위 오른쪽 엑셀 다운로드 (실화면 스토어 정보 관리의 버튼 모양) */
 const EXCEL_BTN='<button type="button" class="ant-btn css-19u5a7b css-var-root ant-btn-default ant-btn-color-default ant-btn-variant-outlined"><span class="ant-btn-icon"><span role="img" aria-label="file-excel" class="anticon anticon-file-excel"><svg viewBox="64 64 896 896" focusable="false" data-icon="file-excel" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M854.6 288.6L639.4 73.4c-6-6-14.1-9.4-22.6-9.4H192c-17.7 0-32 14.3-32 32v832c0 17.7 14.3 32 32 32h640c17.7 0 32-14.3 32-32V311.3c0-8.5-3.4-16.7-9.4-22.7zM790.2 326H602V137.8L790.2 326zm1.8 562H232V136h302v216a42 42 0 0042 42h216v494zM514.1 580.1l-61.8-102.4c-2.2-3.6-6.1-5.8-10.3-5.8h-38.4c-2.3 0-4.5.6-6.4 1.9-5.6 3.5-7.3 10.9-3.7 16.6l82.3 130.4-83.4 132.8a12.04 12.04 0 0010.2 18.4h34.5c4.2 0 8-2.2 10.2-5.7L510 664.8l62.3 101.4c2.2 3.6 6.1 5.7 10.2 5.7H620c2.3 0 4.5-.7 6.5-1.9 5.6-3.6 7.2-11 3.6-16.6l-84-130.4 85.3-132.5a12.04 12.04 0 00-10.1-18.5h-35.7c-4.2 0-8.1 2.2-10.3 5.8l-61.2 102.3z"></path></svg></span></span><span>엑셀 다운로드</span></button>';
@@ -2565,11 +2581,11 @@ function bindScope(){[...scopeCard().querySelectorAll('button')].forEach(x=>{con
 /* 검수용: 고른 뒤 비공개가 된 스토어가 들어 있는 수정 창 */
 function samplePrivate(){addStoreRow(STORES[4]);scopeTitle();bindDelete();scopeCard().scrollIntoView({block:'center'});}
 function setChannel(v){const w=[...document.querySelectorAll('input[name=cpChannel]')].find(i=>i.value===v);if(w)w.closest('.ant-radio-wrapper').click();}
-Object.assign(window,{openStorePicker,openProductPicker,samplePrivate,setChannel});
+Object.assign(window,{sampleUsage,openStorePicker,openProductPicker,samplePrivate,setChannel});
 window.BO_PATCH={
   list(){ addFilter('쿠폰 노출 유형','노출 채널',['전체 채널','전체','웹','알리페이 앱']); addColumn('쿠폰 노출 유형','노출 채널',()=> '전체'); },
   issues(){ fixUsedStore(); fixExpiry(); window.CP_FILTER=null; window.CP_STORE=null; addFilter('언어','채널',['전체 채널','웹','알리페이 앱'],v=>{window.CP_FILTER=v;applyIssueFilters();}); addColumn('언어','채널',()=> '웹'); addColumn('할인 방식','최소 결제 금액',(tr,i)=>benefitOf(tr,i)[1]); addColumn('할인 방식','혜택 내용',(tr,i)=>benefitOf(tr,i)[0]); addFilter('발행 주체','사용매장',storeOptions(),v=>{window.CP_STORE=v;applyIssueFilters();}); addExcelButton(); },
-  new(){ addChannelRadio('전체'); removeVerifyNumber(); bindScope(); },
+  new(){ addChannelRadio('전체'); removeVerifyNumber(); bindScope(); bindUsage(); },
   edit(){ addChannelRadio('전체'); removeVerifyNumber(); bindScope(); addHistory(); }
 };
 })();
