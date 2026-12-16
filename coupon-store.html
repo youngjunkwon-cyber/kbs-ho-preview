@@ -2775,7 +2775,7 @@ function build(){
   if(!base||document.getElementById('couponCode')) return;
   var src=base.querySelector('#mainPhoneNumber'); if(!src) return;
   var srcItem=src.closest('.ant-form-item'); var srcCol=srcItem.closest('.ant-col')||srcItem;
-  var items=[].slice.call(base.querySelectorAll('.ant-form-item')); var last=items[items.length-1]; var lastCol=last.closest('.ant-col')||last;
+  var em=base.querySelector('#email'); var emItem=em?em.closest('.ant-form-item'):[].slice.call(base.querySelectorAll('.ant-form-item')).find(function(it){var l=it.querySelector('label');return l&&l.textContent.trim()==='이메일';}); var emCol=emItem.closest('.ant-col')||emItem;
   var col=srcCol.cloneNode(true); var keep=col.classList.contains('ant-form-item')?col:col.querySelector('.ant-form-item');
   keep.id='cp-code-item';
   var lab=keep.querySelector('label'); lab.textContent='쿠폰 인증번호'; lab.setAttribute('title','쿠폰 인증번호'); lab.setAttribute('for','couponCode');
@@ -2786,7 +2786,7 @@ function build(){
   var err=document.createElement('div'); err.className='cp-err'; err.style.display='none'; ctl.appendChild(err);
   inp.addEventListener('input',function(){inp.value=inp.value.replace(/\D/g,'').slice(0,6);err.style.display='none';inp.classList.remove('cp-input-err');});
   col.classList.add(NEWC);
-  lastCol.parentNode.insertBefore(col, lastCol.nextSibling);
+  emCol.parentNode.insertBefore(col, emCol);
   /* 기본정보 [저장]을 누르면 인증번호도 함께 확인 */
   var save=base.querySelector('.ant-card-extra button');
   if(save) save.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var r=judgeCode(inp.value);
