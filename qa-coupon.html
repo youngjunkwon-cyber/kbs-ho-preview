@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,">
 <title>쿠폰 1차 현행화·스토어별 인증번호 검수 | K-Beauty Station</title>
+<meta name="claude:search" content="쿠폰 1차 화면 시안을 확인하는 검수 콘솔입니다. 왼쪽에 FO 쿠폰함과 BO 쿠폰·스토어 설정 화면을 띄우고, 오른쪽 체크리스트에서 케이스마다 화면을 열어 통과나 실패를 표시합니다. 이번에 바뀌는 부분은 분홍 점선으로 보이며 끌 수 있습니다.">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
@@ -71,7 +72,7 @@ body.isfo #frame{width:375px;flex:1;align-self:center;border-left:1px solid #e5e
  <div id="ltop">
   <button class="b on" data-a="FO">FO (웹, 375px)</button><button class="b" data-a="BO">BO 쿠폰</button><button class="b" data-a="BOS">BO 스토어</button>
   <span class="sp"></span>
-  <button class="b" data-a="reload">새로고침</button><button class="b" data-a="seed">시드 초기화</button><button class="b" data-a="wide">체크리스트 넓게</button><button class="b" data-a="newwin">새 창</button>
+  <button class="b" data-a="mark" id="markBtn">변경 표시 끄기</button><button class="b" data-a="reload">새로고침</button><button class="b" data-a="seed">시드 초기화</button><button class="b" data-a="wide">체크리스트 넓게</button><button class="b" data-a="newwin">새 창</button>
  </div>
  <iframe id="frame" src="coupon-fo.html" title="시안"></iframe>
  <div id="ov"></div>
@@ -195,6 +196,7 @@ document.addEventListener('click',function(e){
  var f=t.closest('[data-f]');if(f){V.f=f.getAttribute('data-f');draw();return;}
  var o=t.closest('[data-ov]');if(o){showOv(o.getAttribute('data-ov'));return;}
  var ac=t.closest('[data-a]');if(ac){var k=ac.getAttribute('data-a');
+  if(k==='mark'){MARK=!MARK;try{localStorage.setItem('kbs.qa.coupon.mark',MARK?'1':'0');}catch(e){}applyMark();}
   if(k==='reload')FR.contentWindow.location.reload();
   if(k==='BO'||k==='FO'||k==='BOS')setFrame(k);
   if(k==='seed')W().resetDB();
@@ -223,6 +225,10 @@ function setFrame(a,cb){var url=PAGE[a];
  CUR=a;FR.onload=function(){FR.onload=null;var n=W().document.body;if(n)n.classList.add('cp-show-new');cb&&cb();};FR.src=url;}
 
 FR.onload=function(){FR.onload=null;try{W().document.body.classList.add('cp-show-new');}catch(e){}};
+var MARK=true;try{MARK=localStorage.getItem('kbs.qa.coupon.mark')!=='0';}catch(e){}
+function applyMark(){var b=document.getElementById('markBtn');if(b){b.textContent=MARK?'변경 표시 끄기':'변경 표시 켜기';b.classList.toggle('on',!MARK);}
+ try{var d=W().document,s=d.getElementById('cp-mark-off');if(!MARK&&!s){s=d.createElement('style');s.id='cp-mark-off';s.textContent='html body .cp-new,html .cp-show-new .cp-new{outline:none!important}';d.head.appendChild(s);}if(MARK&&s)s.remove();}catch(e){}}
+FR.addEventListener('load',applyMark);applyMark();
 try{if(localStorage.getItem('kbs.qa.coupon.big')==='1')document.body.classList.add('big');}catch(e){}
 draw();
 </script>
