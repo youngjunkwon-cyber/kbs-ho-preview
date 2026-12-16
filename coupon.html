@@ -2444,6 +2444,17 @@ function applyIssueFilters(){
 /* 사용매장 = 인증번호를 넣은 스토어. 사용 전에는 빈칸('-'). STG 화면은 사용 전에도 매장명이 나와 바로잡음 */
 const USED_SAMPLE={1:['2026.12.16 11:20','바이서울'],6:['2026.12.14 15:05','바이서울'],8:['2026.12.12 17:40','강남다움의원']};
 function fixUsedStore(){const a=colIndex('상태'),d=colIndex('사용일시'),s=colIndex('사용매장');document.querySelectorAll('tbody tr.ant-table-row').forEach((tr,i)=>{const u=USED_SAMPLE[i];tr.children[s].classList.add(NEW);if(u){tr.children[a].textContent='사용완료';tr.children[d].textContent=u[0];tr.children[s].textContent=u[1];}else tr.children[s].textContent='-';});}
+/* 혜택 내용·최소 결제 금액: 사용 완료 줄은 사용 당시 값. 3천원 할인 쿠폰은 사용 뒤 최소 결제 금액을 20,000원에서 30,000원으로 올린 예시 */
+const BENEFIT={'상품 15% 할인 쿠폰':['15% 할인','0원'],'시술 예약 기프트 쿠폰':['기프트 증정','0원'],'3천원 할인 쿠폰':['3,000원 할인','30,000원'],'전 매장 10% 할인 쿠폰':['10% 할인','0원'],'웰컴 기프트 증정 쿠폰':['기프트 증정','0원'],'한미역 5천원 할인쿠폰':['5,000원 할인','10,000원']};
+function benefitOf(tr){const t=tr.textContent;const k=Object.keys(BENEFIT).find(x=>t.includes(x));const b=BENEFIT[k]||['-','-'];return k==='3천원 할인 쿠폰'&&/사용완료/.test(t)?[b[0],'20,000원']:b;}
+/* 사용 종료는 표시된 날 한국 시간 23:59까지 */
+function fixExpiry(){const e=colIndex('만료일');document.querySelectorAll('tbody tr.ant-table-row').forEach(tr=>{const c=tr.children[e];c.textContent=c.textContent.trim().slice(0,10)+' 23:59';c.classList.add(NEW);});}
+/* 수정 창 맨 아래 변경 이력. 구분선과 표는 같은 창의 것을 그대로 씀 */
+const HISTORY=[['2026.12.16 10:20','관리자','최소 결제 금액','10,000원','0원'],['2026.12.15 18:05','관리자','적용 스토어','-','바이서울 삭제'],['2026.12.15 18:02','관리자','활성여부','비활성','활성'],['2026.12.14 14:30','관리자','노출 채널','웹','전체'],['2026.12.14 14:30','관리자','할인 금액','2,000원','1,000원']];
+function addHistory(){const m=mainModal();const form=m.querySelector('form');const dv=[...form.querySelectorAll('.ant-divider')].find(x=>x.textContent.trim()==='인증 설정').cloneNode(true);dv.querySelector('.ant-divider-inner-text').textContent='변경 이력';
+  const w=document.createElement('div');w.className='cp-hist';w.appendChild(dv);const b=document.createElement('div');b.className='css-var-root ant-table-css-var ant-table-wrapper css-19u5a7b';
+  b.innerHTML='<div class="ant-table css-var-root ant-table-css-var css-19u5a7b"><div class="ant-table-container"><div class="ant-table-content"><table style="width:100%;table-layout:auto"><thead class="ant-table-thead"><tr>'+['변경 일시','변경한 운영진','항목','변경 전','변경 후'].map(x=>'<th class="ant-table-cell">'+x+'</th>').join('')+'</tr></thead><tbody class="ant-table-tbody">'+HISTORY.map(r=>'<tr class="ant-table-row">'+r.map(x=>'<td class="ant-table-cell">'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></div></div>';
+  markNew(b);w.appendChild(b);form.appendChild(w);}
 function storeOptions(){const si=colIndex('사용매장');const set=new Set();document.querySelectorAll('tbody tr.ant-table-row').forEach(tr=>{const c=tr.children[si];const t=c&&c.textContent.trim();if(t&&t!=='-')set.add(t);});return ['전체 매장',...set];}
 /* 쿠폰 이력: 화면 위 오른쪽 엑셀 다운로드 (실화면 스토어 정보 관리의 버튼 모양) */
 const EXCEL_BTN='<button type="button" class="ant-btn css-19u5a7b css-var-root ant-btn-default ant-btn-color-default ant-btn-variant-outlined"><span class="ant-btn-icon"><span role="img" aria-label="file-excel" class="anticon anticon-file-excel"><svg viewBox="64 64 896 896" focusable="false" data-icon="file-excel" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M854.6 288.6L639.4 73.4c-6-6-14.1-9.4-22.6-9.4H192c-17.7 0-32 14.3-32 32v832c0 17.7 14.3 32 32 32h640c17.7 0 32-14.3 32-32V311.3c0-8.5-3.4-16.7-9.4-22.7zM790.2 326H602V137.8L790.2 326zm1.8 562H232V136h302v216a42 42 0 0042 42h216v494zM514.1 580.1l-61.8-102.4c-2.2-3.6-6.1-5.8-10.3-5.8h-38.4c-2.3 0-4.5.6-6.4 1.9-5.6 3.5-7.3 10.9-3.7 16.6l82.3 130.4-83.4 132.8a12.04 12.04 0 0010.2 18.4h34.5c4.2 0 8-2.2 10.2-5.7L510 664.8l62.3 101.4c2.2 3.6 6.1 5.7 10.2 5.7H620c2.3 0 4.5-.7 6.5-1.9 5.6-3.6 7.2-11 3.6-16.6l-84-130.4 85.3-132.5a12.04 12.04 0 00-10.1-18.5h-35.7c-4.2 0-8.1 2.2-10.3 5.8l-61.2 102.3z"></path></svg></span></span><span>엑셀 다운로드</span></button>';
@@ -2557,9 +2568,9 @@ function setChannel(v){const w=[...document.querySelectorAll('input[name=cpChann
 Object.assign(window,{openStorePicker,openProductPicker,samplePrivate,setChannel});
 window.BO_PATCH={
   list(){ addFilter('쿠폰 노출 유형','노출 채널',['전체 채널','전체','웹','알리페이 앱']); addColumn('쿠폰 노출 유형','노출 채널',()=> '전체'); },
-  issues(){ fixUsedStore(); window.CP_FILTER=null; window.CP_STORE=null; addFilter('언어','채널',['전체 채널','웹','알리페이 앱'],v=>{window.CP_FILTER=v;applyIssueFilters();}); addColumn('언어','채널',()=> '웹'); addFilter('발행 주체','사용매장',storeOptions(),v=>{window.CP_STORE=v;applyIssueFilters();}); addExcelButton(); },
+  issues(){ fixUsedStore(); fixExpiry(); window.CP_FILTER=null; window.CP_STORE=null; addFilter('언어','채널',['전체 채널','웹','알리페이 앱'],v=>{window.CP_FILTER=v;applyIssueFilters();}); addColumn('언어','채널',()=> '웹'); addColumn('할인 방식','최소 결제 금액',(tr,i)=>benefitOf(tr,i)[1]); addColumn('할인 방식','혜택 내용',(tr,i)=>benefitOf(tr,i)[0]); addFilter('발행 주체','사용매장',storeOptions(),v=>{window.CP_STORE=v;applyIssueFilters();}); addExcelButton(); },
   new(){ addChannelRadio('전체'); removeVerifyNumber(); bindScope(); },
-  edit(){ addChannelRadio('전체'); removeVerifyNumber(); bindScope(); }
+  edit(){ addChannelRadio('전체'); removeVerifyNumber(); bindScope(); addHistory(); }
 };
 })();
 </script>
