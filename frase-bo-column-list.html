@@ -6301,7 +6301,7 @@ th.fz-th:hover{background:#f0f0f0}
 .fz-retry[disabled]{color:rgba(0,0,0,.25);cursor:not-allowed;text-decoration:none}
 .ant-card-head-title{overflow:visible!important;white-space:nowrap;flex:none!important}.ant-card-head-wrapper{flex-wrap:wrap;row-gap:8px;padding:10px 0}.ant-card-extra{margin-left:auto}
 .fz-exp .anticon{transition:transform .2s}.fz-exp.on .anticon{transform:rotate(90deg)}
-.fz-ctitle{padding-left:84px;font-weight:600;font-size:14px}
+.fz-ctitle{padding-left:84px;font-weight:600;font-size:14px;width:0;min-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
 .fz-pin{display:inline-block;margin-top:4px;font-size:12px;color:#c41d7f;background:#fff0f6;border-radius:4px;padding:0 6px}
 .fz-range{display:inline-flex;align-items:center;gap:10px;height:32px;padding:0 11px;border:1px solid #d9d9d9;border-radius:6px;color:rgba(0,0,0,.25);background:#fff;min-width:220px}.fz-range .fz-ar{color:rgba(0,0,0,.45)}.fz-range .fz-cal{margin-left:auto;color:rgba(0,0,0,.45)}
 </style></head>
@@ -6325,6 +6325,8 @@ th.fz-th:hover{background:#f0f0f0}
   if('fzExpand' in d){document.querySelectorAll('[data-fz-exp]').forEach(function(q){exp(q.getAttribute('data-fz-exp'),!!d.fzExpand)});var xa=document.querySelector('[data-fz-expall]');if(xa)xa.lastElementChild.textContent=d.fzExpand?'모두 접기':'모두 펼치기';setTimeout(function(){window.fzShow&&fzShow()},0);}
   if('fzOff' in d){root.classList.toggle('fz-off',!!d.fzOff);setTimeout(function(){if(d.fzOff)document.querySelectorAll('.ant-table-content,.ant-table-body').forEach(function(c){c.scrollLeft=0;});else window.fzShow&&fzShow();},0);}
   if('fzNew' in d)root.classList.toggle('fz-new',!!d.fzNew);
+  // 계약 종료·API 키 오류: 채점 실패 표시를 지우고(이전 점수는 남김) 채점 중은 "-"로
+  if(d.fzEnded){document.querySelectorAll('td.fz-mark').forEach(function(c){var tr=c.closest('tr');c.querySelectorAll('.fz-fail,.fz-retry').forEach(function(x){x.remove();});var fo=c.querySelector('.fz-fail-only');var s=c.querySelector('.fz-sc');if(fo||(s&&s.textContent.trim()==='채점 중')){var sb=c.querySelector('.fz-sub');c.innerHTML=(sb?sb.outerHTML:'')+'<span class="fz-sc fz-none">-</span>';if(tr&&!tr.classList.contains('fz-child'))tr.dataset.fz='1001';}});}
   if(d.fzHeight)parent.postMessage({fzH:document.documentElement.scrollHeight,id:d.id},'*');});
  root.classList.add('fz-new');
  function fzShow(){var th=document.querySelector('th.fz-mark');if(!th)return;var c=th.closest('.ant-table-content,.ant-table-body');if(!c||c.scrollWidth<=c.clientWidth)return;var cb=c.getBoundingClientRect(),edge=cb.right;th.parentNode.querySelectorAll('.ant-table-cell-fix-right,.ant-table-cell-fix-end').forEach(function(h){edge=Math.min(edge,h.getBoundingClientRect().left)});var t=th.getBoundingClientRect();if(t.right>edge)c.scrollLeft+=Math.ceil(t.right-edge);else if(t.left<cb.left)c.scrollLeft-=Math.ceil(cb.left-t.left);}

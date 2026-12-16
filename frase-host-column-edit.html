@@ -7039,7 +7039,7 @@ body { background-color: rgb(240, 242, 245); }
   var hideChip=/^(fail|unpub0|partial|new|busyfirst|noen|off)$/.test(ENST);document.querySelectorAll('.fz-chip').forEach(function(c){c.style.display=hideChip?'none':'';});
   re();}
  function tab(k){var tabs=document.querySelectorAll('.ant-tabs-tab[data-node-key]');if(!tabs.length)return;var on=null;tabs.forEach(function(x){var a=x.getAttribute('data-node-key')===k;x.classList.toggle('ant-tabs-tab-active',a);var b=x.querySelector('[role=tab]');if(b)b.setAttribute('aria-selected',a);if(a)on=x;});var ink=document.querySelector('.ant-tabs-ink-bar');if(on&&ink){var tb=on.querySelector('.ant-tabs-tab-btn')||on;ink.style.width=tb.offsetWidth+'px';ink.style.left=(on.offsetLeft+on.offsetWidth/2)+'px';}}
- function chip(hide){var c=document.querySelector('[class*=_languageStatusToggle_]');if(!c)return;var P=[].find.call(c.classList,function(x){return /StatusTogglePublished/.test(x)})||c.dataset.p;if(P)c.dataset.p=P;var H='_languageStatusToggleHidden_1dckd_398';c.classList.toggle(c.dataset.p,!hide);c.classList.toggle(H,hide);var v=c.querySelector('[class*=_languageStatusValue_]');if(v)v.textContent=hide?'숨김':'게시중';}
+ function chip(hide){var c=document.querySelector('[class*=_languageStatusToggle_]');if(!c)return;if(c.dataset.fzUser)hide=c.dataset.fzUser==='1';var P=[].find.call(c.classList,function(x){return /StatusTogglePublished/.test(x)})||c.dataset.p;if(P)c.dataset.p=P;var H='_languageStatusToggleHidden_1dckd_398';c.classList.toggle(c.dataset.p,!hide);c.classList.toggle(H,hide);var v=c.querySelector('[class*=_languageStatusValue_]');if(v)v.textContent=hide?'숨김':'게시중';}
  function goTab(k){if(window.FZ_NEWDOC){tab(k);window.FZ_KEEPTAB=1;show(ENST);window.FZ_KEEPTAB=0;return;}tab(k);window.FZ_KEEPTAB=1;show(k==='en'?ENST:engOf(ENST));window.FZ_KEEPTAB=0;}
  document.addEventListener('click',function(e){
   var g=e.target.closest('[data-fz-go]'); if(g){var want=g.getAttribute('data-fz-go');var labs=want==='title'?['노출 제목','제목']:['본문 입력','내용'];var leaf=null;for(var li=0;li<labs.length&&!leaf;li++){leaf=[].slice.call(document.querySelectorAll('label,span,div')).find(function(x){var own=[].slice.call(x.childNodes).filter(function(n){return n.nodeType===3;}).map(function(n){return n.textContent;}).join('').replace(/[*\s:]/g,'');return own===labs[li].replace(/\s/g,'')&&!x.closest('.fz-dock,[data-fz]');});}
@@ -7053,12 +7053,12 @@ body { background-color: rgb(240, 242, 245); }
    if(!first)LEFT--;ENST=first?'busyfirst':'busy';show(k==='en'||!k?ENST:engOf(ENST));window.FZ_KEEPTAB=0;
    setTimeout(function(){var n=new Date(Date.now()+9*3600e3).toISOString().slice(0,16).replace('T',' ');document.querySelectorAll('[data-fz] .fz-desc').forEach(function(x){x.innerHTML=x.innerHTML.replace(/\d{4}-\d\d-\d\d \d\d:\d\d/,n);});var kk=actKey();ENST='scored';window.FZ_KEEPTAB=1;show(kk==='en'||!kk?'scored':engOf('scored'));window.FZ_KEEPTAB=0;},900);return;}
  },true);
- document.addEventListener('input',function(e){if(e.target.closest&&e.target.closest('[data-fz],.fz-dock'))return;if(window.FZ_NEWDOC)return;if(/^(scored|stale|good|unknown|partial|fail|eng|engstale|engpartial)$/.test(CUR)){DIRTY=1;re();}},true);
+ document.addEventListener('input',function(e){if(e.target.closest&&e.target.closest('[data-fz],.fz-dock'))return;if(window.FZ_NEWDOC)return;var ik=actKey();if(ik&&ik!=='en')return;/* 영어 탭 내용이 바뀐 저장만 다시 채점 */if(/^(scored|stale|good|unknown|partial|fail)$/.test(CUR)&&/^(scored|stale|good|unknown|partial|fail)$/.test(ENST)){DIRTY=1;re();}},true);
  window.addEventListener('message',function(e){var d=e.data||{};
   if('fzChk' in d){MODE=d.fzChk||'';re();}
   if('fzLeft' in d){LEFT=+d.fzLeft;re();}
   if('fzDirty' in d){DIRTY=d.fzDirty?1:0;re();}
-  if(d.fzState){if(!window.FZ_KEEPTAB)window.FZOFF=0;show(d.fzState);var dk=document.querySelector('.fz-dock');if(dk)dk.scrollTop=0;}
+  if(d.fzState){document.querySelectorAll('[data-fz-user]').forEach(function(x){x.removeAttribute('data-fz-user');});if(!window.FZ_KEEPTAB)window.FZOFF=0;show(d.fzState);var dk=document.querySelector('.fz-dock');if(dk)dk.scrollTop=0;}
   if('fzTab' in d)goTab(d.fzTab);
   if('fzNew' in d){root.classList.toggle('fz-new',!!d.fzNew);}
   if(d.fzHeight){parent.postMessage({fzH:document.documentElement.scrollHeight,id:d.id},'*');}
