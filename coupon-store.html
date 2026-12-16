@@ -2748,7 +2748,7 @@ To proceed, could you please provide the following information?
   right:0 !important;
   pointer-events: none !important;
 "> </textarea><div data-sheet-state="closed" class="react-modal-sheet-root " style="position: fixed; inset: 0px 0px 0px 50%; overflow: hidden; pointer-events: none; z-index: 1000; width: 100%; max-width: 460px; transform: translateX(-50%); visibility: hidden;"></div><div></div><div id="__EAAPS_PORTAL" class="portal-nest-provider__ElfsightPortalNest-sc-428d64a-0 eGdwdM es-portal-root eapps-google-reviews-526a70a3-3e86-4b99-b083-16a959a992d5-custom-css-root"></div>
-<script>/* 쿠폰 1차 시안: BO 스토어 정보 수정에 "쿠폰 설정" 구역 추가 (실화면 스냅샷 위에 새 요소만 더함) */
+<script>/* 쿠폰 1차 시안: BO 스토어 정보 수정 기본정보 구역에 "쿠폰 인증번호" 칸 추가 (실화면 스냅샷 위에 새 요소만 더함) */
 (function(){
 var NEWC='cp-new';
 var OTHER_CODES={'730264':'다른 스토어'}; /* 다른 스토어가 쓰는 번호(중복 확인용 예시) */
@@ -2771,32 +2771,30 @@ window.judgeCode=function(v){
 };
 function toast(msg){var t=document.createElement('div');t.className='cp-toast';t.textContent=msg;document.body.appendChild(t);setTimeout(function(){t.remove();},1800);}
 function build(){
-  var base=document.getElementById('basic-info'), after=document.getElementById('booking-settings');
-  if(!base||!after||document.getElementById('coupon-settings')) return;
-  var sec=base.cloneNode(true); sec.id='coupon-settings';
-  sec.querySelector('.ant-card-head-title').textContent='쿠폰 설정';
-  var items=[].slice.call(sec.querySelectorAll('.ant-form-item'));
-  var keep=items.find(function(it){return it.querySelector('#mainPhoneNumber');});
-  var body=sec.querySelector('.ant-card-body');
-  body.innerHTML=''; body.appendChild(keep);
+  var base=document.getElementById('basic-info');
+  if(!base||document.getElementById('couponCode')) return;
+  var src=base.querySelector('#mainPhoneNumber'); if(!src) return;
+  var srcItem=src.closest('.ant-form-item'); var srcCol=srcItem.closest('.ant-col')||srcItem;
+  var items=[].slice.call(base.querySelectorAll('.ant-form-item')); var last=items[items.length-1]; var lastCol=last.closest('.ant-col')||last;
+  var col=srcCol.cloneNode(true); var keep=col.classList.contains('ant-form-item')?col:col.querySelector('.ant-form-item');
+  keep.id='cp-code-item';
   var lab=keep.querySelector('label'); lab.textContent='쿠폰 인증번호'; lab.setAttribute('title','쿠폰 인증번호'); lab.setAttribute('for','couponCode');
-  var inp=keep.querySelector('input'); inp.id='couponCode'; inp.value=window.CP_CODE; inp.setAttribute('maxlength','6'); inp.setAttribute('inputmode','numeric'); inp.style.maxWidth='240px';
+  var inp=keep.querySelector('input'); inp.id='couponCode'; inp.value=window.CP_CODE; inp.setAttribute('maxlength','6'); inp.setAttribute('inputmode','numeric'); inp.removeAttribute('name');
   inp.classList.remove('ant-input-status-success'); keep.classList.remove('ant-form-item-has-success');
-  var ctl=keep.querySelector('.ant-form-item-control');
+  [].slice.call(keep.querySelectorAll('.ant-form-item-explain,.ant-form-item-extra')).forEach(function(x){x.remove();});
+  var ctl=keep.querySelector('.ant-form-item-control-input')?keep.querySelector('.ant-form-item-control-input').parentNode:keep;
   var err=document.createElement('div'); err.className='cp-err'; err.style.display='none'; ctl.appendChild(err);
   inp.addEventListener('input',function(){inp.value=inp.value.replace(/\D/g,'').slice(0,6);err.style.display='none';inp.classList.remove('cp-input-err');});
-  var save=sec.querySelector('.ant-card-extra button');
-  save.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var r=judgeCode(inp.value);
+  col.classList.add(NEWC);
+  lastCol.parentNode.insertBefore(col, lastCol.nextSibling);
+  /* 기본정보 [저장]을 누르면 인증번호도 함께 확인 */
+  var save=base.querySelector('.ant-card-extra button');
+  if(save) save.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var r=judgeCode(inp.value);
     if(!r.ok){err.textContent=r.msg;err.style.display='block';inp.classList.add('cp-input-err');return;}
-    window.CP_CODE=inp.value; err.style.display='none'; inp.classList.remove('cp-input-err'); toast('저장되었습니다.');});
-  sec.classList.add(NEWC);
-  after.parentNode.insertBefore(sec, after.nextSibling);
-  /* 위쪽 구역 이동 메뉴 */
-  var link=[].slice.call(document.querySelectorAll('.ant-anchor-link')).find(function(l){var a=l.querySelector('a');return a&&a.getAttribute('href')==='#booking-settings';});
-  if(link){var nl=link.cloneNode(true);var a=nl.querySelector('a');a.setAttribute('href','#coupon-settings');a.setAttribute('title','쿠폰 설정');a.textContent='쿠폰 설정';nl.classList.add(NEWC);link.parentNode.insertBefore(nl,link.nextSibling);}
+    window.CP_CODE=inp.value; err.style.display='none'; inp.classList.remove('cp-input-err'); toast('저장되었습니다.');},true);
 }
-window.resetDB=function(){var s=document.getElementById('coupon-settings');if(s)s.remove();var l=document.querySelector('.ant-anchor-link a[href="#coupon-settings"]');if(l)l.parentNode.remove();window.CP_CODE='482951';build();};
-window.openCoupon=function(){var s=document.getElementById('coupon-settings');if(s)s.scrollIntoView({block:'start'});};
+window.resetDB=function(){window.CP_CODE='482951';var i=document.getElementById('couponCode');if(i){i.value='482951';i.classList.remove('cp-input-err');var e=i.closest('.ant-form-item').querySelector('.cp-err');if(e)e.style.display='none';}else build();};
+window.openCoupon=function(){var s=document.getElementById('couponCode');if(s)s.closest('.ant-form-item').scrollIntoView({block:'center'});};
 window.setCode=function(v){var i=document.getElementById('couponCode');if(i){i.value=v;}};
 window.showNew=function(on){document.body.classList.toggle('cp-show-new',on);};
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(!a)return;var h=a.getAttribute('href')||'';e.preventDefault();if(h[0]==='#'){var t=document.getElementById(h.slice(1));if(t)t.scrollIntoView({block:'start'});}});
