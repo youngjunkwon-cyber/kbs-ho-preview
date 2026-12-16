@@ -14,7 +14,7 @@ body{font-family:Pretendard,"Noto Sans KR","Malgun Gothic",sans-serif;font-size:
 #ltop{flex:none;display:flex;align-items:center;gap:6px;padding:6px 10px;background:#f5f5f5;border-bottom:1px solid #e5e5e5;flex-wrap:wrap}
 #ltop .b{height:26px;padding:0 10px;border:1px solid #d0d0d0;border-radius:4px;background:#fff;cursor:pointer;font:inherit;font-size:12px}
 #ltop .b.on{background:#1f1f1f;color:#fff;border-color:#1f1f1f}
-.fonav{display:none;align-items:center;gap:4px;margin-left:10px;padding-left:10px;border-left:1px solid #d0d0d0}.isfo .fonav{display:inline-flex}.fonav i{font-style:normal;font-size:12px;margin-right:2px}
+.grp{display:inline-flex;align-items:center;gap:4px}.grp+.grp{margin-left:8px;padding-left:12px;border-left:1px solid #d0d0d0}.grp i{font-style:normal;font-size:12px;font-weight:700;margin-right:4px}
 #ltop .sp{flex:1}
 #frame{flex:1;border:0;width:100%}
 #ov{position:absolute;inset:38px 0 0 0;background:#fff;overflow:auto;display:none;padding:28px 40px;z-index:5}
@@ -71,8 +71,8 @@ body.isfo #frame{width:375px;flex:1;align-self:center;border-left:1px solid #e5e
 <body class="isfo">
 <div id="left">
  <div id="ltop">
-  <button class="b on" data-a="FO">FO (웹, 375px)</button><button class="b" data-a="BO">BO 쿠폰</button><button class="b" data-a="BOS">BO 스토어</button>
-  <span class="fonav"><i>FO 화면</i><button class="b" data-fo="box">쿠폰함</button><button class="b" data-fo="where">사용처</button><button class="b" data-fo="storepage">스토어 상세</button><button class="b" data-fo="prodpage">상품 상세</button></span>
+  <span class="grp"><i>FO (웹, 375px)</i><button class="b on" data-fo="box">쿠폰함</button><button class="b" data-fo="where">사용처</button><button class="b" data-fo="storepage">스토어 상세</button><button class="b" data-fo="prodpage">상품 상세</button></span>
+  <span class="grp"><i>BO</i><button class="b" data-a="BO">쿠폰 관리</button><button class="b" data-a="BOS">스토어 정보 수정</button></span>
   <span class="sp"></span>
   <button class="b" data-a="mark" id="markBtn">변경 표시 켜기</button><button class="b" data-a="reload">새로고침</button><button class="b" data-a="seed">시드 초기화</button><button class="b" data-a="wide">체크리스트 넓게</button><button class="b" data-a="newwin">새 창</button>
  </div>
@@ -192,13 +192,13 @@ function draw(){
 }
 var FR=document.getElementById('frame');
 function W(){return FR.contentWindow;}
-function openCase(c){setFrame(c[2],function(){try{W().resetDB();W().eval(c[6]);}catch(e){alert('세팅 실패: '+e.message);}});}
+function openCase(c){setFrame(c[2],function(){try{W().resetDB();W().eval(c[6]);if(c[2]==='FO')foOn(W().VIEW);}catch(e){alert('세팅 실패: '+e.message);}});}
 document.addEventListener('click',function(e){
  var t=e.target;
  var a=t.closest('[data-area]');if(a){V.area=a.getAttribute('data-area');draw();return;}
  var g=t.closest('[data-grp]');if(g){V.grp=g.getAttribute('data-grp');draw();return;}
  var f=t.closest('[data-f]');if(f){V.f=f.getAttribute('data-f');draw();return;}
- var fo=t.closest('[data-fo]');if(fo){var v=fo.getAttribute('data-fo');setFrame('FO',function(){W().go(v,'avail');});return;}
+ var fo=t.closest('[data-fo]');if(fo){var v=fo.getAttribute('data-fo');setFrame('FO',function(){W().go(v,'avail');foOn(v);});return;}
  var o=t.closest('[data-ov]');if(o){showOv(o.getAttribute('data-ov'));return;}
  var ac=t.closest('[data-a]');if(ac){var k=ac.getAttribute('data-a');
   if(k==='mark'){MARK=!MARK;try{localStorage.setItem('kbs.qa.coupon.mark2',MARK?'1':'0');}catch(e){}applyMark();}
@@ -223,7 +223,8 @@ function showOv(k){document.getElementById('ov').classList.remove('on');}
 
 var CUR='FO';
 var PAGE={FO:'coupon-fo.html',BO:'coupon.html',BOS:'coupon-store.html'};
-function setFrame(a,cb){var url=PAGE[a];
+function foOn(v){Array.prototype.forEach.call(document.querySelectorAll('[data-fo]'),function(b){b.classList.toggle('on',CUR==='FO'&&b.getAttribute('data-fo')===v);});}
+function setFrame(a,cb){var url=PAGE[a];if(a!=='FO')foOn('');
  Array.prototype.forEach.call(document.querySelectorAll('[data-a=BO],[data-a=FO],[data-a=BOS]'),function(b){b.classList.toggle('on',b.getAttribute('data-a')===a);});
  document.body.classList.toggle('isfo',a==='FO');
  if(CUR===a&&FR.contentWindow&&FR.contentWindow.resetDB){CUR=a;cb&&cb();return;}
