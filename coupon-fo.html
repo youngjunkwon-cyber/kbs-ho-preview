@@ -188,7 +188,7 @@ function go(v,tab){
   if(v==='prod'){VIEW='prodpage';render();openSheet('prod');return;} if(v==='store'){VIEW='storepage';render();openSheet('store');return;}
   VIEW=v;if(tab)TAB=tab;render();
 }
-function render(){closeModal();const r=document.getElementById('cp-root');
+function render(){closeModal();try{parent!==window&&parent.foOn&&parent.foOn(VIEW);}catch(e){}const r=document.getElementById('cp-root');
   r.innerHTML=VIEW==='box'?viewBox():VIEW==='where'?viewWhere():VIEW==='storepage'?viewStorePage():VIEW==='prodpage'?viewProdPage():`<div class="blank"></div>`;
   $$('[data-tab]',r).forEach(t=>t.onclick=()=>go('box',t.dataset.tab));
   $$('.cc',r).forEach(el=>{const id=el.dataset.id;const c=[...DB.avail,...DB.used,...DB.unavail].find(x=>x.id===id);if(!c)return;
