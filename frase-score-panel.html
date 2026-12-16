@@ -174,7 +174,7 @@ const CASES=[["N-01","처음 열기","(스토어 칼럼 등록 화면을 막 연
 ["D-01","점수 카드 위치·기본 모습","(영어 탭이 열린 상태로 열림) 오른쪽 열과 본문 미리보기 탭을 봅니다.","오른쪽 열 맨 위, 언어 노출 상태 위에 콘텐츠 점수 카드가 있습니다. 카드 머리에 콘텐츠 점수, ?, 오른쪽에 영어.\n종합 56점, 검색 노출 86 · AI 답변 58 · 신뢰도 25(BO 파랑), 세 막대 아래 다시 채점 안내 줄은 없음(상세 화면에는 저장이 없음), 개선 제안 2개(바로 가기 버튼 없이 할 일 이름과 보조 한 줄). 세부 항목은 없습니다.\n본문 미리보기 탭은 원본·영어·중국어(간체)·몽골어이고 탭 옆에 점수는 없습니다. 언어 노출 상태에 영어·중국어(간체)·몽골어가 있습니다.","cd","postMessage({fzState:'scored'},'*')"],
 ["D-02","다른 탭은 영어 기준","(D-01과 같은 상태로 열림) 본문 미리보기의 원본, 중국어(간체), 몽골어 탭을 차례로 누르고 영어 탭으로 돌아옵니다.","세 탭 모두 카드 맨 위에 \"영어 기준\" 꼬리표와 영어 점수, \"영어 페이지 점수를 보여 줘요. 이 언어는 따로 채점하지 않아요.\"만 나오고 카드 머리가 그 언어로 바뀝니다. 원본 탭에서는 재심사 검토가 \"언어 탭을 선택하면 표시됩니다\", 조치 이력 제목이 \"(전체 언어)\"가 됩니다. 영어 탭으로 돌아오면 D-01 모습입니다.","cd","postMessage({fzState:'scored'},'*');setTimeout(function(){postMessage({fzTab:'zh-CN'},'*')},50)"],
 ["D-03","다시 채점하는 중","(입점사가 HOST에서 고쳐 저장해 다시 채점하는 중인 상태로 열림) 카드를 봅니다.","이전 점수(56)와 개선 제안이 그대로이고, \"다시 채점 중\" 같은 줄이나 버튼은 없습니다. 끝나면 새 점수로 바뀝니다.","cd","postMessage({fzState:'busy'},'*')"],
-["D-04","채점 실패(이전 점수 있음)","(채점 실패 상태로 열림) 카드를 봅니다.","이전 점수 아래에 빨간 \"⚠ 채점 실패\"와 \"Frase 응답 없음(60초 넘김) · 2026-11-21 10:22 · 1시간 간격으로 3번 자동으로 다시 채점했지만 실패 · 이전 점수를 보여 주는 중\"이 있고, \"다시 채점\" 버튼은 없습니다.","cd","postMessage({fzState:'failprev'},'*')"],
+["D-04","채점 실패(이전 점수 있음)","(채점 실패 상태로 열림) 카드를 봅니다.","이전 점수 아래에 빨간 \"⚠ 채점 실패\"와 \"Frase 응답 없음(60초 넘김) · 2026-11-21 10:22 · 이전 점수를 보여 주는 중 · 1시간 간격으로 3번 자동으로 다시 채점했지만 실패\"이 있고, \"다시 채점\" 버튼은 없습니다.","cd","postMessage({fzState:'failprev'},'*')"],
 ["D-05","첫 채점 실패","(첫 채점부터 실패한 상태로 열림) 카드를 봅니다.","\"점수를 아직 매기지 못했어요.\" 아래 \"⚠ 채점 실패\"와 \"Frase 오류 · 2026-11-20 16:40 · 1시간 간격으로 3번 자동으로 다시 채점했지만 실패\". \"다시 채점\" 버튼이 없습니다.","cd","postMessage({fzState:'fail'},'*')"],
 ["D-06","월 한도 소진으로 첫 채점 실패","(월 한도 소진으로 첫 채점이 실패한 상태로 열림) 카드를 봅니다.","\"⚠ 채점 실패\"와 \"Frase 월 한도 소진 · 2026-11-22 09:10 · 한도가 다시 차면 자동으로 다시 채점\". \"다시 채점\" 버튼은 없습니다.","cd","postMessage({fzState:'quota'},'*')"],
 ["D-07","영어 숨김","(호스트가 영어를 숨긴 상태로 열림) 카드와 언어 노출 상태를 봅니다.","마지막 점수와 개선 제안 그대로, 카드에 안내 줄이나 버튼은 없습니다. 언어 노출 상태의 영어가 숨김입니다.","cd","postMessage({fzState:'unpub'},'*')"],
@@ -217,7 +217,7 @@ const flat=g=>STATES[g].flatMap(x=>x[1]);
 let SEL=null;
 function openState(g,k){SEL=g+k;const v=flat(g)[k][1];if(typeof v==='string')open_(CASES.findIndex(c=>c[0]===v),1);else{CUR=-1;markOpen();run(v[0],v[1]);}drawStates();}
 function drawStates(){let k=0;document.getElementById('states').innerHTML=STATES[GRP].map(([n,l])=>'<div class="sg"><b>'+n+'</b>'+l.map(([t])=>{const i=k++;const on=SEL===GRP+i;return '<button class="st'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="openState(\''+GRP+'\','+i+')">'+t+'</button>'}).join('')+'</div>').join('');fit();}
-const KEY='qa-frase-v36';let ST={};try{ST=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const KEY='qa-frase-v37';let ST={};try{ST=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
 let GRP='N',FIL='all',PAGE=P.hn,NEW=false,CUR=-1,NOW=null;
 const F=()=>document.getElementById('fr');const W=()=>F().contentWindow;
