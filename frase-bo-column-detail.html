@@ -6556,10 +6556,11 @@ div.ck.ck-balloon-panel.ck-mention-balloon { z-index: calc(var(--ck-z-dialog) + 
  window.FZ_INACT='비활성 언어라 새로 채점하지 않아요. 스토어 지원언어에 다시 추가하면 채점할 수 있어요.';
  var CUR='scored',ENST='scored',MODE='',LEFT=1,DIRTY=0,TAB='en';
 
- var HOLD={unpub:'영어가 숨김이라 새로 채점하지 않아요. 게시중으로 바꾸면 다시 채점할 수 있어요.',blind:'블라인드라 새로 채점하지 않아요. 블라인드를 풀면 다시 채점할 수 있어요.',inactive:window.FZ_INACT||'비활성 언어라 새로 채점하지 않아요. 노출 언어에 다시 추가하면 채점할 수 있어요.',store:'스토어 비공개라 새로 채점하지 않아요. 스토어를 공개하면 다시 채점할 수 있어요.',moff:'이 매거진은 콘텐츠 점수 채점이 꺼져 있어 새로 채점하지 않아요.'};
+ var HOLD={unpub:'영어가 숨김이라 새로 채점하지 않아요. 게시중으로 바꾸면 다시 채점할 수 있어요.',blind:'블라인드라 새로 채점하지 않아요. 블라인드를 풀면 다시 채점할 수 있어요.',inactive:window.FZ_INACT||'비활성 언어라 새로 채점하지 않아요. 노출 언어에 다시 추가하면 채점할 수 있어요.',store:'스토어 비공개라 새로 채점하지 않아요. 스토어를 공개하면 다시 채점할 수 있어요.',moff:'콘텐츠 점수가 꺼져 있어요.'};
  function re(){var q=MODE==='quota';document.querySelectorAll('.fz-re').forEach(function(r){var d=r.querySelector('.fz-re-d');var txt='수정을 마치고 저장하면 하루에 한 번 점수를 다시 매겨요.';
   if(CUR==='busy')txt='고친 내용으로 다시 채점하고 있어요. 시간이 조금 걸릴 수 있어요.';
   else if(HOLD[CUR])txt=HOLD[CUR];
+  else if(CUR==='fail'&&q)txt='지금은 채점할 수 없어요. 저장한 내용은 나중에 자동으로 채점해요.';
   else if(CUR==='fail')txt='잠시 뒤 자동으로 다시 채점해요. 바로 하려면 다시 저장해 주세요.';
   else if(MODE==='stop')txt='지금은 다시 채점할 수 없어요.';
   else if(q)txt='지금은 다시 채점할 수 없어요. 저장한 내용은 나중에 자동으로 채점해요.';
@@ -6573,7 +6574,7 @@ div.ck.ck-balloon-panel.ck-mention-balloon { z-index: calc(var(--ck-z-dialog) + 
  var fp=st('scored').cloneNode(true);fp.setAttribute('data-s','failprev');fp.querySelector('.fz-re').outerHTML=failBox("Frase 응답 없음(60초 넘김) · 2026-11-21 10:22 · 1시간 간격으로 3번 자동으로 다시 채점했지만 실패 · 이전 점수를 보여 주는 중");panel.appendChild(fp);
  st('fail').querySelector('.fz-re').outerHTML=failBox("Frase 오류 · 2026-11-20 16:40 · 1시간 간격으로 3번 자동으로 다시 채점했지만 실패");
  var fq=st('fail').cloneNode(true);fq.setAttribute('data-s','quota');fq.querySelector('.cd-fail').outerHTML='<div class="cd-fail"><b>⚠ 채점 실패</b>'+"Frase 월 한도 소진 · 2026-11-22 09:10 · 한도가 다시 차면 자동으로 다시 채점"+'</div>';panel.appendChild(fq);
- panel.querySelectorAll('.fz-re,.fz-stale').forEach(function(x){x.remove();});
+ panel.querySelectorAll('.fz-re,.fz-stale').forEach(function(x){if(x.closest('.fz-state[data-s=sof]')&&x.matches('.fz-re')){x.classList.remove('fz-re');x.classList.add('fz-offl');x.innerHTML='<span class="fz-chk-d">콘텐츠 점수가 꺼져 있어요.</span>';return;}x.remove();});
  var LN={original:'원본',en:'영어','zh-CN':'중국어(간체)',mn:'몽골어'};
  function engOf(s){return s==='busyfirst'?'engbusy':/^(fail|unpub0|blind0|store0|inactive0|quota)$/.test(s)?'eng0':s==='noen'?'noen':s==='off'?'off':s==='partial'?'engpartial':'eng';}
  function tab(k){TAB=k;document.querySelectorAll('.cd-tab').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-k')===k)});

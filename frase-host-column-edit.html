@@ -7010,10 +7010,11 @@ body { background-color: rgb(240, 242, 245); }
  var root=document.documentElement;
  var CUR='scored',ENST='scored',MODE='',LEFT=1,DIRTY=0;
 
- var HOLD={unpub:'영어가 숨김이라 새로 채점하지 않아요. 게시중으로 바꾸면 다시 채점할 수 있어요.',blind:'블라인드라 새로 채점하지 않아요. 블라인드를 풀면 다시 채점할 수 있어요.',inactive:window.FZ_INACT||'비활성 언어라 새로 채점하지 않아요. 노출 언어에 다시 추가하면 채점할 수 있어요.',store:'스토어 비공개라 새로 채점하지 않아요. 스토어를 공개하면 다시 채점할 수 있어요.',moff:'이 매거진은 콘텐츠 점수 채점이 꺼져 있어 새로 채점하지 않아요.'};
+ var HOLD={unpub:'영어가 숨김이라 새로 채점하지 않아요. 게시중으로 바꾸면 다시 채점할 수 있어요.',blind:'블라인드라 새로 채점하지 않아요. 블라인드를 풀면 다시 채점할 수 있어요.',inactive:window.FZ_INACT||'비활성 언어라 새로 채점하지 않아요. 노출 언어에 다시 추가하면 채점할 수 있어요.',store:'스토어 비공개라 새로 채점하지 않아요. 스토어를 공개하면 다시 채점할 수 있어요.',moff:'콘텐츠 점수가 꺼져 있어요.'};
  function re(){var q=MODE==='quota';document.querySelectorAll('.fz-re').forEach(function(r){var d=r.querySelector('.fz-re-d');var txt='수정을 마치고 저장하면 하루에 한 번 점수를 다시 매겨요.';
   if(CUR==='busy')txt='고친 내용으로 다시 채점하고 있어요. 시간이 조금 걸릴 수 있어요.';
   else if(HOLD[CUR])txt=HOLD[CUR];
+  else if(CUR==='fail'&&q)txt='지금은 채점할 수 없어요. 저장한 내용은 나중에 자동으로 채점해요.';
   else if(CUR==='fail')txt='잠시 뒤 자동으로 다시 채점해요. 바로 하려면 다시 저장해 주세요.';
   else if(MODE==='stop')txt='지금은 다시 채점할 수 없어요.';
   else if(q)txt='지금은 다시 채점할 수 없어요. 저장한 내용은 나중에 자동으로 채점해요.';
@@ -7044,7 +7045,7 @@ body { background-color: rgb(240, 242, 245); }
    document.querySelectorAll('.fz-hl').forEach(function(x){x.classList.remove('fz-hl');});if(tgt){tgt.scrollIntoView({block:want==='title'?'center':'start'});var pz=document.querySelector('[data-fz]');var acc=pz?getComputedStyle(pz).getPropertyValue('--fz-acc').trim():'';if(acc)tgt.style.setProperty('--fz-acc',acc);tgt.classList.add('fz-hl');setTimeout(function(){tgt.classList.remove('fz-hl');},2000);document.documentElement.dataset.fzGo=want;}e.preventDefault();return;}
   var h=e.target.closest('[data-fz-help]'); if(h){document.querySelector('[data-fz]').classList.toggle('fz-helpopen');return;}
   // 머리의 저장 버튼: 영어 공개 페이지에 나가는 내용이 바뀌었으면 자동으로 다시 채점(글마다 하루 1회). 오늘 이미 했거나 월 한도 소진이면 "저장한 뒤 글이 바뀌었어요" 줄
-  var sv=e.target.closest('button');if(sv&&!sv.closest('[data-fz],.fz-dock')&&sv.textContent.replace(/\s/g,'')==='저장'&&(DIRTY||CUR==='fail'||(CUR==='stale'&&LEFT>0&&!MODE))&&!window.FZ_NEWDOC){var first=CUR==='fail';DIRTY=0;e.preventDefault();e.stopPropagation();var k=actKey();window.FZ_KEEPTAB=1;
+  var sv=e.target.closest('button');if(sv&&!sv.closest('[data-fz],.fz-dock')&&sv.textContent.replace(/\s/g,'')==='저장'&&(DIRTY||(CUR==='fail'&&!MODE)||(CUR==='stale'&&LEFT>0&&!MODE))&&!window.FZ_NEWDOC){var first=CUR==='fail';DIRTY=0;e.preventDefault();e.stopPropagation();var k=actKey();window.FZ_KEEPTAB=1;
    if(!first&&(LEFT<=0||MODE)){ENST='stale';show(k==='en'||!k?'stale':engOf('stale'));window.FZ_KEEPTAB=0;return;}
    if(!first)LEFT--;ENST=first?'busyfirst':'busy';show(k==='en'||!k?ENST:engOf(ENST));window.FZ_KEEPTAB=0;
    setTimeout(function(){var n=new Date(Date.now()+9*3600e3).toISOString().slice(0,16).replace('T',' ');document.querySelectorAll('[data-fz] .fz-desc').forEach(function(x){x.innerHTML=x.innerHTML.replace(/\d{4}-\d\d-\d\d \d\d:\d\d/,n);});var kk=actKey();ENST='scored';window.FZ_KEEPTAB=1;show(kk==='en'||!kk?'scored':engOf('scored'));window.FZ_KEEPTAB=0;},900);return;}
