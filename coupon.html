@@ -2582,7 +2582,7 @@ function bindScope(){[...scopeCard().querySelectorAll('button')].forEach(x=>{con
 /* 검수용: 고른 뒤 비공개가 된 스토어가 들어 있는 수정 창 */
 function samplePrivate(){addStoreRow(STORES[4]);scopeTitle();bindDelete();scopeCard().scrollIntoView({block:'center'});}
 /* 검수용: 고른 뒤 스토어의 노출 채널이 바뀌어 쿠폰 채널(웹)과 맞지 않게 된 스토어가 들어 있는 수정 창 */
-function sampleMismatch(){setChannel('웹');addStoreRow(Object.assign({},STORES[3],{mis:true}));scopeTitle();bindDelete();scopeCard().scrollIntoView({block:'center'});}
+function sampleMismatch(){setChannel('웹');const hb=document.querySelector('.cp-hist tbody'),h0=hb&&hb.querySelector('tr');if(h0){const r=h0.cloneNode(true),c=r.children;c[0].textContent='2026.12.16 11:00';c[2].textContent='노출 채널';c[3].textContent='전체';c[4].textContent='웹';hb.insertBefore(r,h0);}addStoreRow(Object.assign({},STORES[3],{mis:true}));scopeTitle();bindDelete();scopeCard().scrollIntoView({block:'center'});}
 function setChannel(v){const w=[...document.querySelectorAll('input[name=cpChannel]')].find(i=>i.value===v);if(w)w.closest('.ant-radio-wrapper').click();}
 Object.assign(window,{sampleUsage,openStorePicker,openProductPicker,samplePrivate,sampleMismatch,setChannel});
 window.BO_PATCH={
