@@ -14,6 +14,7 @@ body{font-family:Pretendard,"Noto Sans KR","Malgun Gothic",sans-serif;font-size:
 #ltop{flex:none;display:flex;align-items:center;gap:6px;padding:6px 10px;background:#f5f5f5;border-bottom:1px solid #e5e5e5;flex-wrap:wrap}
 #ltop .b{height:26px;padding:0 10px;border:1px solid #d0d0d0;border-radius:4px;background:#fff;cursor:pointer;font:inherit;font-size:12px}
 #ltop .b.on{background:#1f1f1f;color:#fff;border-color:#1f1f1f}
+.fonav{display:none;align-items:center;gap:4px;margin-left:10px;padding-left:10px;border-left:1px solid #d0d0d0}.isfo .fonav{display:inline-flex}.fonav i{font-style:normal;font-size:12px;margin-right:2px}
 #ltop .sp{flex:1}
 #frame{flex:1;border:0;width:100%}
 #ov{position:absolute;inset:38px 0 0 0;background:#fff;overflow:auto;display:none;padding:28px 40px;z-index:5}
@@ -71,6 +72,7 @@ body.isfo #frame{width:375px;flex:1;align-self:center;border-left:1px solid #e5e
 <div id="left">
  <div id="ltop">
   <button class="b on" data-a="FO">FO (웹, 375px)</button><button class="b" data-a="BO">BO 쿠폰</button><button class="b" data-a="BOS">BO 스토어</button>
+  <span class="fonav"><i>FO 화면</i><button class="b" data-fo="box">쿠폰함</button><button class="b" data-fo="where">사용처</button><button class="b" data-fo="storepage">스토어 상세</button><button class="b" data-fo="prodpage">상품 상세</button></span>
   <span class="sp"></span>
   <button class="b" data-a="mark" id="markBtn">변경 표시 켜기</button><button class="b" data-a="reload">새로고침</button><button class="b" data-a="seed">시드 초기화</button><button class="b" data-a="wide">체크리스트 넓게</button><button class="b" data-a="newwin">새 창</button>
  </div>
@@ -196,6 +198,7 @@ document.addEventListener('click',function(e){
  var a=t.closest('[data-area]');if(a){V.area=a.getAttribute('data-area');draw();return;}
  var g=t.closest('[data-grp]');if(g){V.grp=g.getAttribute('data-grp');draw();return;}
  var f=t.closest('[data-f]');if(f){V.f=f.getAttribute('data-f');draw();return;}
+ var fo=t.closest('[data-fo]');if(fo){var v=fo.getAttribute('data-fo');setFrame('FO',function(){W().go(v,'avail');});return;}
  var o=t.closest('[data-ov]');if(o){showOv(o.getAttribute('data-ov'));return;}
  var ac=t.closest('[data-a]');if(ac){var k=ac.getAttribute('data-a');
   if(k==='mark'){MARK=!MARK;try{localStorage.setItem('kbs.qa.coupon.mark2',MARK?'1':'0');}catch(e){}applyMark();}

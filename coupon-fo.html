@@ -41,7 +41,7 @@ p{line-height:1.3}
 .em-i{position:relative;display:block;width:170px;height:180px;overflow:hidden}.em-i img{position:absolute;left:0;top:-20.18%;width:100%;height:121.47%}
 .empty p{font-size:16px;font-weight:700;text-align:center;width:100%}
 .nv{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:375px;display:flex;justify-content:space-between;padding:0 27px;background:#fff;border:1px solid var(--bdl);border-bottom:0;border-radius:16px 16px 0 0;z-index:5}
-.nv-i{width:60px;height:70px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.nv-i{cursor:pointer;width:60px;height:70px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .nv-i p{font-size:8px;font-weight:700;letter-spacing:1px;line-height:1.2;color:#717171}.nv-i p.on{color:var(--pri)}
 .cp-ov{position:fixed;inset:0;max-width:375px;margin:0 auto;background:rgba(0,0,0,.5);backdrop-filter:blur(2px);display:flex;justify-content:center;z-index:20}
 .cp-ov.center{align-items:center;padding:8px 16px}.cp-ov.bottom{align-items:flex-end}
@@ -213,7 +213,7 @@ function resetDB(){DB=seed();go('box','avail');}
 /* 공통 부품 */
 const homeIcon=`<span class="ic24"><img class="hv1" src="${A}home_v1.svg" alt=""><img class="hv2" src="${A}home_v2.svg" alt=""></span>`;
 function header(title){return `<header class="hd"><span class="hd-b"><img src="${A}back.svg" width="24" height="24" alt=""></span><p class="hd-t">${title}</p><span class="hd-b">${homeIcon}</span></header>`;}
-function nav(){const it=(ic,l,on)=>`<div class="nv-i"><span class="ic24">${ic}</span><p class="${on?'on':''}">${l}</p></div>`;
+function nav(){const it=(ic,l,on)=>`<div class="nv-i" data-nav="${l}"><span class="ic24">${ic}</span><p class="${on?'on':''}">${l}</p></div>`;
   return `<nav class="nv">${it(homeIcon.replace(/^<span class="ic24">|<\/span>$/g,''),'HOME')}${it(`<img src="${A}mappin.svg" width="24" height="24" alt="">`,'STORE')}${it(`<img src="${A}magic.svg" width="24" height="24" alt="">`,'PRODUCT')}${it(`<img src="${A}user.svg" width="24" height="24" alt="">`,'MY PAGE',1)}</nav>`;}
 function card(c,o){o=o||{};const dis=!!o.disabled;
   const title=(o.prefix?'['+o.prefix+'] ':'')+(o.prefix?'':'['+c.store+'] ')+c.name;
@@ -355,6 +355,8 @@ function render(){closeModal();const r=document.getElementById('cp-root');
     if(el.classList.contains('tap'))el.onclick=()=>c.state==='Inactive'?inactiveModal():expiredModal();});
   const s=$('[data-k=sheet]',r);if(s)s.onclick=()=>openSheet(VIEW==='prodpage'?'prod':'store');
   const u=$('[data-k=use]',r);if(u)u.onclick=()=>openUse(DB.avail[0].name);
+  $$('[data-nav]',r).forEach(n=>n.onclick=()=>{const k=n.dataset.nav;if(k==='STORE')go('storepage');else if(k==='PRODUCT')go('prodpage');else if(k==='MY PAGE')go('box','avail');});
+  const bk=$('.hd .hd-b',r);if(bk&&VIEW!=='box')bk.onclick=()=>go('box','avail');
   window.scrollTo(0,0);}
 function emptyAll(t){DB.avail=[];DB.used=[];DB.unavail=[];go('box',t);}
 function showNew(on){document.body.classList.toggle('cp-show-new',on);}
