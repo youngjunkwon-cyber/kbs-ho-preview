@@ -173,9 +173,10 @@ function openUse(name){const c=findCoupon(name);
 function inactiveModal(){alertBox({notice:{ko:'Unavailable',sub:'There are no stores or products where you can use this coupon right now.'},buttons:['OK']});}
 function expiredModal(){alertBox({title:"The coupon's validity period has ended.<br>You can't use it now.",buttons:['OK']});}
 /* 쿠폰 받기 시트 */
-function openSheet(kind){const list=DB.sheet[kind];const none=list.every(c=>c.got||c.so);
+const cantGet=c=>c.got||c.so||c.cap||c.end;const noneOf=kind=>DB.sheet[kind].every(cantGet);
+function openSheet(kind){const list=DB.sheet[kind];const none=noneOf(kind);
   const ov=overlay(`<div class="sh"><span class="sh-bar"></span><div class="sh-t"><p>Download Coupons</p></div>
-  <div class="sh-c">${list.map(c=>card(c,{disabled:!!c.got,sheet:1})).join('')}</div>
+  <div class="sh-c">${list.map(c=>card(c,{disabled:!!(c.got||c.cap||c.end),sheet:1})).join('')}</div>
   <div class="cta-l"><span class="b-lg${none?' off':''}" data-k="dl"><img src="${A}download.svg" width="20" height="20" alt="">Download All Coupons</span></div></div>`,'bottom');
   ov.addEventListener('click',e=>{if(e.target===ov)closeModal();});
   $('[data-k=dl]',ov).onclick=()=>{if(none)return;if(DB.ended){alertBox({title:'Coupon usage period has expired.<br>Currently unavailable.',buttons:['OK']});return;}if(DB.guest){alertBox({title:'Please log in to use this feature.',buttons:['OK'],onOk:()=>{BACK=VIEW;go('login');}});return;}if(DB.soldout){alertBox({title:'This coupon is sold out.<br>Please try again tomorrow.',buttons:['OK']});return;}
@@ -205,6 +206,7 @@ function go(v,tab){
 }
 function render(){closeModal();try{parent!==window&&parent.foOn&&parent.foOn(VIEW);}catch(e){}const r=document.getElementById('cp-root');
   r.innerHTML=VIEW==='box'?viewBox():VIEW==='where'?viewWhere():VIEW==='storepage'?viewStorePage():VIEW==='prodpage'?viewProdPage():VIEW==='login'?viewLogin():`<div class="blank"></div>`;
+  const dpf=$('iframe.dpf',r);if(dpf&&(VIEW==='storepage'||VIEW==='prodpage')){const k=VIEW==='prodpage'?'prod':'store';dpf.addEventListener('load',()=>{try{const c=dpf.contentDocument.querySelector('[data-cp]');if(c&&noneOf(k)){c.removeAttribute('data-cp');c.style.cursor='default';const b=c.querySelector('.b');if(b){b.style.background='#f2f2f2';b.style.color='#b3b3b3';}}}catch(e){}});}
   $$('[data-tab]',r).forEach(t=>t.onclick=()=>go('box',t.dataset.tab));
   $$('.cc',r).forEach(el=>{const id=el.dataset.id;const c=[...DB.avail,...DB.used,...DB.unavail].find(x=>x.id===id);if(!c)return;
     const u=$('[data-act=use]',el),w=$('[data-act=where]',el);if(u)u.onclick=e=>{e.stopPropagation();openUse(c.name);};if(w)w.onclick=e=>{e.stopPropagation();go('where');};
@@ -218,6 +220,8 @@ function render(){closeModal();try{parent!==window&&parent.foOn&&parent.foOn(VIE
 function soldOutAll(kind){DB.sheet[kind][0].so=true;go(kind);}
 function gotOne(kind){DB.sheet[kind][0].got=true;go(kind);}
 function noneLeft(kind){const l=DB.sheet[kind];l.forEach((c,i)=>{if(i===l.length-1)c.so=true;else c.got=true;});go(kind);}
+function capAll(kind){DB.sheet[kind].forEach(c=>c.cap=true);go(kind);}
+function noneCard(kind){const l=DB.sheet[kind];l.forEach((c,i)=>{if(i===l.length-1)c.so=true;else c.got=true;});window.CP_FOCUS=1;go(kind==='prod'?'prodpage':'storepage');}
 function whereAs(m){DB.where=m;go('where');}
 function emptyAll(t){DB.avail=[];DB.used=[];DB.unavail=[];go('box',t);}
 function showNew(on){document.body.classList.toggle('cp-show-new',on);}

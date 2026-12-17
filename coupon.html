@@ -2545,7 +2545,7 @@ function bindDelete(){rowsOf(0).forEach(r=>{const d=r.querySelector('button');if
 function addStoreRow(s){const body=scopeBodies()[0];body.querySelectorAll('.ant-table-placeholder').forEach(x=>x.remove());
   const tr=tplEl('edit').querySelector('tr[data-row-key="154"]');tr.children[1].textContent=s.n;tr.children[2].innerHTML=tags(s.l);tr.children[3].textContent=s.cat;
   if(s.priv){const t=document.createElement('span');t.className='ant-tag ant-tag-filled css-19u5a7b css-var-root cp-new';t.style.marginLeft='8px';t.textContent='비공개';tr.children[1].appendChild(t);}
-  else if(s.mis){const t=document.createElement('span');t.className='ant-tag ant-tag-filled css-19u5a7b css-var-root cp-new';t.style.marginLeft='8px';t.textContent='쿠폰 노출 채널과 맞지 않음';tr.children[1].appendChild(t);}
+  if(s.mis){const t=document.createElement('span');t.className='ant-tag ant-tag-filled css-19u5a7b css-var-root cp-new';t.style.marginLeft='8px';t.textContent='쿠폰 노출 채널과 맞지 않음';tr.children[1].appendChild(t);}
   body.appendChild(tr);}
 function addProdRow(p){const tr=tplEl('edit').querySelector('tr[data-row-key="4427"]');tr.children[1].textContent=p.n;tr.children[2].textContent=p.l;scopeBodies()[1].appendChild(tr);}
 function layer(width,title,inner,footer){
@@ -2583,8 +2583,10 @@ function bindScope(){[...scopeCard().querySelectorAll('button')].forEach(x=>{con
 function samplePrivate(){addStoreRow(STORES[4]);scopeTitle();bindDelete();scopeCard().scrollIntoView({block:'center'});}
 /* 검수용: 고른 뒤 스토어의 노출 채널이 바뀌어 쿠폰 채널(웹)과 맞지 않게 된 스토어가 들어 있는 수정 창 */
 function sampleMismatch(){setChannel('웹');const hb=document.querySelector('.cp-hist tbody'),h0=hb&&hb.querySelector('tr');if(h0){const r=h0.cloneNode(true),c=r.children;c[0].textContent='2026.12.16 11:00';c[2].textContent='노출 채널';c[3].textContent='전체';c[4].textContent='웹';hb.insertBefore(r,h0);}addStoreRow(Object.assign({},STORES[3],{mis:true}));scopeTitle();bindDelete();scopeCard().scrollIntoView({block:'center'});}
+/* 검수용: 고른 뒤 비공개가 됐고 노출 채널도 맞지 않게 된 스토어 */
+function sampleBoth(){setChannel('웹');addStoreRow(Object.assign({},STORES[4],{mis:true}));scopeTitle();bindDelete();scopeCard().scrollIntoView({block:'center'});}
 function setChannel(v){const w=[...document.querySelectorAll('input[name=cpChannel]')].find(i=>i.value===v);if(w)w.closest('.ant-radio-wrapper').click();}
-Object.assign(window,{sampleUsage,openStorePicker,openProductPicker,samplePrivate,sampleMismatch,setChannel});
+Object.assign(window,{sampleUsage,openStorePicker,openProductPicker,samplePrivate,sampleMismatch,sampleBoth,setChannel});
 window.BO_PATCH={
   list(){ addFilter('쿠폰 노출 유형','노출 채널',['전체 채널','전체','웹','알리페이 앱']); addColumn('쿠폰 노출 유형','노출 채널',()=> '전체'); },
   issues(){ fixUsedStore(); fixExpiry(); window.CP_FILTER=null; window.CP_STORE=null; addFilter('언어','받은 채널',['전체 채널','웹','알리페이 앱'],v=>{window.CP_FILTER=v;applyIssueFilters();}); addColumn('언어','받은 채널',()=> '웹'); addColumn('할인 방식','최소 결제 금액',(tr,i)=>benefitOf(tr,i)[1]); addColumn('할인 방식','혜택 내용',(tr,i)=>benefitOf(tr,i)[0]); addFilter('발행 주체','사용매장',storeOptions(),v=>{window.CP_STORE=v;applyIssueFilters();}); addExcelButton(); },
