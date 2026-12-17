@@ -6573,8 +6573,8 @@ div.ck.ck-balloon-panel.ck-mention-balloon { z-index: calc(var(--ck-z-dialog) + 
  function st(k){return panel.querySelector('.fz-state[data-s="'+k+'"]');}
  // 채점 실패(자동 재요청까지 실패): 실패 줄만. BO에는 "다시 채점"이 없음(2026-12-15)
  function failBox(msg){return '<div class="cd-fail"><b>⚠ 채점 실패</b>'+msg+'</div>';}
- var fp=st('scored').cloneNode(true);fp.setAttribute('data-s','failprev');fp.querySelector('.fz-re').outerHTML=failBox("Frase 응답 없음(60초 넘김) · 2026-11-21 10:22 · 이전 점수를 보여 주는 중 · 1시간 간격으로 3번 자동으로 다시 채점했지만 실패");panel.appendChild(fp);
- st('fail').querySelector('.fz-re').outerHTML=failBox("Frase 오류 · 2026-11-20 16:40 · 1시간 간격으로 3번 자동으로 다시 채점했지만 실패");
+ var fp=st('scored').cloneNode(true);fp.setAttribute('data-s','failprev');fp.querySelector('.fz-re').outerHTML=failBox("Frase 응답 없음 · 2026-11-21 10:22 · 이전 점수를 보여 주는 중 · 3번 재시도 실패");panel.appendChild(fp);
+ st('fail').querySelector('.fz-re').outerHTML=failBox("Frase 오류 · 2026-11-20 16:40 · 3번 재시도 실패");
  var fq=st('fail').cloneNode(true);fq.setAttribute('data-s','quota');fq.querySelector('.cd-fail').outerHTML='<div class="cd-fail"><b>⚠ 채점 실패</b>'+"Frase 월 한도 소진 · 2026-11-22 09:10 · 한도가 다시 차면 자동으로 다시 채점"+'</div>';panel.appendChild(fq);
  var fw=st('failprev').cloneNode(true);fw.setAttribute('data-s','quotaprev');fw.querySelector('.cd-fail').outerHTML=failBox('Frase 월 한도 소진 · 2026-11-22 09:10 · 이전 점수를 보여 주는 중 · 한도가 다시 차면 자동으로 다시 채점');panel.appendChild(fw);
  var nw=st('new');if(nw)nw.querySelector('.fz-msg').innerHTML='<strong>아직 점수가 없어요</strong>입점사가 칼럼을 저장하면 점수가 나와요.';
