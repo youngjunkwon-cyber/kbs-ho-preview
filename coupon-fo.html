@@ -186,7 +186,11 @@ function openSheet(kind){const list=DB.sheet[kind];const none=noneOf(kind);
 /* 상세 화면 쿠폰 카드: 받을 수 있는 쿠폰 중 맨 위(대표) 이름 + 나머지 개수. 받을 쿠폰이 없으면 버튼 회색 */
 function syncCard(){const dpf=$('iframe.dpf');if(!dpf||(VIEW!=='storepage'&&VIEW!=='prodpage'))return;const k=VIEW==='prodpage'?'prod':'store';let c;try{c=dpf.contentDocument.querySelector('.cpt');}catch(e){return;}if(!c)return;
   const all=DB.sheet[k],gl=all.filter(x=>!cantGet(x)),rep=gl[0]||all[0],tp=c.querySelector('p'),b=c.querySelector('.b');
-  if(tp){const nm=esc('['+rep.store+'] '+rep.name);tp.innerHTML=gl.length>1?`<span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${nm}</span><span class="cp-more cp-new" style="display:inline-block;margin-top:3px;color:#fb6f92;font-weight:600">+${gl.length-1} more</span>`:nm;}
+  /* 두 줄 카드(기획 예시): 윗줄 안내 문구 + 개수, 아랫줄 대표 쿠폰 이름 두 줄 */
+  const W=c.offsetWidth||341,H=84,bg=c.querySelector('img.bg');
+  if(bg)bg.src='data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${W}' height='${H}' viewBox='0 0 ${W} ${H}' preserveAspectRatio='none'><path d='M4 0H${W-4}A4 4 0 0 1 ${W} 4V${H-4}A4 4 0 0 1 ${W-4} ${H}H4A4 4 0 0 1 0 ${H-4}V${H/2+7.5}A7.5 7.5 0 0 0 0 ${H/2-7.5}V4A4 4 0 0 1 4 0Z' fill='white'/></svg>`);
+  c.style.height=H+'px';c.style.padding='12px 16px 12px 20px';
+  if(tp){const nm=esc('['+rep.store+'] '+rep.name),on=gl.length>0,lc=on?'#fb6f92':'#b3b3b3';tp.innerHTML=`<span style="display:flex;align-items:center;gap:6px;font-size:12px;line-height:16px;font-weight:600;color:${lc};margin-bottom:4px">Coupons available${gl.length>1?`<span class="cp-more" style="padding:1px 6px;border-radius:999px;background:#ffe9ef;font-size:11px">+${gl.length-1} more</span>`:''}</span><span class="cp-nm" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:18px;font-weight:600">${nm}</span>`;}
   if(gl.length){c.setAttribute('data-cp',k);c.style.cursor='';if(b){b.style.background='';b.style.color='';}}else{c.removeAttribute('data-cp');c.style.cursor='default';if(b){b.style.background='#f2f2f2';b.style.color='#b3b3b3';}}}
 /* 화면 */
 function viewBox(){const tabs=[['avail','Available'],['used','Used'],['unavail','Unavailable']];
