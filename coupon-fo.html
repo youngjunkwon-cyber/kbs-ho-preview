@@ -186,7 +186,7 @@ function openSheet(kind){const list=DB.sheet[kind];const none=noneOf(kind);
 /* 상세 화면 쿠폰 카드: 받을 수 있는 쿠폰 중 맨 위(대표) 이름 + 나머지 개수. 받을 쿠폰이 없으면 버튼 회색 */
 function syncCard(){const dpf=$('iframe.dpf');if(!dpf||(VIEW!=='storepage'&&VIEW!=='prodpage'))return;const k=VIEW==='prodpage'?'prod':'store';let c;try{c=dpf.contentDocument.querySelector('.cpt');}catch(e){return;}if(!c)return;
   const all=DB.sheet[k],gl=all.filter(x=>!cantGet(x)),rep=gl[0]||all[0],tp=c.querySelector('p'),b=c.querySelector('.b');
-  if(tp){const nm=esc('['+rep.store+'] '+rep.name);tp.innerHTML=gl.length>1?`<span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${nm}</span><span class="cp-more cp-new" style="display:inline-block;margin-top:3px;color:#fb6f92;font-weight:600">+${gl.length-1} more coupon${gl.length>2?'s':''}</span>`:nm;}
+  if(tp){const nm=esc('['+rep.store+'] '+rep.name);tp.innerHTML=gl.length>1?`<span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${nm}</span><span class="cp-more cp-new" style="display:inline-block;margin-top:3px;color:#fb6f92;font-weight:600">+${gl.length-1} more</span>`:nm;}
   if(gl.length){c.setAttribute('data-cp',k);c.style.cursor='';if(b){b.style.background='';b.style.color='';}}else{c.removeAttribute('data-cp');c.style.cursor='default';if(b){b.style.background='#f2f2f2';b.style.color='#b3b3b3';}}}
 /* 화면 */
 function viewBox(){const tabs=[['avail','Available'],['used','Used'],['unavail','Unavailable']];
