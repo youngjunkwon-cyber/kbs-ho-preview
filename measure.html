@@ -1,0 +1,82 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>쿠폰 측정 이벤트 설계서</title><style>@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css');@page{size:A4;margin:14mm 12mm}body{font-family:"Pretendard Variable","Malgun Gothic","Meiryo","Microsoft YaHei",sans-serif;font-size:9.5pt;line-height:1.5;color:#000}
+h1{font-size:17pt;margin:0 0 10px}h2{font-size:12.5pt;margin:18px 0 6px;border-bottom:1.5px solid #000;padding-bottom:3px}
+table{border-collapse:collapse;width:100%;margin:4px 0 8px}th,td{border:1px solid #888;padding:4px 6px;vertical-align:top;text-align:left;word-break:break-all}
+th{background:#f2f2f2}tr{page-break-inside:avoid}pre{font-family:Consolas,"Malgun Gothic",monospace;font-size:8.5pt;background:#f7f7f7;border:1px solid #ccc;padding:8px;white-space:pre-wrap;page-break-inside:avoid}
+a{color:#000}p,li{margin:3px 0}</style></head><body style="max-width:1100px;margin:0 auto;padding:24px"><h1>쿠폰 측정 이벤트 설계서</h1>
+<h2>문서 정보</h2>
+<table><thead><tr><th>항목</th><th>내용</th></tr></thead><tbody><tr><td>기능 이름</td><td>쿠폰 기능 재개(1차)</td></tr><tr><td>작성일</td><td>2026-12-18</td></tr><tr><td>버전</td><td>v0.3</td></tr><tr><td>최종 수정</td><td>2026-12-18</td></tr><tr><td>적용 대상</td><td>고객 웹(FO). 운영 반영 전</td></tr><tr><td>목적</td><td>상세 화면의 쿠폰 카드를 본 고객이 쿠폰을 얼마나 받고, 받은 쿠폰을 매장에서 얼마나 쓰는지, 어디서 빠지는지 측정한다</td></tr><tr><td>측정 도구</td><td>GA4. 이벤트는 GTM을 거쳐 보낸다</td></tr><tr><td>관련 문서</td><td>측정 이벤트 가이드(<a href="https://flow.team/flowiki/document/6lAtg">https://flow.team/flowiki/document/6lAtg</a>), 측정 이벤트 가이드 부록(<a href="https://flow.team/flowiki/document/AIp4s">https://flow.team/flowiki/document/AIp4s</a>), 측정 이벤트 설계서(<a href="https://flow.team/flowiki/document/nPflq">https://flow.team/flowiki/document/nPflq</a>), 쿠폰 기획 문서(<a href="https://flow.team/l/cPcrx">https://flow.team/l/cPcrx</a> 하위 기획 문서)</td></tr></tbody></table>
+<h2>개정 이력</h2>
+<table><thead><tr><th>버전</th><th>개정일</th><th>구분</th><th>내용</th></tr></thead><tbody><tr><td>v0.1</td><td>2026-12-18</td><td>초안</td><td>쿠폰 카드 노출, 받기 창 노출, 받기 결과, 로그인 안내, 사용 처리 이벤트 8개와 파라미터</td></tr><tr><td>v0.2</td><td>2026-12-18</td><td>개정</td><td>로그인 안내 이벤트의 쿠폰 번호, GA4 추천 이벤트를 쓰지 않는 이유, 반영 순서 마지막 단계</td></tr><tr><td>v0.3</td><td>2026-12-18</td><td>개정</td><td>쿠폰 카드 노출은 받을 쿠폰이 있을 때만 보냄, coupon_redeem으로 나눠 보는 기준 바로잡음, 언어 변경 문장 삭제, 매진 검수 방법과 사용처 아닌 번호의 store_id 기대값</td></tr></tbody></table>
+<h2>1. 측정 범위</h2>
+<table><thead><tr><th>구분</th><th>내용</th></tr></thead><tbody><tr><td>측정하는 것</td><td>스토어 상세와 상품 상세에 쿠폰 카드가 보인 것, 쿠폰 받기 창이 열린 것, 쿠폰을 받은 것(서버 성공 응답 기준)과 받지 못한 것, 비로그인 고객에게 로그인 안내 창이 뜬 것, 쿠폰함에서 인증번호 입력 창을 연 것, 사용 처리에 성공한 것과 실패한 것</td></tr><tr><td>측정하지 않는 것</td><td>토스트의 쿠폰함 링크 누름, 쿠폰함 화면 조회(GA4 자동 수집 페이지 조회로 본다), 쿠폰 사용처 목록 열기, 6자리 미만 입력 안내, 받기 창 닫기</td></tr><tr><td>다른 이벤트와의 관계</td><td>운영 중인 select_content(content_type coupon)는 이름과 보내는 방식을 바꾸지 않는다. 쿠폰 카드 누름은 select_content로 보지 않고 coupon_sheet_view(받기 창 노출)와 coupon_claim(받기 결과)으로 본다. 카드 버튼은 창을 열지 않고 바로 받기 때문에, 누름 이벤트 하나로는 창 열기와 바로 받기를 가를 수 없다</td></tr><tr><td>GA4 추천 이벤트</td><td>쿠폰 받기와 사용 처리에 같은 뜻의 GA4 추천 이벤트가 없어 '대상_행동' 이름을 쓴다. view_promotion, select_promotion은 홍보 배너의 노출과 선택을 세는 이벤트라 쿠폰 발급, 사용과 뜻이 다르다</td></tr><tr><td>사용 완료 수의 기준</td><td>정산과 입점사 공유에 쓰는 사용 완료 수는 BO 쿠폰 이력이 기준이다. coupon_redeem은 언어별, 쿠폰별로 나눠 보는 데만 쓴다</td></tr><tr><td>보내지 않는 곳</td><td>메타 픽셀, 클래리티로는 보내지 않는다</td></tr></tbody></table>
+<h2>2. 고객 흐름과 이벤트</h2>
+<pre>스토어 상세 view_store / 상품 상세 view_item          (운영 중)
+  ↓ 쿠폰 카드가 화면에 보임
+쿠폰 카드 노출 coupon_card_view                        (새 이벤트)
+  ├─ 카드의 받기 버튼(Claim) 누름
+  │    ├─ 비로그인 → 로그인 안내 창 coupon_login_view  (새 이벤트)
+  │    │              ↓ 로그인 화면 login / sign_up  (운영 중)
+  │    └─ 로그인 → 받기 결과 coupon_claim 또는 coupon_claim_fail
+  └─ 카드의 나머지 영역 누름
+       ↓
+     쿠폰 받기 창 노출 coupon_sheet_view               (새 이벤트)
+       ├─ 카드별 받기 → coupon_claim 또는 coupon_claim_fail
+       └─ 모두 받기 → 받은 쿠폰마다 coupon_claim
+쿠폰함 → 쿠폰 사용(Use Coupon)
+  ↓
+인증번호 입력 창 노출 coupon_redeem_view              (새 이벤트)
+  ↓ 6자리 입력 후 확인
+사용 처리 결과 coupon_redeem 또는 coupon_redeem_fail  (새 이벤트)</pre>
+<p>view_store, view_item, login, sign_up은 운영 중인 이벤트다. 이 문서에서 새로 정하는 이벤트는 coupon_card_view, coupon_sheet_view, coupon_login_view, coupon_claim, coupon_claim_fail, coupon_redeem_view, coupon_redeem, coupon_redeem_fail 여덟 개다.</p>
+<h2>3. 지표</h2>
+<table><thead><tr><th>지표</th><th>산식</th><th>나눠 보는 기준</th><th>확인 위치</th></tr></thead><tbody><tr><td>받기 창 열림률</td><td>coupon_sheet_view가 있는 세션 수 ÷ coupon_card_view가 있는 세션 수. 예: 카드 노출 세션 1,000, 창 열림 세션 150이면 15%</td><td>화면(target_type), 언어(locale)</td><td>GA4 탐색 보고서</td></tr><tr><td>쿠폰 받기율</td><td>coupon_claim이 있는 세션 수 ÷ coupon_card_view가 있는 세션 수. 예: 카드 노출 세션 1,000, 받기 세션 80이면 8%</td><td>화면(target_type), 언어(locale), 스토어(store_id)</td><td>GA4 탐색 보고서</td></tr><tr><td>받는 방법 비중</td><td>claim_method별 coupon_claim 수 ÷ 전체 coupon_claim 수. 예: 카드 버튼 50, 창에서 한 장씩 20, 모두 받기 30</td><td>받는 방법(claim_method)</td><td>GA4 탐색 보고서</td></tr><tr><td>받기 실패 비중</td><td>fail_reason별 coupon_claim_fail 수 ÷ (coupon_claim 수 + coupon_claim_fail 수)</td><td>실패 사유(fail_reason), 쿠폰(coupon_id)</td><td>GA4 탐색 보고서</td></tr><tr><td>로그인 전환율</td><td>coupon_login_view 뒤 같은 세션에 login 또는 sign_up이 있는 세션 수 ÷ coupon_login_view가 있는 세션 수</td><td>언어(locale)</td><td>GA4 탐색 보고서(유입경로 탐색)</td></tr><tr><td>쿠폰 사용률</td><td>coupon_redeem 수 ÷ coupon_claim 수(같은 기간, 같은 쿠폰). 예: 받기 200, 사용 30이면 15%</td><td>쿠폰(coupon_id), 언어(locale)</td><td>GA4 탐색 보고서. 정확한 사용 수는 BO 쿠폰 이력</td></tr><tr><td>사용 처리 완료율</td><td>coupon_redeem 수 ÷ coupon_redeem_view 수. 예: 입력 창 열림 50, 사용 완료 40이면 80%</td><td>언어(locale)</td><td>GA4 탐색 보고서</td></tr><tr><td>인증번호 실패율</td><td>coupon_redeem_fail 수 ÷ (coupon_redeem 수 + coupon_redeem_fail 수)</td><td>실패 사유(fail_reason)</td><td>GA4 탐색 보고서</td></tr></tbody></table>
+<p>쿠폰 사용률은 받은 날과 쓴 날이 달라 기간을 길게(쿠폰 사용 기간 이상) 잡아 본다.</p>
+<h2>4. 이벤트별 명세</h2>
+<table><thead><tr><th>이벤트</th><th>뜻</th><th>보내는 때</th><th>보내지 않는 때</th><th>중복 방지 기준</th></tr></thead><tbody><tr><td>coupon_card_view</td><td>상세 화면에 쿠폰 카드가 보임</td><td>스토어 상세나 상품 상세에 받을 수 있는 쿠폰이 있는 카드가 그려진 직후 1번</td><td>받을 쿠폰이 없어 버튼이 비활성인 카드(받기율의 분모에서 빼기 위함), 쿠폰 받기 창을 닫아 카드가 다시 그려질 때, 받은 뒤 버튼이 Issued로 바뀔 때, 카드가 없는 화면</td><td>화면 진입 1번당 1건. 뒤로가기나 새로고침으로 화면에 다시 들어오면 새 진입으로 보고 다시 보낸다</td></tr><tr><td>coupon_sheet_view</td><td>쿠폰 받기 창이 열림</td><td>카드의 나머지 영역을 눌러 받기 창이 열린 직후</td><td>받기 창 안에서 받기 결과로 목록이 다시 그려질 때</td><td>창 열림 1번당 1건</td></tr><tr><td>coupon_login_view</td><td>비로그인 고객에게 로그인 안내 창이 뜸</td><td>비로그인 고객이 카드 버튼이나 받기 창의 받기, 모두 받기를 눌러 로그인 안내 창이 뜬 직후</td><td>로그인한 고객</td><td>안내 창 노출 1번당 1건</td></tr><tr><td>coupon_claim</td><td>쿠폰 한 장을 받음</td><td>받기 요청에 서버 성공 응답을 받은 직후, 받은 쿠폰 한 장마다 1건. 모두 받기로 세 장을 받으면 3건</td><td>서버 응답이 실패일 때, 버튼이 비활성이라 요청을 보내지 않을 때</td><td>발급된 쿠폰 한 장당 1건. 요청 중에는 버튼을 누를 수 없게 해 두 번 보내지 않는다</td></tr><tr><td>coupon_claim_fail</td><td>쿠폰 한 장을 받으려 했지만 받지 못함</td><td>카드 버튼이나 받기 창의 카드별 받기를 눌러 서버가 받을 수 없다고 응답한 직후(누른 사이 매진, 오늘 수량 마감, 사용 기간 종료, 이미 받음)</td><td>모두 받기에서 받지 못한 쿠폰(받을 수 있는 쿠폰만 지급하는 규칙이라 실패로 보지 않음), 네트워크 오류로 응답을 받지 못했을 때</td><td>누름 1번당 1건</td></tr><tr><td>coupon_redeem_view</td><td>인증번호 입력 창이 열림</td><td>쿠폰함에서 사용 가능 쿠폰의 쿠폰 사용(Use Coupon)을 눌러 입력 창이 열린 직후</td><td>Inactive, Expired 쿠폰을 눌러 안내 창이 뜰 때</td><td>창 열림 1번당 1건</td></tr><tr><td>coupon_redeem</td><td>매장에서 쿠폰을 사용 처리함</td><td>인증번호 확인에 서버 성공 응답을 받은 직후</td><td>6자리 미만이라 요청을 보내지 않을 때, 서버 응답이 실패일 때</td><td>사용 처리 1번당 1건. 쿠폰 한 장은 한 번만 사용 처리된다</td></tr><tr><td>coupon_redeem_fail</td><td>인증번호 확인이 실패함</td><td>6자리를 입력해 확인을 눌렀고 서버가 실패로 응답한 직후</td><td>6자리 미만 입력 안내, 네트워크 오류</td><td>확인 누름 1번당 1건</td></tr></tbody></table>
+<h2>5. 파라미터</h2>
+<p>모든 쿠폰 이벤트는 아래 아홉 개 키를 늘 싣는다. 그 이벤트에서 값이 없는 키는 빼지 않고 값을 undefined로 둔다. GTM 데이터 레이어 변수는 앞 이벤트의 값을 기억하므로 키를 빼면 앞 값이 실린다.</p>
+<table><thead><tr><th>파라미터</th><th>뜻</th><th>형식과 허용 값</th><th>값을 정하는 방법</th><th>값이 없을 때</th><th>GA4 등록</th><th>예</th></tr></thead><tbody><tr><td>locale</td><td>사이트 언어</td><td>문자열. en, ja, zh, zh-TW, id, mn(측정 이벤트 설계서 3장과 같음)</td><td>고객이 보고 있는 화면의 사이트 언어</td><td>항상 싣는다</td><td>맞춤 측정기준(등록됨)</td><td>en</td></tr><tr><td>target_type</td><td>쿠폰 카드가 있는 화면</td><td>문자열. store, product</td><td>스토어 상세면 store, 상품 상세면 product. 받기 창과 받기 결과는 창을 연 화면을 이어받는다</td><td>쿠폰함 이벤트(coupon_redeem_view, coupon_redeem, coupon_redeem_fail)는 undefined</td><td>맞춤 측정기준(등록됨)</td><td>store</td></tr><tr><td>target_id</td><td>그 화면의 ID</td><td>숫자</td><td>target_type이 store면 스토어 ID, product면 상품 ID</td><td>target_type과 같음</td><td>맞춤 측정기준(등록됨)</td><td>171</td></tr><tr><td>store_id</td><td>스토어 ID</td><td>숫자</td><td>카드·받기 이벤트는 그 화면의 스토어(상품 상세면 그 상품의 스토어). 사용 처리 이벤트는 입력한 인증번호의 스토어</td><td>입력한 번호가 어느 스토어 번호도 아니면 undefined</td><td>맞춤 측정기준(등록됨)</td><td>171</td></tr><tr><td>product_id</td><td>상품 ID</td><td>숫자</td><td>상품 상세의 상품 ID</td><td>스토어 상세와 쿠폰함 이벤트는 undefined</td><td>맞춤 측정기준(등록됨)</td><td>3174</td></tr><tr><td>coupon_id</td><td>쿠폰 ID</td><td>숫자. BO 쿠폰 번호</td><td>coupon_card_view는 카드에 보인 대표 쿠폰, 받기·사용 이벤트는 그 쿠폰</td><td>coupon_sheet_view는 undefined(여러 쿠폰을 보는 창이라 하나로 정할 수 없음). coupon_login_view는 카드 버튼, 카드별 받기면 그 쿠폰이고 모두 받기면 undefined</td><td>맞춤 측정기준(새로 등록)</td><td>52</td></tr><tr><td>benefit_type</td><td>쿠폰 혜택 유형</td><td>문자열. percent(정률형), amount(정액형), gift(교환형)</td><td>coupon_id 쿠폰의 혜택 유형</td><td>coupon_id가 undefined면 undefined</td><td>맞춤 측정기준(새로 등록)</td><td>amount</td></tr><tr><td>claim_method</td><td>받는 방법</td><td>문자열. card(상세 화면 카드의 받기 버튼), sheet_single(받기 창의 카드별 받기), sheet_all(받기 창의 모두 받기)</td><td>고객이 누른 버튼</td><td>coupon_claim, coupon_claim_fail, coupon_login_view 밖에서는 undefined</td><td>맞춤 측정기준(새로 등록)</td><td>card</td></tr><tr><td>fail_reason</td><td>실패 사유</td><td>문자열. 받기: sold_out(매진), daily_limit(오늘 수량 마감), expired(사용 기간 종료), already_claimed(이미 받음). 사용: wrong_code(어느 스토어 번호도 아님), not_usable_store(사용처가 아닌 스토어 번호. 비공개, 채널 불일치, 상품 전체 숨김 스토어 포함)</td><td>서버 응답의 실패 사유</td><td>실패 이벤트 밖에서는 undefined</td><td>맞춤 측정기준(새로 등록)</td><td>sold_out</td></tr></tbody></table>
+<ul><li>target_id, store_id, product_id, coupon_id는 따옴표 없는 숫자로 보낸다.</li><li>GTM 태그는 위 파라미터와 함께 로그인 회원 번호(user_id)를 싣는다. coupon_card_view, coupon_sheet_view, coupon_login_view는 비로그인이면 user_id가 비어 있다.</li><li>쿠폰 이름, 이름, 전화번호, 이메일 주소는 싣지 않는다. 쿠폰 이름은 언어마다 달라 coupon_id로 본다.</li></ul>
+<h2>6. 전송 방법</h2>
+<p>사이트 코드는 이벤트를 데이터 레이어에 넣기만 하고, GA4로 보내는 일은 GTM이 맡는다. gtag를 새로 호출하지 않는다.</p>
+<pre>window.dataLayer = window.dataLayer || [];
+
+// 상품 상세에서 카드 받기 버튼으로 받음
+window.dataLayer.push({
+  event: 'coupon_claim',
+  locale: 'en',
+  target_type: 'product',
+  target_id: 3174,
+  store_id: 171,
+  product_id: 3174,
+  coupon_id: 52,
+  benefit_type: 'amount',
+  claim_method: 'card',
+  fail_reason: undefined
+});
+
+// 쿠폰함에서 사용 처리 성공
+window.dataLayer.push({
+  event: 'coupon_redeem',
+  locale: 'ja',
+  target_type: undefined,
+  target_id: undefined,
+  store_id: 205,
+  product_id: undefined,
+  coupon_id: 52,
+  benefit_type: 'amount',
+  claim_method: undefined,
+  fail_reason: undefined
+});</pre>
+<p>지울 직접 전송은 없다. 운영 중인 select_content(content_type coupon)는 그대로 둔다.</p>
+<h2>7. GTM 구성</h2>
+<p>PM이 쓴다.</p>
+<table><thead><tr><th>구분</th><th>이름</th><th>설정</th></tr></thead><tbody><tr><td>변수</td><td>DLV - coupon_id, DLV - benefit_type, DLV - claim_method, DLV - fail_reason</td><td>새 데이터 레이어 변수. locale, target_type, target_id, store_id, product_id는 운영 중인 변수를 쓴다</td></tr><tr><td>트리거</td><td>CE - coupon_card_view 외 7개</td><td>맞춤 이벤트 트리거</td></tr><tr><td>태그</td><td>GA4 - coupon_card_view 외 7개</td><td>GA4 이벤트 태그. 파라미터 아홉 개와 user_id. 측정 ID는 PROD G-CGSCC8K3N9, STG G-69CKEWYKDQ</td></tr></tbody></table>
+<h2>8. 반영 순서</h2>
+<p>측정 이벤트 가이드 8장을 따른다.</p>
+<table><thead><tr><th>순서</th><th>할 일</th><th>담당</th></tr></thead><tbody><tr><td>1</td><td>이 설계서를 검수하고 확정한다. 확정되면 쿠폰 개발 업무에 링크를 건다</td><td>PM</td></tr><tr><td>2</td><td>GA4 맞춤 측정기준 coupon_id, benefit_type, claim_method, fail_reason을 등록한다. STG와 PROD GTM에 변수, 트리거, 태그를 만들고 게시하지 않는다</td><td>PM</td></tr><tr><td>3</td><td>데이터 레이어 코드를 넣어 STG에 배포한다</td><td>개발</td></tr><tr><td>4</td><td>STG GTM을 게시한다</td><td>PM</td></tr><tr><td>5</td><td>9장 STG 항목을 확인한다</td><td>기획</td></tr><tr><td>6</td><td>PROD에 배포하고 PROD GTM을 게시한다</td><td>개발, PM</td></tr><tr><td>7</td><td>측정 이벤트 설계서에 이벤트와 파라미터를 옮긴다</td><td>PM</td></tr><tr><td>8</td><td>PROD 반영 이틀 뒤 9장 PROD 항목을 확인한다</td><td>기획</td></tr><tr><td>9</td><td>측정 이벤트 설계서로 모두 옮겨지면 이 문서를 가리키던 링크와 문장을 고치고 이 문서를 초안으로 옮긴다</td><td>PM</td></tr></tbody></table>
+<h2>9. 검수 기준</h2>
+<p>환경: 15번은 PROD, 나머지는 STG에서 한다. '값이 undefined'는 데이터 레이어 기준이며, GA4로 나가는 요청에는 그 파라미터가 없으면 맞다.</p>
+<table><thead><tr><th>번호</th><th>시작 상태</th><th>행동</th><th>기대 결과</th></tr></thead><tbody><tr><td>1</td><td>로그인, 받을 쿠폰이 있는 스토어 상세</td><td>화면에 들어옴</td><td>coupon_card_view가 데이터 레이어와 GA4 요청에 각각 1건. target_type store, product_id undefined, coupon_id가 카드의 대표 쿠폰</td></tr><tr><td>1-1</td><td>로그인, 쿠폰을 모두 받은 스토어 상세</td><td>화면에 들어옴</td><td>coupon_card_view가 기록되지 않음</td></tr><tr><td>2</td><td>1번 화면</td><td>카드의 나머지 영역을 눌러 받기 창을 열었다 닫음</td><td>coupon_sheet_view 1건, coupon_card_view는 추가되지 않음</td></tr><tr><td>3</td><td>로그인, 상품 상세</td><td>카드 받기 버튼을 누름</td><td>coupon_claim 1건. target_type product, target_id와 product_id가 상품 ID, store_id가 스토어 ID, claim_method card</td></tr><tr><td>4</td><td>3번 화면</td><td>받기 버튼을 빠르게 세 번 누름</td><td>coupon_claim 1건만 기록</td></tr><tr><td>5</td><td>로그인, 받을 쿠폰 3장</td><td>받기 창에서 모두 받기</td><td>coupon_claim 3건, coupon_id가 각각 다르고 claim_method sheet_all</td></tr><tr><td>6</td><td>받을 쿠폰 1장과 이미 받은 쿠폰 2장</td><td>받기 창에서 모두 받기</td><td>coupon_claim 1건, coupon_claim_fail 없음</td></tr><tr><td>7</td><td>총 수량 1장인 쿠폰의 받기 창을 연 뒤, 다른 계정으로 그 쿠폰을 먼저 받음</td><td>처음 계정에서 그 쿠폰의 받기를 누름</td><td>coupon_claim_fail 1건, fail_reason sold_out, claim_method sheet_single</td></tr><tr><td>8</td><td>비로그인, 스토어 상세</td><td>카드 받기 버튼을 누름</td><td>coupon_login_view 1건, claim_method card, user_id 비어 있음</td></tr><tr><td>9</td><td>8번 뒤</td><td>로그인 화면에서 로그인</td><td>login 1건</td></tr><tr><td>10</td><td>쿠폰함 사용 가능 쿠폰</td><td>쿠폰 사용을 눌러 사용처 스토어 번호 입력</td><td>coupon_redeem_view 1건, coupon_redeem 1건. store_id가 입력한 번호의 스토어, target_type과 product_id undefined</td></tr><tr><td>11</td><td>10번과 같음</td><td>어느 스토어 번호도 아닌 6자리 입력</td><td>coupon_redeem_fail 1건, fail_reason wrong_code, store_id undefined</td></tr><tr><td>12</td><td>10번과 같음</td><td>사용처가 아닌 스토어 번호 입력</td><td>coupon_redeem_fail 1건, fail_reason not_usable_store, store_id가 입력한 번호의 스토어</td></tr><tr><td>13</td><td>GTM 미리보기를 켠 상태</td><td>1번, 3번, 10번을 반복</td><td>트리거가 실행되고 변수에 5장대로 값이 있다. target_id, store_id, product_id, coupon_id는 따옴표 없는 숫자다. 앞 이벤트의 product_id, claim_method가 남지 않는다</td></tr><tr><td>14</td><td>6개 언어 각각</td><td>1번과 3번을 반복</td><td>locale이 언어마다 맞다</td></tr><tr><td>15</td><td>PROD 반영 이틀 뒤</td><td>GA4 탐색 보고서 확인</td><td>여덟 이벤트가 들어오고, coupon_claim과 coupon_redeem의 coupon_id, locale에 (not set)이 없다</td></tr></tbody></table>
+<h2>확인 필요 (PM 검수 때)</h2>
+<ol><li>알리페이 앱 채널: 측정 이벤트 설계서의 적용 범위는 운영 웹뿐이다. 알리페이 앱 쿠폰 화면에서도 같은 이벤트를 보낼지, 보낸다면 채널을 가르는 값을 어떻게 둘지 정해야 한다.</li><li>주요 이벤트: coupon_claim을 GA4 주요 이벤트로 지정할지 정한다.</li><li>기존 select_content(content_type coupon): 쿠폰 재개 뒤 어느 화면의 어떤 카드에서 나가는지 확인이 필요하다. 이번 설계는 그대로 두는 것을 전제로 한다.</li></ol></body></html>
