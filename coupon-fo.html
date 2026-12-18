@@ -136,7 +136,7 @@ function nav(){const it=(ic,l,on)=>`<div class="nv-i" data-nav="${l}"><span clas
 function card(c,o){o=o||{};const dis=!!o.disabled;
   const title=(o.prefix?'['+o.prefix+'] ':'')+(o.prefix?'':'['+c.store+'] ')+c.name;
   const btns=o.buttons?`<div class="cc-btns"><span class="b-txt" data-act="where">Where to Use</span><span class="b-pri" data-act="use">Use Coupon</span></div>`:o.sheet?`<div class="cc-btns cp-new">${cantGet(c)?`<span class="b-st">${c.got?'Issued':c.so?'SOLD OUT':c.cap?'Closed today':'Ended'}</span>`:`<span class="b-pri" data-k="one" data-i="${o.idx}">Claim</span>`}</div>`:(dis?'<div class="cc-btns"><span class="b-ph"></span></div>':'');
-  return `<div class="cc${dis?' dis':''}${o.tap?' tap':''}" data-id="${c.id||''}"><div class="cc-info"><span class="cc-dot"></span><div class="cc-tx"><p class="cc-name${o.prefixNew?' ':''}">${o.prefixNew?'<span class="cp-new">['+o.prefix+']</span> ':(o.prefix?'['+o.prefix+'] ':'')}${o.prefix?esc(c.name):esc('['+c.store+'] '+c.name)}</p><p class="cc-cond">${esc(c.cond)}</p></div></div>
+  return `<div class="cc${dis?' dis':''}${o.tap?' tap':''}" data-id="${c.id||''}"><div class="cc-info">${o.sheet?"":'<span class="cc-dot"></span>'}<div class="cc-tx"><p class="cc-name${o.prefixNew?' ':''}">${o.prefixNew?'<span class="cp-new">['+o.prefix+']</span> ':(o.prefix?'['+o.prefix+'] ':'')}${o.prefix?esc(c.name):esc('['+c.store+'] '+c.name)}</p><p class="cc-cond">${esc(c.cond)}</p></div></div>
   <div class="cc-row"><div class="cc-d"><img src="${A}${dis?'alarm_dis':'alarm_red'}.svg" width="16" height="16" alt=""><div><p class="dd">${c.dday}</p><p class="un">Until ${c.until}</p></div></div>${btns}</div>${c.so?'<div class="cc-so">SOLD OUT</div>':''}</div>`;}
 /* 창 */
 function closeModal(){$$('.cp-ov').forEach(x=>x.remove());try{syncCard();}catch(e){}}
@@ -185,11 +185,13 @@ function openSheet(kind){/* 카드의 버튼을 누른 클릭이면 창을 열�
   $('[data-k=dl]',ov).onclick=()=>{if(none)return;give();};$$('[data-k=one]',ov).forEach(b=>b.onclick=()=>give(list[+b.dataset.i]));}
 /* 토스트: 받기 결과 안내(로그인 안내만 창). link가 있으면 쿠폰함으로 가는 링크를 붙임 */
 const HOLD={store:null,prod:null};
+/* 디자인(kbstations-ui_ing Toast 10309:23306) 그대로: 받았을 때 초록 체크, 받지 못했을 때 노란 느낌표, 3초 뒤 사라짐 */
 function toast(msg,link){$$('.cp-toast').forEach(x=>x.remove());const t=document.createElement('div');t.className='cp-toast';
-  t.style.cssText='position:fixed;left:16px;right:16px;bottom:96px;z-index:99999;display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:12px;background:#222;color:#fff;font-size:14px;line-height:20px;font-weight:500;box-sizing:border-box';
-  t.innerHTML=`<span class="cp-toast-m" style="flex:1">${msg}</span>${link?'<span data-k="box" style="font-weight:600;cursor:pointer;white-space:nowrap">View My Coupons</span>':''}`;
+  t.style.cssText='position:fixed;left:15px;right:15px;bottom:104px;z-index:99999;display:flex;align-items:center;gap:8px;padding:16px;border-radius:12px;background:#2d2d2d;color:#fff;font-size:14px;line-height:1.3;font-weight:500;box-sizing:border-box;box-shadow:0 0 20px rgba(0,0,0,.25),0 0 5px rgba(0,0,0,.15)';
+  const ic=link?'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="flex-shrink:0"><circle cx="8" cy="8" r="8" fill="#1cd96d"/><path d="M3.7 8l2.9 2.9 5.7-5.8" stroke="#2d2d2d" stroke-width="1.5"/></svg>':'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="flex-shrink:0"><circle cx="8" cy="8" r="8" fill="#ffe251"/><path d="M8 4v5.3M8 12v-.8" stroke="#2d2d2d" stroke-width="1.5"/></svg>';
+  t.innerHTML=`${ic}<span class="cp-toast-m" style="flex:1;min-width:0">${msg}</span>${link?'<span data-k="box" style="margin-left:8px;color:#c6c6c6;cursor:pointer;white-space:nowrap">View My Coupons</span>':''}`;
   document.getElementById('cp-root').appendChild(t);const b=t.querySelector('[data-k=box]');if(b)b.onclick=()=>go('box','avail');
-  clearTimeout(toast._t);toast._t=setTimeout(()=>t.remove(),6000);}
+  clearTimeout(toast._t);toast._t=setTimeout(()=>t.remove(),3000);}
 /* 받기 공통: only가 있으면 그 쿠폰 한 장만. inSheet면 받기 창을 다시 그림. 받았으면 true */
 function giveCoupons(kind,only,inSheet){const list=DB.sheet[kind];const tg=list.filter(c=>(!only||c===only)&&!cantGet(c));const redraw=()=>{if(inSheet)openSheet(kind);else syncCard();};
   if(DB.guest){alertBox({title:'Please log in to use this feature.',buttons:['OK'],onOk:()=>{BACK=VIEW;go('login');}});return false;}
@@ -201,15 +203,17 @@ function claimTop(kind){if(HOLD[kind])return;const rep=DB.sheet[kind].find(x=>!c
 /* 상세 화면 쿠폰 카드: 받을 수 있는 쿠폰 중 맨 위(대표) 이름 + 나머지 개수. 받을 쿠폰이 없으면 버튼 회색 */
 function syncCard(){const dpf=$('iframe.dpf');if(!dpf||(VIEW!=='storepage'&&VIEW!=='prodpage'))return;const k=VIEW==='prodpage'?'prod':'store';let c;try{c=dpf.contentDocument.querySelector('.cpt');}catch(e){return;}if(!c)return;
   const all=DB.sheet[k],gl=all.filter(x=>!cantGet(x)),hold=HOLD[k],rep=hold||gl[0]||all[0],more=hold?gl.length:gl.length-1,tp=c.querySelector('p'),b=c.querySelector('.b');
-  /* 두 줄 카드(기획 예시): 윗줄 안내 문구 + 개수, 아랫줄 대표 쿠폰 이름 두 줄 */
-  const W=c.offsetWidth||341,H=84,bg=c.querySelector('img.bg');
-  if(bg)bg.src='data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${W}' height='${H}' viewBox='0 0 ${W} ${H}' preserveAspectRatio='none'><path d='M4 0H${W-4}A4 4 0 0 1 ${W} 4V${H-4}A4 4 0 0 1 ${W-4} ${H}H4A4 4 0 0 1 0 ${H-4}V${H/2+7.5}A7.5 7.5 0 0 0 0 ${H/2-7.5}V4A4 4 0 0 1 4 0Z' fill='white'/></svg>`);
-  c.style.height=H+'px';c.style.padding='12px 16px 12px 20px';
-  if(tp){const nm=esc('['+rep.store+'] '+rep.name),on=gl.length>0||!!hold,lc=on?'#fb6f92':'#b3b3b3';tp.innerHTML=`<span style="display:flex;align-items:center;gap:6px;font-size:12px;line-height:16px;font-weight:600;color:${lc};margin-bottom:4px">Coupons available${more>0?`<span class="cp-more" style="padding:1px 6px;border-radius:999px;background:#ffe9ef;font-size:11px">+${more} more</span>`:''}</span><span class="cp-nm" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:18px;font-weight:600">${nm}</span>`;}
+  /* 디자인(kbstations-ui_ing 10303:16499) 그대로: 높이 52, 양옆 반원 홈(지름 12). 여러 장이면 이름 1줄(말줄임) + 개수 줄(+N more, 화살표), 1장이면 이름 2줄 */
+  const W=c.offsetWidth||358,H=52,bg=c.querySelector('img.bg'),off=!gl.length||!!hold;
+  if(bg)bg.src='data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${W}' height='${H}' viewBox='0 0 ${W} ${H}' preserveAspectRatio='none'><path d='M4 0H${W-4}A4 4 0 0 1 ${W} 4V${H/2-6}A6 6 0 0 0 ${W} ${H/2+6}V${H-4}A4 4 0 0 1 ${W-4} ${H}H4A4 4 0 0 1 0 ${H-4}V${H/2+6}A6 6 0 0 0 0 ${H/2-6}V4A4 4 0 0 1 4 0Z' fill='white'/></svg>`);
+  c.style.height=H+'px';c.style.padding='8px 16px';c.style.gap='8px';
+  if(tp){const nm=esc('['+rep.store+'] '+rep.name),lc=off?'#8e8e8e':'#fb6f92',fs='font-size:12px;line-height:1.3;font-weight:500;';
+    tp.style.minWidth='0';tp.innerHTML=more>0?`<span class="cp-nm" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${fs}color:#2d2d2d">${nm}</span><span class="cp-more" style="display:flex;align-items:center;gap:2px;margin-top:2px;${fs}color:${lc}">+${more} more<svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M4.5 2.5L8 6l-3.5 3.5" stroke="${lc}" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`:`<span class="cp-nm" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;${fs}color:#2d2d2d">${nm}</span>`;}
   if(b&&!b._cp){b._cp=1;b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();claimTop(VIEW==='prodpage'?'prod':'store');});}
-  if(b){if(b.dataset.t0===undefined)b.dataset.t0=b.textContent;b.textContent=hold?'Issued':b.dataset.t0;}
+  /* 버튼 문구: 받은 직후 Issued. 받을 쿠폰이 없으면 카드에 보이는 맨 위 쿠폰의 상태 */
+  if(b){if(b.dataset.t0===undefined)b.dataset.t0=b.textContent;b.textContent=hold?'Issued':gl.length?b.dataset.t0:(rep.got?'Issued':rep.so?'SOLD OUT':rep.cap?'Closed today':'Ended');}
   if(gl.length){c.setAttribute('data-cp',k);c.style.cursor='';}else{c.removeAttribute('data-cp');c.style.cursor='default';}
-  if(b){const off=!gl.length||!!hold;b.style.background=off?'#f2f2f2':'';b.style.color=off?'#b3b3b3':'';b.style.cursor=off?'default':'';}}
+  if(b){b.style.cssText+=';height:36px;padding:8px;border-radius:12px;font-size:12px;line-height:1.3;font-weight:500;white-space:nowrap;flex-shrink:0;display:flex;align-items:center;justify-content:center';b.style.background=off?'#f2f2f2':'#fb6f92';b.style.color=off?'#c6c6c6':'#fff';b.style.cursor=off?'default':'';}}
 /* 화면 */
 function viewBox(){const tabs=[['avail','Available'],['used','Used'],['unavail','Unavailable']];
   const list=TAB==='avail'?DB.avail:TAB==='used'?DB.used:DB.unavail;
