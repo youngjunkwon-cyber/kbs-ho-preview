@@ -180,9 +180,13 @@ function openSheet(kind){const list=DB.sheet[kind];const none=noneOf(kind);
   <div class="sh-c">${list.map((c,i)=>card(c,{disabled:!!(c.got||c.cap||c.end),sheet:1,idx:i})).join('')}</div>
   <div class="cta-l"><span class="b-lg${none?' off':''}" data-k="dl"><img src="${A}download.svg" width="20" height="20" alt="">${none?'No coupons to claim':'Download All Coupons'}</span></div></div>`,'bottom');
   ov.addEventListener('click',e=>{if(e.target===ov)closeModal();});
-  const give=only=>{if(DB.ended){alertBox({title:'Coupon usage period has expired.<br>Currently unavailable.',buttons:['OK']});return;}if(DB.guest){alertBox({title:'Please log in to use this feature.',buttons:['OK'],onOk:()=>{BACK=VIEW;go('login');}});return;}if(DB.soldout){alertBox({title:'This coupon is sold out.<br>Please try again tomorrow.',buttons:['OK']});return;}
-    list.forEach(c=>{if((!only||c===only)&&!cantGet(c))c.got=true;});DB.received=true;alertBox({title:'You got the coupons.<br>Go to My Coupons?',buttons:['No','Go to My Coupons'],onOk:()=>go('box','avail'),onNo:()=>openSheet(kind)});};
+  const give=only=>giveCoupons(kind,only,()=>openSheet(kind));
   $('[data-k=dl]',ov).onclick=()=>{if(none)return;give();};$$('[data-k=one]',ov).forEach(b=>b.onclick=()=>give(list[+b.dataset.i]));}
+/* 받기 공통: only가 있으면 그 쿠폰 한 장만. back은 안내 창에서 [No]를 눌렀을 때 돌아갈 곳 */
+function giveCoupons(kind,only,back){const list=DB.sheet[kind];if(DB.ended){alertBox({title:'Coupon usage period has expired.<br>Currently unavailable.',buttons:['OK']});return;}if(DB.guest){alertBox({title:'Please log in to use this feature.',buttons:['OK'],onOk:()=>{BACK=VIEW;go('login');}});return;}if(DB.soldout){alertBox({title:'This coupon is sold out.<br>Please try again tomorrow.',buttons:['OK']});return;}
+    list.forEach(c=>{if((!only||c===only)&&!cantGet(c))c.got=true;});DB.received=true;alertBox({title:'You got the coupons.<br>Go to My Coupons?',buttons:['No','Go to My Coupons'],onOk:()=>go('box','avail'),onNo:()=>back&&back()});}
+/* 상세 화면 카드의 [Claim]: 받기 창을 열지 않고 대표 쿠폰 한 장을 바로 받음 */
+function claimTop(kind){const rep=DB.sheet[kind].find(x=>!cantGet(x));if(!rep)return;giveCoupons(kind,rep,null);}
 /* 상세 화면 쿠폰 카드: 받을 수 있는 쿠폰 중 맨 위(대표) 이름 + 나머지 개수. 받을 쿠폰이 없으면 버튼 회색 */
 function syncCard(){const dpf=$('iframe.dpf');if(!dpf||(VIEW!=='storepage'&&VIEW!=='prodpage'))return;const k=VIEW==='prodpage'?'prod':'store';let c;try{c=dpf.contentDocument.querySelector('.cpt');}catch(e){return;}if(!c)return;
   const all=DB.sheet[k],gl=all.filter(x=>!cantGet(x)),rep=gl[0]||all[0],tp=c.querySelector('p'),b=c.querySelector('.b');
@@ -191,6 +195,7 @@ function syncCard(){const dpf=$('iframe.dpf');if(!dpf||(VIEW!=='storepage'&&VIEW
   if(bg)bg.src='data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${W}' height='${H}' viewBox='0 0 ${W} ${H}' preserveAspectRatio='none'><path d='M4 0H${W-4}A4 4 0 0 1 ${W} 4V${H-4}A4 4 0 0 1 ${W-4} ${H}H4A4 4 0 0 1 0 ${H-4}V${H/2+7.5}A7.5 7.5 0 0 0 0 ${H/2-7.5}V4A4 4 0 0 1 4 0Z' fill='white'/></svg>`);
   c.style.height=H+'px';c.style.padding='12px 16px 12px 20px';
   if(tp){const nm=esc('['+rep.store+'] '+rep.name),on=gl.length>0,lc=on?'#fb6f92':'#b3b3b3';tp.innerHTML=`<span style="display:flex;align-items:center;gap:6px;font-size:12px;line-height:16px;font-weight:600;color:${lc};margin-bottom:4px">Coupons available${gl.length>1?`<span class="cp-more" style="padding:1px 6px;border-radius:999px;background:#ffe9ef;font-size:11px">+${gl.length-1} more</span>`:''}</span><span class="cp-nm" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:18px;font-weight:600">${nm}</span>`;}
+  if(b&&!b._cp){b._cp=1;b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();claimTop(VIEW==='prodpage'?'prod':'store');});}
   if(gl.length){c.setAttribute('data-cp',k);c.style.cursor='';if(b){b.style.background='';b.style.color='';}}else{c.removeAttribute('data-cp');c.style.cursor='default';if(b){b.style.background='#f2f2f2';b.style.color='#b3b3b3';}}}
 /* 화면 */
 function viewBox(){const tabs=[['avail','Available'],['used','Used'],['unavail','Unavailable']];
