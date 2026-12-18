@@ -139,7 +139,7 @@ function card(c,o){o=o||{};const dis=!!o.disabled;
   return `<div class="cc${dis?' dis':''}${o.tap?' tap':''}" data-id="${c.id||''}"><div class="cc-info"><span class="cc-dot"></span><div class="cc-tx"><p class="cc-name${o.prefixNew?' ':''}">${o.prefixNew?'<span class="cp-new">['+o.prefix+']</span> ':(o.prefix?'['+o.prefix+'] ':'')}${o.prefix?esc(c.name):esc('['+c.store+'] '+c.name)}</p><p class="cc-cond">${esc(c.cond)}</p></div></div>
   <div class="cc-row"><div class="cc-d"><img src="${A}${dis?'alarm_dis':'alarm_red'}.svg" width="16" height="16" alt=""><div><p class="dd">${c.dday}</p><p class="un">Until ${c.until}</p></div></div>${btns}</div>${c.so?'<div class="cc-so">SOLD OUT</div>':''}</div>`;}
 /* 창 */
-function closeModal(){$$('.cp-ov').forEach(x=>x.remove());}
+function closeModal(){$$('.cp-ov').forEach(x=>x.remove());try{syncCard();}catch(e){}}
 function overlay(inner,cls){closeModal();const o=document.createElement('div');o.className='cp-ov '+(cls||'');o.innerHTML=inner;document.getElementById('cp-root').appendChild(o);return o;}
 function alertBox(o){/* o: {title | notice{ko,sub}, buttons:[..], onOk, onNo, isNew} */
   const body=o.notice?`<div class="md-t cp-new cp-notice"><p class="cp-ko">${o.notice.ko}</p><p class="cp-sub">${o.notice.sub}</p></div>`:`<p class="md-t${o.isNew?' cp-new':''}">${o.title}</p>`;
@@ -183,6 +183,11 @@ function openSheet(kind){const list=DB.sheet[kind];const none=noneOf(kind);
   const give=only=>{if(DB.ended){alertBox({title:'Coupon usage period has expired.<br>Currently unavailable.',buttons:['OK']});return;}if(DB.guest){alertBox({title:'Please log in to use this feature.',buttons:['OK'],onOk:()=>{BACK=VIEW;go('login');}});return;}if(DB.soldout){alertBox({title:'This coupon is sold out.<br>Please try again tomorrow.',buttons:['OK']});return;}
     list.forEach(c=>{if((!only||c===only)&&!cantGet(c))c.got=true;});DB.received=true;alertBox({title:'You got the coupons.<br>Go to My Coupons?',buttons:['No','Go to My Coupons'],onOk:()=>go('box','avail'),onNo:()=>openSheet(kind)});};
   $('[data-k=dl]',ov).onclick=()=>{if(none)return;give();};$$('[data-k=one]',ov).forEach(b=>b.onclick=()=>give(list[+b.dataset.i]));}
+/* 상세 화면 쿠폰 카드: 받을 수 있는 쿠폰 중 맨 위(대표) 이름 + 나머지 개수. 받을 쿠폰이 없으면 버튼 회색 */
+function syncCard(){const dpf=$('iframe.dpf');if(!dpf||(VIEW!=='storepage'&&VIEW!=='prodpage'))return;const k=VIEW==='prodpage'?'prod':'store';let c;try{c=dpf.contentDocument.querySelector('.cpt');}catch(e){return;}if(!c)return;
+  const all=DB.sheet[k],gl=all.filter(x=>!cantGet(x)),rep=gl[0]||all[0],tp=c.querySelector('p'),b=c.querySelector('.b');
+  if(tp){const nm=esc('['+rep.store+'] '+rep.name);tp.innerHTML=gl.length>1?`<span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${nm}</span><span class="cp-more cp-new" style="display:inline-block;margin-top:3px;color:#fb6f92;font-weight:600">+${gl.length-1} more coupon${gl.length>2?'s':''}</span>`:nm;}
+  if(gl.length){c.setAttribute('data-cp',k);c.style.cursor='';if(b){b.style.background='';b.style.color='';}}else{c.removeAttribute('data-cp');c.style.cursor='default';if(b){b.style.background='#f2f2f2';b.style.color='#b3b3b3';}}}
 /* 화면 */
 function viewBox(){const tabs=[['avail','Available'],['used','Used'],['unavail','Unavailable']];
   const list=TAB==='avail'?DB.avail:TAB==='used'?DB.used:DB.unavail;
@@ -208,7 +213,7 @@ function go(v,tab){
 }
 function render(){closeModal();try{parent!==window&&parent.foOn&&parent.foOn(VIEW);}catch(e){}const r=document.getElementById('cp-root');
   r.innerHTML=VIEW==='box'?viewBox():VIEW==='where'?viewWhere():VIEW==='storepage'?viewStorePage():VIEW==='prodpage'?viewProdPage():VIEW==='login'?viewLogin():`<div class="blank"></div>`;
-  const dpf=$('iframe.dpf',r);if(dpf&&(VIEW==='storepage'||VIEW==='prodpage')){const k=VIEW==='prodpage'?'prod':'store';dpf.addEventListener('load',()=>{try{const c=dpf.contentDocument.querySelector('[data-cp]');if(c&&noneOf(k)){c.removeAttribute('data-cp');c.style.cursor='default';const b=c.querySelector('.b');if(b){b.style.background='#f2f2f2';b.style.color='#b3b3b3';}}}catch(e){}});}
+  const dpf=$('iframe.dpf',r);if(dpf&&(VIEW==='storepage'||VIEW==='prodpage')){const k=VIEW==='prodpage'?'prod':'store';dpf.addEventListener('load',()=>{try{syncCard();}catch(e){}});}
   $$('[data-tab]',r).forEach(t=>t.onclick=()=>go('box',t.dataset.tab));
   $$('.cc',r).forEach(el=>{const id=el.dataset.id;const c=[...DB.avail,...DB.used,...DB.unavail].find(x=>x.id===id);if(!c)return;
     const u=$('[data-act=use]',el),w=$('[data-act=where]',el);if(u)u.onclick=e=>{e.stopPropagation();openUse(c.name);};if(w)w.onclick=e=>{e.stopPropagation();go('where');};
@@ -223,6 +228,8 @@ function soldOutAll(kind){DB.sheet[kind][0].so=true;go(kind);}
 function gotOne(kind){DB.sheet[kind][0].got=true;go(kind);}
 function noneLeft(kind){const l=DB.sheet[kind];l.forEach((c,i)=>{if(i===l.length-1)c.so=true;else c.got=true;});go(kind);}
 function endOne(kind){DB.sheet[kind][0].end=true;go(kind);}
+function gotN(kind,n){DB.sheet[kind].slice(0,n).forEach(c=>c.got=true);window.CP_FOCUS=1;go(kind==='prod'?'prodpage':'storepage');}
+function soldTop(kind){DB.sheet[kind][0].so=true;window.CP_FOCUS=1;go(kind==='prod'?'prodpage':'storepage');}
 function capAll(kind){DB.sheet[kind].forEach(c=>c.cap=true);go(kind);}
 function noneCard(kind){const l=DB.sheet[kind];l.forEach((c,i)=>{if(i===l.length-1)c.so=true;else c.got=true;});window.CP_FOCUS=1;go(kind==='prod'?'prodpage':'storepage');}
 function whereAs(m){DB.where=m;go('where');}
