@@ -198,8 +198,8 @@ function giveCoupons(kind,only,inSheet){const list=DB.sheet[kind];const tg=list.
   if(DB.ended){tg.forEach(c=>c.end=true);redraw();toast('Coupon usage period has expired. Currently unavailable.');return false;}
   if(DB.soldout){tg.forEach(c=>c.cap=true);redraw();toast('This coupon is sold out. Please try again tomorrow.');return false;}
   tg.forEach(c=>c.got=true);DB.received=true;redraw();toast('Coupon claimed.',1);return true;}
-/* 상세 화면 카드의 [Claim]: 받기 창을 열지 않고 대표 쿠폰 한 장을 바로 받음. 받은 직후에는 카드에 그 쿠폰을 그대로 두고 버튼만 Issued */
-function claimTop(kind){if(HOLD[kind])return;const rep=DB.sheet[kind].find(x=>!cantGet(x));if(!rep)return;HOLD[kind]=rep;if(!giveCoupons(kind,rep,false)){HOLD[kind]=null;syncCard();}}
+/* 상세 화면 카드의 [Claim]: 받기 창을 열지 않고 대표 쿠폰 한 장을 바로 받음. 받은 직후에는 카드에 그 쿠폰을 그대로 두고 버튼만 Issued. 받지 못했을 때(오늘 수량 마감, 사용 기간 종료)도 카드는 그대로 두고 버튼만 그 상태로 비활성 */
+function claimTop(kind){if(HOLD[kind])return;const rep=DB.sheet[kind].find(x=>!cantGet(x));if(!rep)return;HOLD[kind]=rep;giveCoupons(kind,rep,false);if(!cantGet(rep)){HOLD[kind]=null;syncCard();}}
 /* 상세 화면 쿠폰 카드: 받을 수 있는 쿠폰 중 맨 위(대표) 이름 + 나머지 개수. 받을 쿠폰이 없으면 버튼 회색 */
 function syncCard(){const dpf=$('iframe.dpf');if(!dpf||(VIEW!=='storepage'&&VIEW!=='prodpage'))return;const k=VIEW==='prodpage'?'prod':'store';let c;try{c=dpf.contentDocument.querySelector('.cpt');}catch(e){return;}if(!c)return;
   const all=DB.sheet[k],gl=all.filter(x=>!cantGet(x)),hold=HOLD[k],rep=hold||gl[0]||all[0],more=hold?gl.length:(gl.length?gl.length:all.length)-1,tp=c.querySelector('p'),b=c.querySelector('.b');
@@ -210,8 +210,8 @@ function syncCard(){const dpf=$('iframe.dpf');if(!dpf||(VIEW!=='storepage'&&VIEW
   if(tp){const nm=esc('['+rep.store+'] '+rep.name),lc=off?'#8e8e8e':'#fb6f92',fs='font-size:12px;line-height:1.3;font-weight:500;';
     tp.style.minWidth='0';tp.innerHTML=more>0?`<span class="cp-nm" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${fs}color:#2d2d2d">${nm}</span><span class="cp-more" style="display:flex;align-items:center;gap:2px;margin-top:2px;${fs}color:${lc}">+${more} more<svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M4.5 2.5L8 6l-3.5 3.5" stroke="${lc}" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`:`<span class="cp-nm" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;${fs}color:#2d2d2d">${nm}</span>`;}
   if(b&&!b._cp){b._cp=1;b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();claimTop(VIEW==='prodpage'?'prod':'store');});}
-  /* 버튼 문구: 받은 직후 Issued. 받을 쿠폰이 없으면 카드에 보이는 맨 위 쿠폰의 상태 */
-  if(b){if(b.dataset.t0===undefined)b.dataset.t0=b.textContent;b.textContent=hold?'Issued':gl.length?b.dataset.t0:(rep.got?'Issued':rep.so?'SOLD OUT':rep.cap?'Closed today':'Ended');}
+  /* 버튼 문구: 카드 버튼으로 받은 직후 Issued, 받지 못했으면 그 상태. 받을 쿠폰이 없으면 카드에 보이는 맨 위 쿠폰의 상태 */
+  if(b){if(b.dataset.t0===undefined)b.dataset.t0=b.textContent;b.textContent=hold?(hold.cap?'Closed today':hold.end?'Ended':hold.so?'SOLD OUT':'Issued'):gl.length?b.dataset.t0:(rep.got?'Issued':rep.so?'SOLD OUT':rep.cap?'Closed today':'Ended');}
   /* 받을 쿠폰이 없어도 버튼 밖 영역은 받기 창을 연다(버튼만 비활성) */c.setAttribute('data-cp',k);c.style.cursor='';
   if(b){b.style.cssText+=';height:36px;padding:8px;border-radius:12px;font-size:12px;line-height:1.3;font-weight:500;white-space:nowrap;flex-shrink:0;display:flex;align-items:center;justify-content:center';b.style.background=off?'#f2f2f2':'#fb6f92';b.style.color=off?'#c6c6c6':'#fff';b.style.cursor=off?'default':'';}}
 /* 화면 */
