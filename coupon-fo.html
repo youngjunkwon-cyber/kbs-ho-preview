@@ -175,7 +175,7 @@ function inactiveModal(){alertBox({notice:{ko:'Unavailable',sub:'There are no st
 function expiredModal(){alertBox({title:"The coupon's validity period has ended.<br>You can't use it now.",buttons:['OK']});}
 /* 쿠폰 받기 시트 */
 const cantGet=c=>c.got||c.so||c.cap||c.end;const noneOf=kind=>DB.sheet[kind].every(cantGet);
-function openSheet(kind){/* 카드의 버튼을 누른 클릭이면 창을 열지 않음(버튼은 바로 받기) */try{const ev=$('iframe.dpf').contentWindow.event;if(ev&&ev.target&&ev.target.closest&&ev.target.closest('.cpt .b'))return;}catch(e){}
+function openSheet(kind){/* 카드의 버튼을 누른 클릭이면 창을 열지 않음(버튼은 바로 받기). 쿠폰이 1장이고 받을 수 없으면 카드를 눌러도 창을 열지 않음 */try{const ev=$('iframe.dpf').contentWindow.event;if(ev&&ev.target&&ev.target.closest&&ev.target.closest('.cpt .b'))return;if(ev&&ev.target&&ev.target.closest&&ev.target.closest('.cpt')&&DB.sheet[kind].length===1&&noneOf(kind))return;}catch(e){}
   HOLD[kind]=null;const list=DB.sheet[kind];const none=noneOf(kind);
   const ov=overlay(`<div class="sh"><span class="sh-bar"></span><div class="sh-t"><p>Download Coupons</p></div>
   <div class="sh-c">${list.map((c,i)=>card(c,{disabled:!!(c.got||c.cap||c.end),sheet:1,idx:i})).join('')}</div>
@@ -200,19 +200,19 @@ function giveCoupons(kind,only,inSheet){const list=DB.sheet[kind];const tg=list.
   tg.forEach(c=>c.got=true);DB.received=true;redraw();toast('Coupon claimed.',1);return true;}
 /* 상세 화면 카드의 [Claim]: 받기 창을 열지 않고 대표 쿠폰 한 장을 바로 받음. 받은 직후에는 카드에 그 쿠폰을 그대로 두고 버튼만 Issued. 받지 못했을 때(오늘 수량 마감, 사용 기간 종료)도 카드는 그대로 두고 버튼만 그 상태로 비활성 */
 function claimTop(kind){if(HOLD[kind])return;const rep=DB.sheet[kind].find(x=>!cantGet(x));if(!rep)return;HOLD[kind]=rep;giveCoupons(kind,rep,false);if(!cantGet(rep)){HOLD[kind]=null;syncCard();}}
-/* 상세 화면 쿠폰 카드: 받을 수 있는 쿠폰 중 맨 위(대표) 이름 + 나머지 개수. 받을 쿠폰이 없으면 버튼 회색 */
+/* 상세 화면 쿠폰 카드: 받을 수 있는 쿠폰 중 맨 위(대표) 이름 + 나머지 개수. 받을 쿠폰이 없으면 버튼만 회색(개수 색은 그대로) */
 function syncCard(){const dpf=$('iframe.dpf');if(!dpf||(VIEW!=='storepage'&&VIEW!=='prodpage'))return;const k=VIEW==='prodpage'?'prod':'store';let c;try{c=dpf.contentDocument.querySelector('.cpt');}catch(e){return;}if(!c)return;
   const all=DB.sheet[k],gl=all.filter(x=>!cantGet(x)),hold=HOLD[k],rep=hold||gl[0]||all[0],more=hold?gl.length:(gl.length?gl.length:all.length)-1,tp=c.querySelector('p'),b=c.querySelector('.b');
   /* 디자인(kbstations-ui_ing 10303:16499) 그대로: 높이 52, 양옆 반원 홈(지름 12). 여러 장이면 이름 1줄(말줄임) + 개수 줄(+N more, 화살표), 1장이면 이름 2줄 */
   const W=c.offsetWidth||358,H=52,bg=c.querySelector('img.bg'),off=!gl.length||!!hold;
   if(bg)bg.src='data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${W}' height='${H}' viewBox='0 0 ${W} ${H}' preserveAspectRatio='none'><path d='M4 0H${W-4}A4 4 0 0 1 ${W} 4V${H/2-6}A6 6 0 0 0 ${W} ${H/2+6}V${H-4}A4 4 0 0 1 ${W-4} ${H}H4A4 4 0 0 1 0 ${H-4}V${H/2+6}A6 6 0 0 0 0 ${H/2-6}V4A4 4 0 0 1 4 0Z' fill='white'/></svg>`);
   c.style.height=H+'px';c.style.padding='8px 16px';c.style.gap='8px';
-  if(tp){const nm=esc('['+rep.store+'] '+rep.name),lc=off?'#8e8e8e':'#fb6f92',fs='font-size:12px;line-height:1.3;font-weight:500;';
+  if(tp){const nm=esc('['+rep.store+'] '+rep.name),lc='#fb6f92',fs='font-size:12px;line-height:1.3;font-weight:500;';
     tp.style.minWidth='0';tp.innerHTML=more>0?`<span class="cp-nm" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${fs}color:#2d2d2d">${nm}</span><span class="cp-more" style="display:flex;align-items:center;gap:2px;margin-top:2px;${fs}color:${lc}">+${more} more<svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M4.5 2.5L8 6l-3.5 3.5" stroke="${lc}" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`:`<span class="cp-nm" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;${fs}color:#2d2d2d">${nm}</span>`;}
   if(b&&!b._cp){b._cp=1;b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();claimTop(VIEW==='prodpage'?'prod':'store');});}
   /* 버튼 문구: 카드 버튼으로 받은 직후 Issued, 받지 못했으면 그 상태. 받을 쿠폰이 없으면 카드에 보이는 맨 위 쿠폰의 상태 */
   if(b){if(b.dataset.t0===undefined)b.dataset.t0=b.textContent;b.textContent=hold?(hold.cap?'Closed today':hold.end?'Ended':hold.so?'SOLD OUT':'Issued'):gl.length?b.dataset.t0:(rep.got?'Issued':rep.so?'SOLD OUT':rep.cap?'Closed today':'Ended');}
-  /* 받을 쿠폰이 없어도 버튼 밖 영역은 받기 창을 연다(버튼만 비활성) */c.setAttribute('data-cp',k);c.style.cursor='';
+  /* 받을 쿠폰이 없어도 버튼 밖 영역은 받기 창을 연다(버튼만 비활성). 쿠폰이 1장이고 받을 수 없으면 카드 전체를 누를 수 없음 */c.setAttribute('data-cp',k);c.style.cursor=(all.length===1&&!gl.length)?'default':'';
   if(b){b.style.cssText+=';height:36px;padding:8px;border-radius:12px;font-size:12px;line-height:1.3;font-weight:500;white-space:nowrap;flex-shrink:0;display:flex;align-items:center;justify-content:center';b.style.background=off?'#f2f2f2':'#fb6f92';b.style.color=off?'#c6c6c6':'#fff';b.style.cursor=off?'default':'';}}
 /* 화면 */
 function viewBox(){const tabs=[['avail','Available'],['used','Used'],['unavail','Unavailable']];
