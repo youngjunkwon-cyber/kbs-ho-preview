@@ -74,6 +74,7 @@ body.isfo #frame{width:375px;flex:1;align-self:center;border-left:1px solid #e5e
   <span class="grp"><i>FO (웹, 375px)</i><button class="b on" data-fo="box">쿠폰함</button><button class="b" data-fo="where">사용처</button><button class="b" data-fo="storepage">스토어 상세</button><button class="b" data-fo="prodpage">상품 상세</button></span>
   <span class="grp"><i>BO</i><button class="b" data-a="BO">쿠폰 관리</button><button class="b" data-a="BOS">스토어 정보 수정</button></span>
   <span class="grp"><i>측정</i><button class="b" data-a="EV">이벤트 설계</button></span>
+  <span class="grp"><i>정리</i><button class="b" data-a="POL">주요 결정</button></span>
   <span class="sp"></span>
   <button class="b" data-a="mark" id="markBtn">변경 표시 켜기</button><button class="b" data-a="reload">새로고침</button><button class="b" data-a="seed">시드 초기화</button><button class="b" data-a="wide">체크리스트 넓게</button><button class="b" data-a="newwin">새 창</button>
  </div>
@@ -258,7 +259,7 @@ document.addEventListener('click',function(e){
  var ac=t.closest('[data-a]');if(ac){var k=ac.getAttribute('data-a');
   if(k==='mark'){MARK=!MARK;try{localStorage.setItem('kbs.qa.coupon.mark2',MARK?'1':'0');}catch(e){}applyMark();}
   if(k==='reload')FR.contentWindow.location.reload();
-  if(k==='BO'||k==='FO'||k==='BOS'||k==='EV'){if(HN[k])setHash(HN[k]);setFrame(k);}
+  if(k==='BO'||k==='FO'||k==='BOS'||k==='EV'||k==='POL'){if(HN[k])setHash(HN[k]);setFrame(k);}
   if(k==='seed')W().resetDB();
   if(k==='wide')document.body.classList.toggle('wide');
   if(k==='big'){document.body.classList.toggle('big');try{localStorage.setItem('kbs.qa.coupon.big',document.body.classList.contains('big')?'1':'0');}catch(e){}}
@@ -277,13 +278,13 @@ document.addEventListener('input',function(e){var cs=e.target.closest('.case');i
 function showOv(k){document.getElementById('ov').classList.remove('on');}
 
 var CUR='FO';
-var HR={'fo-box':['FO','box'],'fo-where':['FO','where'],'fo-store':['FO','storepage'],'fo-product':['FO','prodpage'],'bo-coupons':['BO'],'bo-store':['BOS'],'event-design':['EV']};
+var HR={'fo-box':['FO','box'],'fo-where':['FO','where'],'fo-store':['FO','storepage'],'fo-product':['FO','prodpage'],'bo-coupons':['BO'],'bo-store':['BOS'],'event-design':['EV'],'decisions':['POL']};
 var HN={};Object.keys(HR).forEach(function(n){var r=HR[n];HN[r[1]?r[0]+':'+r[1]:r[0]]=n;});
 var SKIP=false;function setHash(n){if(n&&location.hash!=='#'+n){SKIP=true;location.hash=n;}}
-var PAGE={FO:'coupon-fo.html',BO:'coupon.html',BOS:'coupon-store.html',EV:'measure.html'};
+var PAGE={FO:'coupon-fo.html',BO:'coupon.html',BOS:'coupon-store.html',EV:'measure.html',POL:'coupon-policy.html'};
 function foOn(v){Array.prototype.forEach.call(document.querySelectorAll('[data-fo]'),function(b){b.classList.toggle('on',CUR==='FO'&&b.getAttribute('data-fo')===v);});}
 function setFrame(a,cb){var url=PAGE[a];if(a!=='FO')foOn('');
- Array.prototype.forEach.call(document.querySelectorAll('[data-a=BO],[data-a=FO],[data-a=BOS],[data-a=EV]'),function(b){b.classList.toggle('on',b.getAttribute('data-a')===a);});
+ Array.prototype.forEach.call(document.querySelectorAll('[data-a=BO],[data-a=FO],[data-a=BOS],[data-a=EV],[data-a=POL]'),function(b){b.classList.toggle('on',b.getAttribute('data-a')===a);});
  document.body.classList.toggle('isfo',a==='FO');
  if(CUR===a&&FR.contentWindow&&FR.contentWindow.resetDB){CUR=a;cb&&cb();return;}
  CUR=a;FR.onload=function(){FR.onload=null;var n=W().document.body;if(n)n.classList.add('cp-show-new');cb&&cb();};FR.src=url;}
