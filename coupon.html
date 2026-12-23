@@ -2595,13 +2595,11 @@ function sampleHiddenProd(){addProdRow({n:'WOORI Lip Filler',l:'영어',del:true
 function sampleProdMismatch(){setChannel('웹');window.CP_STORE_CH={'우리성형외과':'알리페이 앱'};const r=rowsOf(0).find(x=>x.children[1].firstChild.textContent.trim()==='우리성형외과');if(r){const t=document.createElement('span');t.className='ant-tag ant-tag-filled css-19u5a7b css-var-root cp-new';t.style.marginLeft='8px';t.textContent='쿠폰 노출 채널과 맞지 않음';r.children[1].appendChild(t);}openProductPicker();}
 /* 검수용: 발급은 12-20 09:00부터, 사용은 같은 날 14:00부터로 넣은 등록 창 */
 function sampleUsageTime(){sampleUsage();const m=mainModal();const d=m.querySelectorAll('#displayPeriodAt')[0].closest('.ant-picker').querySelectorAll('input'),u=m.querySelector('#usagePeriodAt').closest('.ant-picker').querySelectorAll('input');d[0].value='2026-12-20 09:00';u[0].value='2026-12-20 14:00';}
-/* 쿠폰 이력: 탈퇴한 회원의 기록. 사용자 칸은 BO의 기존 표기 "탈퇴 또는 확인 불가", 이메일 칸은 "-" */
-function fixWithdrawn(){const a=colIndex('사용자'),b=colIndex('이메일주소');const tr=[...document.querySelectorAll('tbody tr.ant-table-row')][4];if(!tr||a<0||b<0)return;tr.children[a].textContent='탈퇴 또는 확인 불가';tr.children[b].textContent='-';tr.children[a].classList.add(NEW);tr.children[b].classList.add(NEW);}
 function setChannel(v){const w=[...document.querySelectorAll('input[name=cpChannel]')].find(i=>i.value===v);if(w)w.closest('.ant-radio-wrapper').click();}
 Object.assign(window,{sampleUsage,sampleUsageTime,openStorePicker,openProductPicker,samplePrivate,sampleMismatch,sampleBoth,sampleHiddenProd,sampleProdMismatch,setChannel});
 window.BO_PATCH={
   list(){ addFilter('쿠폰 노출 유형','노출 채널',['전체 채널','전체','웹','알리페이 앱']); addColumn('쿠폰 노출 유형','노출 채널',()=> '전체'); },
-  issues(){ fixUsedStore(); fixExpiry(); fixWithdrawn(); window.CP_FILTER=null; window.CP_STORE=null; addFilter('언어','받은 채널',['전체 채널','웹','알리페이 앱'],v=>{window.CP_FILTER=v;applyIssueFilters();}); addColumn('언어','받은 채널',()=> '웹'); addColumn('할인 방식','최소 결제 금액',(tr,i)=>benefitOf(tr,i)[1]); addColumn('할인 방식','혜택 내용',(tr,i)=>benefitOf(tr,i)[0]); addFilter('발행 주체','사용매장',storeOptions(),v=>{window.CP_STORE=v;applyIssueFilters();}); addExcelButton(); },
+  issues(){ fixUsedStore(); fixExpiry(); window.CP_FILTER=null; window.CP_STORE=null; addFilter('언어','받은 채널',['전체 채널','웹','알리페이 앱'],v=>{window.CP_FILTER=v;applyIssueFilters();}); addColumn('언어','받은 채널',()=> '웹'); addColumn('할인 방식','최소 결제 금액',(tr,i)=>benefitOf(tr,i)[1]); addColumn('할인 방식','혜택 내용',(tr,i)=>benefitOf(tr,i)[0]); addFilter('발행 주체','사용매장',storeOptions(),v=>{window.CP_STORE=v;applyIssueFilters();}); addExcelButton(); },
   new(){ window.CP_STORE_CH={}; addChannelRadio('전체'); removeVerifyNumber(); bindScope(); bindUsage(); },
   edit(){ window.CP_STORE_CH={}; addChannelRadio('전체'); removeVerifyNumber(); bindScope(); addHistory(); }
 };
