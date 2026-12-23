@@ -135,9 +135,9 @@ function nav(){const it=(ic,l,on)=>`<div class="nv-i" data-nav="${l}"><span clas
   return `<nav class="nv">${it(homeIcon.replace(/^<span class="ic24">|<\/span>$/g,''),'HOME')}${it(`<img src="${A}mappin.svg" width="24" height="24" alt="">`,'STORE')}${it(`<img src="${A}magic.svg" width="24" height="24" alt="">`,'PRODUCT')}${it(`<img src="${A}user.svg" width="24" height="24" alt="">`,'MY PAGE',1)}</nav>`;}
 function card(c,o){o=o||{};const dis=!!o.disabled;
   const title=(o.prefix?'['+o.prefix+'] ':'')+(o.prefix?'':'['+c.store+'] ')+c.name;
-  const btns=o.buttons?`<div class="cc-btns"><span class="b-txt" data-act="where">Where to Use</span><span class="b-pri" data-act="use">Use Coupon</span></div>`:o.sheet?`<div class="cc-btns cp-new">${cantGet(c)?`<span class="b-st">${c.got?'Issued':c.so?'SOLD OUT':c.cap?'Closed today':'Ended'}</span>`:`<span class="b-pri" data-k="one" data-i="${o.idx}">Claim</span>`}</div>`:(dis?'<div class="cc-btns"><span class="b-ph"></span></div>':'');
+  const btns=o.buttons?`<div class="cc-btns"><span class="b-txt" data-act="where">Where to Use</span><span class="b-pri" data-act="use">Use Coupon</span></div>`:o.sheet?`<div class="cc-btns cp-new">${cantGet(c)?`<span class="b-st">${stOf(c)}</span>`:`<span class="b-pri" data-k="one" data-i="${o.idx}">Claim</span>`}</div>`:(dis?'<div class="cc-btns"><span class="b-ph"></span></div>':'');
   return `<div class="cc${dis?' dis':''}${o.tap?' tap':''}" data-id="${c.id||''}"><div class="cc-info">${o.sheet?"":'<span class="cc-dot"></span>'}<div class="cc-tx"><p class="cc-name${o.prefixNew?' ':''}">${o.prefixNew?'<span class="cp-new">['+o.prefix+']</span> ':(o.prefix?'['+o.prefix+'] ':'')}${o.prefix?esc(c.name):esc('['+c.store+'] '+c.name)}</p><p class="cc-cond">${esc(c.cond)}</p></div></div>
-  <div class="cc-row"><div class="cc-d"><img src="${A}${dis?'alarm_dis':'alarm_red'}.svg" width="16" height="16" alt=""><div><p class="dd">${c.dday}</p><p class="un">Until ${c.until}</p></div></div>${btns}</div>${c.so?'<div class="cc-so">SOLD OUT</div>':''}</div>`;}
+  <div class="cc-row"><div class="cc-d"><img src="${A}${dis?'alarm_dis':'alarm_red'}.svg" width="16" height="16" alt=""><div><p class="dd">${c.dday}</p><p class="un">Until ${c.until}</p></div></div>${btns}</div>${stOf(c)==='SOLD OUT'?'<div class="cc-so">SOLD OUT</div>':''}</div>`;}
 /* 창 */
 function closeModal(){$$('.cp-ov').forEach(x=>x.remove());try{syncCard();}catch(e){}}
 function overlay(inner,cls){closeModal();const o=document.createElement('div');o.className='cp-ov '+(cls||'');o.innerHTML=inner;document.getElementById('cp-root').appendChild(o);return o;}
@@ -177,7 +177,7 @@ function openUse(name){const c=findCoupon(name);
 function inactiveModal(){alertBox({notice:{ko:'Unavailable',sub:'There are no stores or products where you can use this coupon right now.'},buttons:['OK']});}
 function expiredModal(){alertBox({title:"The coupon's validity period has ended.<br>You can't use it now.",buttons:['OK']});}
 /* 쿠폰 받기 시트 */
-const cantGet=c=>c.got||c.so||c.cap||c.end;const noneOf=kind=>DB.sheet[kind].every(cantGet);
+const cantGet=c=>c.got||c.so||c.cap||c.end;/* 상태가 겹치면 이미 받음 > 사용 기간 종료 > 매진 > 오늘 수량 마감 순으로 하나만 표시 */const stOf=c=>c.got?'Issued':c.end?'Ended':c.so?'SOLD OUT':c.cap?'Closed today':'';const noneOf=kind=>DB.sheet[kind].every(cantGet);
 function openSheet(kind){/* 카드의 버튼을 누른 클릭이면 창을 열지 않음(버튼은 바로 받기). 쿠폰이 1장이고 받을 수 없으면 카드를 눌러도 창을 열지 않음 */try{const ev=$('iframe.dpf').contentWindow.event;if(ev&&ev.target&&ev.target.closest&&ev.target.closest('.cpt .b'))return;if(ev&&ev.target&&ev.target.closest&&ev.target.closest('.cpt')&&DB.sheet[kind].length===1&&noneOf(kind))return;}catch(e){}
   HOLD[kind]=null;const list=DB.sheet[kind];const none=noneOf(kind);
   const ov=overlay(`<div class="sh"><span class="sh-bar"></span><div class="sh-t"><p>Download Coupons</p></div>
@@ -199,8 +199,7 @@ function toast(msg,link){$$('.cp-toast').forEach(x=>x.remove());const t=document
 function giveCoupons(kind,only,inSheet){const list=DB.sheet[kind];const tg=list.filter(c=>(!only||c===only)&&!cantGet(c));const redraw=()=>{if(inSheet)openSheet(kind);else syncCard();};
   if(DB.guest){alertBox({title:'Please log in to use this feature.',buttons:['OK'],onOk:()=>{BACK=VIEW;go('login');}});return false;}
   if(DB.ended){tg.forEach(c=>c.end=true);redraw();toast('Coupon usage period has expired. Currently unavailable.');return false;}
-  if(DB.soldout){tg.forEach(c=>c.cap=true);redraw();toast('Coupon sold out. Please try again tomorrow.');return false;}
-  if(DB.gone){tg.forEach(c=>c.so=true);redraw();toast('This coupon is sold out.');return false;}
+  if(DB.gone){tg.forEach(c=>c.so=true);redraw();toast('This coupon is sold out.');return false;} if(DB.soldout){tg.forEach(c=>c.cap=true);redraw();toast('Coupon sold out. Please try again tomorrow.');return false;}
   if(DB.closed){const l=DB.sheet[kind];tg.forEach(c=>l.splice(l.indexOf(c),1));redraw();toast('Coupon issuance period has expired. Currently unavailable.');return false;}
   if(DB.partial&&tg.length>1){tg[0].so=true;tg.slice(1).forEach(c=>c.got=true);DB.received=true;redraw();toast('Coupon claimed.',1);return true;}
   tg.forEach(c=>c.got=true);DB.received=true;redraw();toast('Coupon claimed.',1);return true;}
@@ -217,7 +216,7 @@ function syncCard(){const dpf=$('iframe.dpf');if(!dpf||(VIEW!=='storepage'&&VIEW
     tp.style.minWidth='0';tp.innerHTML=more>0?`<span class="cp-nm" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${fs}color:#2d2d2d">${nm}</span><span class="cp-more" style="display:flex;align-items:center;gap:2px;margin-top:2px;${fs}color:${lc}">+${more} more<svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M4.5 2.5L8 6l-3.5 3.5" stroke="${lc}" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`:`<span class="cp-nm" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;${fs}color:#2d2d2d">${nm}</span>`;}
   if(b&&!b._cp){b._cp=1;b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();claimTop(VIEW==='prodpage'?'prod':'store');});}
   /* 버튼 문구: 카드 버튼으로 받은 직후 Issued, 받지 못했으면 그 상태. 받을 쿠폰이 없으면 카드에 보이는 맨 위 쿠폰의 상태 */
-  if(b){if(b.dataset.t0===undefined)b.dataset.t0=b.textContent;b.textContent=hold?(hold.cap?'Closed today':hold.end?'Ended':hold.so?'SOLD OUT':'Issued'):gl.length?b.dataset.t0:(rep.got?'Issued':rep.so?'SOLD OUT':rep.cap?'Closed today':'Ended');}
+  if(b){if(b.dataset.t0===undefined)b.dataset.t0=b.textContent;b.textContent=hold?(stOf(hold)||'Issued'):gl.length?b.dataset.t0:stOf(rep);}
   /* 받을 쿠폰이 없어도 버튼 밖 영역은 받기 창을 연다(버튼만 비활성). 쿠폰이 1장이고 받을 수 없으면 카드 전체를 누를 수 없음 */c.setAttribute('data-cp',k);c.style.cursor=(all.length===1&&!gl.length)?'default':'';
   if(b){b.style.cssText+=';height:36px;padding:8px;border-radius:12px;font-size:12px;line-height:1.3;font-weight:500;white-space:nowrap;flex-shrink:0;display:flex;align-items:center;justify-content:center';b.style.background=off?'#f2f2f2':'#fb6f92';b.style.color=off?'#c6c6c6':'#fff';b.style.cursor=off?'default':'';}}
 /* 화면 */
@@ -262,7 +261,7 @@ function noneLeft(kind){const l=DB.sheet[kind];l.forEach((c,i)=>{if(i===l.length
 function endOne(kind){DB.sheet[kind][0].end=true;go(kind);}
 function gotN(kind,n){DB.sheet[kind].slice(0,n).forEach(c=>c.got=true);window.CP_FOCUS=1;go(kind==='prod'?'prodpage':'storepage');}
 function soldTop(kind){DB.sheet[kind][0].so=true;window.CP_FOCUS=1;go(kind==='prod'?'prodpage':'storepage');}
-function capAll(kind){DB.sheet[kind].forEach(c=>c.cap=true);go(kind);}
+function overlap(kind){const l=DB.sheet[kind];l[0].got=true;l[0].so=true;if(l[1]){l[1].so=true;l[1].cap=true;}if(l[2]){l[2].end=true;l[2].so=true;}go(kind);} function capAll(kind){DB.sheet[kind].forEach(c=>c.cap=true);go(kind);}
 function noneCard(kind){const l=DB.sheet[kind];l.forEach((c,i)=>{if(i===l.length-1)c.so=true;else c.got=true;});window.CP_FOCUS=1;go(kind==='prod'?'prodpage':'storepage');}
 function whereAs(m){DB.where=m;go('where');}
 function emptyAll(t){DB.avail=[];DB.used=[];DB.unavail=[];go('box',t);}
