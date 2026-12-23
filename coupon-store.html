@@ -2667,6 +2667,7 @@ To proceed, could you please provide the following information?
 (function(){
 var NEWC='cp-new';
 var OTHER_CODES={'730264':'다른 스토어'}; /* 다른 스토어가 쓰는 번호(중복 확인용 예시) */
+var USED_CODES={'615830':'다른 스토어'}; /* 다른 스토어가 예전에 쓰다 바꾼 번호(예시). 지금 쓰는 번호와 같은 문구로 막음 */
 window.CP_CODE='482951';
 function phoneTail(){var p=document.getElementById('mainPhoneNumber');return p?(p.value||'').replace(/\D/g,'').slice(-6):'';}
 /* 짐작하기 쉬운 번호: 같은 숫자 반복, 연속 숫자(오름·내림), 두 자리 반복, 매장 전화번호 뒷자리 */
@@ -2681,7 +2682,7 @@ window.isEasyCode=function(v){
 window.judgeCode=function(v){
   if(!/^\d{6}$/.test(v)) return {ok:false,msg:'6자리 숫자로 입력해 주세요.'};
   if(isEasyCode(v)) return {ok:false,msg:'짐작하기 쉬운 번호는 쓸 수 없습니다.'};
-  if(OTHER_CODES[v]) return {ok:false,msg:'다른 스토어에서 쓰고 있는 번호입니다.'};
+  if(OTHER_CODES[v]||USED_CODES[v]) return {ok:false,msg:'다른 스토어에서 쓰고 있는 번호입니다.'};
   return {ok:true};
 };
 function toast(msg){var t=document.createElement('div');t.className='cp-toast';t.textContent=msg;document.body.appendChild(t);setTimeout(function(){t.remove();},1800);}

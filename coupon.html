@@ -2531,6 +2531,7 @@ const PRODS=[
   {n:'WOORI Summer Package',l:'영어',cat:'성형외과',sub:'눈',hid:true}];
 const tplEl=id=>{const d=document.createElement('div');d.innerHTML=document.getElementById('tpl-'+id).innerHTML;return d;};
 const fits=(coupon,store)=>coupon==='전체'||store==='전체'||coupon===store;
+const storeCh=n=>(window.CP_STORE_CH&&window.CP_STORE_CH[n])||(STORES.find(s=>s.n===n)||{}).ch||'전체';
 const tags=l=>'<div class="ant-space css-19u5a7b ant-space-horizontal ant-space-align-center ant-space-gap-row-small ant-space-gap-col-small css-var-root">'+l.map(x=>'<div class="ant-space-item"><span class="ant-tag ant-tag-filled css-19u5a7b css-var-root">'+x+'</span></div>').join('')+'</div>';
 const ck=(on,dis)=>'<label class="ant-checkbox-wrapper css-var-root ant-checkbox-css-var css-19u5a7b'+(dis?' ant-checkbox-wrapper-disabled':'')+'"><span class="ant-checkbox css-19u5a7b'+(on?' ant-checkbox-checked':'')+(dis?' ant-checkbox-disabled':'')+'"><input class="ant-checkbox-input" type="checkbox"'+(on?' checked':'')+(dis?' disabled':'')+'></span></label>';
 function setCk(tr,on){const i=tr.querySelector('input[type=checkbox]');i.checked=on;tr.querySelector('.ant-checkbox').classList.toggle('ant-checkbox-checked',on);}
@@ -2547,7 +2548,10 @@ function addStoreRow(s){const body=scopeBodies()[0];body.querySelectorAll('.ant-
   if(s.priv){const t=document.createElement('span');t.className='ant-tag ant-tag-filled css-19u5a7b css-var-root cp-new';t.style.marginLeft='8px';t.textContent='비공개';tr.children[1].appendChild(t);}
   if(s.mis){const t=document.createElement('span');t.className='ant-tag ant-tag-filled css-19u5a7b css-var-root cp-new';t.style.marginLeft='8px';t.textContent='쿠폰 노출 채널과 맞지 않음';tr.children[1].appendChild(t);}
   body.appendChild(tr);}
-function addProdRow(p){const tr=tplEl('edit').querySelector('tr[data-row-key="4427"]');tr.children[1].textContent=p.n;tr.children[2].textContent=p.l;scopeBodies()[1].appendChild(tr);}
+function addProdRow(p){const tr=tplEl('edit').querySelector('tr[data-row-key="4427"]');tr.children[1].textContent=p.n;tr.children[2].textContent=p.l;
+  /* 고른 뒤 숨김이 된 상품은 "숨김", 삭제된 상품은 "삭제됨". 줄은 남김 */
+  [['hid','숨김'],['del','삭제됨']].forEach(([k,t])=>{if(p[k]&&p.keep){const g=document.createElement('span');g.className='ant-tag ant-tag-filled css-19u5a7b css-var-root cp-new';g.style.marginLeft='8px';g.textContent=t;tr.children[1].appendChild(g);}});
+  const b=scopeBodies()[1];if(p.keep)b.insertBefore(tr,b.querySelector('tr.ant-table-row'));else b.appendChild(tr);}
 function layer(width,title,inner,footer){
   const r=document.createElement('div');r.className='ant-modal-root css-19u5a7b css-var-root ant-modal-css-var cp-layer';
   r.innerHTML='<div class="ant-modal-mask"></div><div class="ant-modal-wrap"><div role="dialog" class="ant-modal css-19u5a7b" style="width:'+width+'px"><div class="ant-modal-container"><button type="button" aria-label="닫기" class="ant-modal-close"><span class="ant-modal-close-x">'+tplEl('edit').querySelector('.ant-modal-close-x').innerHTML+'</span></button><div class="ant-modal-header"><div class="ant-modal-title">'+title+'</div></div><div class="ant-modal-body">'+inner+'</div><div class="ant-modal-footer">'+footer+'</div></div></div></div>';
@@ -2573,7 +2577,7 @@ function openStorePicker(){const ch=window.CP_CH||'전체',cur=pickedStores(),li
     onOk:g=>{g.forEach(i=>addStoreRow(list[i]));scopeTitle();bindDelete();}});}
 function openProductPicker(){const cur=rowsOf(1).map(r=>r.children[1].textContent.trim());const left=PRODS.filter(p=>!p.hid&&!cur.includes(p.n));/* 숨김 상품은 목록에 없음 */
   picker({title:'상품 선택',cols:['상품명','언어','스토어코드','카테고리','세부 분류'],
-    rows:left.map(p=>({p,cells:[p.n,p.l,'우리성형외과',p.cat,p.sub],lang:[p.l],cat:p.cat,dis:''})),
+    rows:left.map(p=>({p,cells:[p.n,p.l,'우리성형외과',p.cat,p.sub],lang:[p.l],cat:p.cat,dis:fits(window.CP_CH||'전체',storeCh('우리성형외과'))?'':'쿠폰 노출 채널과 맞지 않음'})),/* 상품의 스토어 노출 채널이 쿠폰과 맞지 않으면 고를 수 없음 */
     onOk:function(g){g.forEach(i=>addProdRow(left[i]));scopeTitle();bindDelete();}});}
 /* 고른 사용처와 맞지 않는 노출 채널로는 바꿀 수 없음 */
 function blockedBy(ch){return pickedStores().map(n=>STORES.find(s=>s.n===n)).filter(s=>s&&!fits(ch,s.ch));}
@@ -2585,13 +2589,21 @@ function samplePrivate(){addStoreRow(STORES[4]);scopeTitle();bindDelete();scopeC
 function sampleMismatch(){setChannel('웹');const hb=document.querySelector('.cp-hist tbody'),h0=hb&&hb.querySelector('tr');if(h0){const r=h0.cloneNode(true),c=r.children;c[0].textContent='2026.12.16 11:00';c[2].textContent='노출 채널';c[3].textContent='전체';c[4].textContent='웹';hb.insertBefore(r,h0);}addStoreRow(Object.assign({},STORES[3],{mis:true}));scopeTitle();bindDelete();scopeCard().scrollIntoView({block:'center'});}
 /* 검수용: 고른 뒤 비공개가 됐고 노출 채널도 맞지 않게 된 스토어 */
 function sampleBoth(){setChannel('웹');addStoreRow(Object.assign({},STORES[4],{mis:true}));scopeTitle();bindDelete();scopeCard().scrollIntoView({block:'center'});}
+/* 검수용: 고른 뒤 숨김이 된 상품과 삭제된 상품이 들어 있는 수정 창 */
+function sampleHiddenProd(){addProdRow({n:'WOORI Lip Filler',l:'영어',del:true,keep:true});addProdRow({n:'WOORI Summer Package',l:'영어',hid:true,keep:true});scopeTitle();bindDelete();const b=scopeBodies()[1];b.closest('.ant-table-body').scrollTop=0;b.closest('.ant-table-wrapper').scrollIntoView({block:'center'});}
+/* 검수용: 쿠폰 노출 채널은 "웹", 고른 우리성형외과의 노출 채널이 나중에 "알리페이 앱"으로 바뀐 상태에서 연 상품 선택 창 */
+function sampleProdMismatch(){setChannel('웹');window.CP_STORE_CH={'우리성형외과':'알리페이 앱'};const r=rowsOf(0).find(x=>x.children[1].firstChild.textContent.trim()==='우리성형외과');if(r){const t=document.createElement('span');t.className='ant-tag ant-tag-filled css-19u5a7b css-var-root cp-new';t.style.marginLeft='8px';t.textContent='쿠폰 노출 채널과 맞지 않음';r.children[1].appendChild(t);}openProductPicker();}
+/* 검수용: 발급은 12-20 09:00부터, 사용은 같은 날 14:00부터로 넣은 등록 창 */
+function sampleUsageTime(){sampleUsage();const m=mainModal();const d=m.querySelectorAll('#displayPeriodAt')[0].closest('.ant-picker').querySelectorAll('input'),u=m.querySelector('#usagePeriodAt').closest('.ant-picker').querySelectorAll('input');d[0].value='2026-12-20 09:00';u[0].value='2026-12-20 14:00';}
+/* 쿠폰 이력: 탈퇴한 회원의 기록. 사용자 칸은 BO의 기존 표기 "탈퇴 또는 확인 불가", 이메일 칸은 "-" */
+function fixWithdrawn(){const a=colIndex('사용자'),b=colIndex('이메일주소');const tr=[...document.querySelectorAll('tbody tr.ant-table-row')][4];if(!tr||a<0||b<0)return;tr.children[a].textContent='탈퇴 또는 확인 불가';tr.children[b].textContent='-';tr.children[a].classList.add(NEW);tr.children[b].classList.add(NEW);}
 function setChannel(v){const w=[...document.querySelectorAll('input[name=cpChannel]')].find(i=>i.value===v);if(w)w.closest('.ant-radio-wrapper').click();}
-Object.assign(window,{sampleUsage,openStorePicker,openProductPicker,samplePrivate,sampleMismatch,sampleBoth,setChannel});
+Object.assign(window,{sampleUsage,sampleUsageTime,openStorePicker,openProductPicker,samplePrivate,sampleMismatch,sampleBoth,sampleHiddenProd,sampleProdMismatch,setChannel});
 window.BO_PATCH={
   list(){ addFilter('쿠폰 노출 유형','노출 채널',['전체 채널','전체','웹','알리페이 앱']); addColumn('쿠폰 노출 유형','노출 채널',()=> '전체'); },
-  issues(){ fixUsedStore(); fixExpiry(); window.CP_FILTER=null; window.CP_STORE=null; addFilter('언어','받은 채널',['전체 채널','웹','알리페이 앱'],v=>{window.CP_FILTER=v;applyIssueFilters();}); addColumn('언어','받은 채널',()=> '웹'); addColumn('할인 방식','최소 결제 금액',(tr,i)=>benefitOf(tr,i)[1]); addColumn('할인 방식','혜택 내용',(tr,i)=>benefitOf(tr,i)[0]); addFilter('발행 주체','사용매장',storeOptions(),v=>{window.CP_STORE=v;applyIssueFilters();}); addExcelButton(); },
-  new(){ addChannelRadio('전체'); removeVerifyNumber(); bindScope(); bindUsage(); },
-  edit(){ addChannelRadio('전체'); removeVerifyNumber(); bindScope(); addHistory(); }
+  issues(){ fixUsedStore(); fixExpiry(); fixWithdrawn(); window.CP_FILTER=null; window.CP_STORE=null; addFilter('언어','받은 채널',['전체 채널','웹','알리페이 앱'],v=>{window.CP_FILTER=v;applyIssueFilters();}); addColumn('언어','받은 채널',()=> '웹'); addColumn('할인 방식','최소 결제 금액',(tr,i)=>benefitOf(tr,i)[1]); addColumn('할인 방식','혜택 내용',(tr,i)=>benefitOf(tr,i)[0]); addFilter('발행 주체','사용매장',storeOptions(),v=>{window.CP_STORE=v;applyIssueFilters();}); addExcelButton(); },
+  new(){ window.CP_STORE_CH={}; addChannelRadio('전체'); removeVerifyNumber(); bindScope(); bindUsage(); },
+  edit(){ window.CP_STORE_CH={}; addChannelRadio('전체'); removeVerifyNumber(); bindScope(); addHistory(); }
 };
 })();
 </script>

@@ -126,7 +126,7 @@ function seed(){return {
       {store:'WOORI Plastic Surgery Clinic',name:'20% Off Store Coupon',cond:'Min. spend 30,000 KRW · Up to 10,000 KRW off',dday:'D-30',until:'2027.01.14'},
       {store:'WOORI Plastic Surgery Clinic',name:'20% Off Items Coupon',cond:'Min. spend 30,000 KRW · Up to 10,000 KRW off',dday:'D-1',until:'2026.12.16'},
       {store:'K-Beauty Station',name:'₩10,000 Off Visit Coupon',cond:'Min. spend 10,100 KRW · 10,000 KRW off',dday:'D-24',until:'2027.01.08'}]},
-  received:false, soldout:false, gone:false, partial:false, closed:false, guest:false, hidden:null, ended:false, where:'store'};}
+  yes:null, received:false, soldout:false, gone:false, partial:false, closed:false, guest:false, hidden:null, ended:false, where:'store'};}
 function resetDB(){DB=seed();go('box','avail');}
 /* 공통 부품 */
 const homeIcon=`<span class="ic24"><img class="hv1" src="${A}home_v1.svg" alt=""><img class="hv2" src="${A}home_v2.svg" alt=""></span>`;
@@ -167,7 +167,10 @@ function openUse(name){const c=findCoupon(name);
   const verify=()=>{const v=f.value;const back=()=>openUse(c.name);
     if(v.length<6){alertBox({title:'Please enter the 6-digit verification code.',buttons:['OK'],onOk:back,isNew:true});return;}
     const st=STORE_CODES[v];
-    if(st&&st.usable){alertBox({title:'The verification code has been confirmed.<br>Use the coupon now?',buttons:['No','Yes'],onOk:()=>{DB.avail=DB.avail.filter(x=>x!==c);c.dday='D+0';c.until=c.until;DB.used.unshift(c);alertBox({title:'The coupon has been used.',buttons:['OK'],onOk:()=>go('box','avail')});},onNo:back});return;}
+    if(st&&st.usable){alertBox({title:'The verification code has been confirmed.<br>Use the coupon now?',buttons:['No','Yes'],onOk:()=>{/* [Yes]를 누르는 시점에 다시 검사. 순서는 기간 만료, Inactive, 스토어. 어느 경우든 사용 처리하지 않음 */const y=DB.yes;
+      if(y==='expired'||y==='inactive'){DB.avail=DB.avail.filter(x=>x!==c);c.state=y==='expired'?'Expired':'Inactive';if(y==='expired')c.dday='D+0';DB.unavail.unshift(c);go('box','avail');if(y==='expired')expiredModal();else inactiveModal();return;}
+      if(y==='store'){alertBox({notice:{ko:'이 매장에서는 사용할 수 없는 쿠폰입니다.',sub:"This coupon can't be used at this store."},buttons:['OK'],onOk:back});return;}
+      DB.avail=DB.avail.filter(x=>x!==c);c.dday='D+0';c.until=c.until;DB.used.unshift(c);alertBox({title:'The coupon has been used.',buttons:['OK'],onOk:()=>go('box','avail')});},onNo:back});return;}
     if(st&&!st.usable){alertBox({notice:{ko:'이 매장에서는 사용할 수 없는 쿠폰입니다.',sub:"This coupon can't be used at this store."},buttons:['OK'],onOk:back});return;}
     alertBox({notice:{ko:'인증번호가 맞지 않습니다.',sub:'The verification code is incorrect. Please check with the staff.'},buttons:['OK'],onOk:back});};
   $('[data-k=v]',ov).onclick=verify;$('[data-k=ok]',ov).onclick=verify;setTimeout(()=>f.focus(),0);}
@@ -229,7 +232,7 @@ function viewWhere(){const m=DB.where;const c=m==='prod'?{store:'WOORI Plastic S
   const srt='<span class="srt">Newest<svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 7.5l5 5 5-5" stroke="#555555" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
   const pSec=`<div class="tot-r"><p class="tot">Available for ${prods.length} products</p>${srt}</div><div class="pg">${prods.map(pd).join('')}</div>`;const st=n=>`<div class="sc"><div class="sc-img"><img src="${A}store.png" alt=""><span></span></div><div class="sc-i"><p class="sc-n">${n}</p><p class="sc-m">Hair · Open</p><p class="sc-r"><img src="${A}star.svg" width="14" height="14" alt=""><b>5.0</b> (1,300+) <img src="${A}pin.svg" width="14" height="14" alt=""><span>Hongdae</span></p></div></div>`;
   return `${header('Where to Use')}<section class="wh"><p class="wh-t">[${esc(c.store)}]<br>${esc(c.name)}</p><p class="wh-c">${esc(c.cond)}</p><p class="wh-u"><img src="${A}alarm_grey.svg" width="16" height="16" alt="">Until ${c.until}</p></section>
-  <main class="bx">${m==='prod'?'':`<p class="tot">Available at ${names.length} stores</p><div class="cl">${names.map(st).join('')}</div>`}${m==='store'?'':pSec}</main>
+  <main class="bx">${m==='none'?'<div class="empty cp-new"><span class="em-i"><img src="'+A+'empty.png" alt=""></span><p>No search results.</p></div>':''}${(m==='prod'||m==='none')?'':`<p class="tot">Available at ${names.length} stores</p><div class="cl">${names.map(st).join('')}</div>`}${(m==='store'||m==='none')?'':pSec}</main>
   <div class="cta-l fixed"><span class="b-lg" data-k="use">Use Coupon</span></div>`;}
 /* 스토어 상세·상품 상세: STG 실화면 그대로(coupon-fo-store/prod.html), 쿠폰 자리만 피그마 쿠폰 카드. 그 화면의 Claim은 openSheet, 뒤로가기는 쿠폰함 */
 function viewStorePage(){return `<iframe class="dpf" src="coupon-fo-store.html" title="스토어 상세"></iframe>`;}
