@@ -2294,7 +2294,7 @@ function custPass(c,skip){for(var i=0;i<CFL.length;i++){var d=CFL[i],sv=sel(d.k)
 function custList(){return custBase().filter(function(c){return custPass(c);});}
 
 /* ===== 기간 ===== */
-function range(){var n=toD(P.S.now),t=dstr(n),d=new Date(n);
+function range(){if(M.preset==='pick'&&M.rg)return M.rg;var n=toD(P.S.now),t=dstr(n),d=new Date(n);
  if(M.preset==='day')return [t,t];
  if(M.preset==='yday'){d.setDate(d.getDate()-1);var y=dstr(d);return [y,y];}
  if(M.preset==='week'){d.setDate(d.getDate()-7);return [dstr(d),t];}
@@ -2325,7 +2325,7 @@ function draw(){
   +(P1()?'':'<span data-new>'+group('응답지연',[tag(String(cnt(function(w){return w.long;}))+'',M.quick==='long'?'blue':'',' data-q="long" data-click title="운영시간(우리 CS 건은 CS 운영시간, 입점사 건은 매장 영업시간) 기준 '+LONG_MIN+'분 이상 미응답"')])+'</span>')
   +(P1()?'':'<span data-new>'+group('AI 단독처리',[tag(String(cnt(function(w){return w.aiOnly;})),M.quick==='aionly'?'blue':'',' data-q="aionly" data-click')])+'</span>')
   +'<span data-new>'+group('불만',[tag(String(cnt(function(w){return w.complaint;})),on('tp','불만')?'blue':'',' data-q="complaint" data-click')])+'</span>'
-  +group('국적별',NATS_HAS().map(function(l){return tag(esc(l)+' '+cnt(function(w){return w.nat===l;}),on('nat',l)?'blue':'',' data-q="nat:'+esc(l)+'" data-click');})); /* (2026-12-08) 언어별 → 국적별 */
+  +group('국적별',NATS_HAS().filter(function(l){return on('nat',l)||b.some(function(w){return w.nat===l;});}).map(function(l){return tag(esc(l)+' '+cnt(function(w){return w.nat===l;}),on('nat',l)?'blue':'',' data-q="nat:'+esc(l)+'" data-click');})); /* (2026-12-08) 언어별 → 국적별 */
  /* 필터 칸 표시 */
  FL.forEach(function(d){var sv=sel(d.k);setSel(EL.sel[d.k],d.label,sv.length?(sv.length===1?optLabel(d,sv[0]):d.label+' '+sv.length):null);});
  var moreN=FL.filter(function(d){return d.more&&sel(d.k).length;}).length;
@@ -2333,6 +2333,7 @@ function draw(){
  var chips=[];FL.forEach(function(d){sel(d.k).forEach(function(v){chips.push('<span class="mg-fchip">'+esc(d.label)+': '+esc(optLabel(d,v))+'<a data-rm="'+d.k+'|'+esc(v)+'" data-click title="빼기">✕</a></span>');});});
  if(M.quick)chips.push('<span class="mg-fchip">'+(M.quick==='long'?'응답지연':'AI 단독처리')+'<a data-rm="quick|" data-click title="빼기">✕</a></span>');
  if(M.store.trim())chips.push('<span class="mg-fchip">입점사: '+esc(M.store)+'<a data-rm="store|" data-click title="빼기">✕</a></span>');
+ if(M.q.trim())chips.push('<span class="mg-fchip">검색어: '+esc(M.q.trim())+'<a data-rm="q|" data-click title="빼기">✕</a></span>');
  EL.chips.innerHTML=chips.length?'<span class="mg-fl">선택 조건</span>'+chips.join('')+'<a class="mg-reset" data-rm="*|" data-click>초기화</a>':'';EL.chips.style.display=chips.length?'':'none';
  var r=range();EL.d1.value=r[0];EL.d2.value=r[1];
  QA('#datePreset label').forEach(function(l){var v=Q('input',l).value,ck={day:'day',yesterday:'yday',week:'week',month:'month'}[v]===M.preset;l.classList.toggle('ant-radio-button-wrapper-checked',ck);Q('.ant-radio-button',l).classList.toggle('ant-radio-button-checked',ck);});
@@ -2401,7 +2402,7 @@ function drawDrawer(){
   var sumTxt=w.sum?(w.sum.l1+(w.sum.l2?' '+w.sum.l2:'')):(w.tab==='ai'?'AI 응대 중':'-');
   var notes=w.notes.length?w.notes.slice().reverse().map(function(n){return '<div class="mg-note"><b>'+esc(n[0])+' · '+esc(P.fmtTs(n[1]))+(n[3]?' · 수정됨 '+esc(n[3].slice(11,16)):'')+'</b>'+esc(n[2])+'</div>';}).join(''):'<div class="mg-dim">없음</div>';
   var mg=STORE_MGR[w.store],tgt=w.prod?esc(w.prod.name)+' #'+w.prod.no:(w.ch==='스토어채팅'?esc(w.store)+' 스토어':'-');
-  var meta='<div class="mg-kvgrid">'+kv('입점사',w.store?esc(w.store)+(w.cat?' · '+esc(w.cat):''):'K-Beauty Station (CS채팅)')+kv('스토어 담당',mg?esc(mg[0])+' '+esc(mg[1]):'-')
+  var meta='<div class="mg-kvgrid">'+kv('입점사',w.store?esc(w.store)+(w.cat?' · '+esc(w.cat):''):'K-Beauty Station'+(w.ch==='CS채팅'?' (CS채팅)':''))+kv('스토어 담당',mg?esc(mg[0])+' '+esc(mg[1]):'-')
    +kv('문의 대상',tgt)+kv('접수 일시',esc(P.fmtTs((w.msgs[0]||[])[3]||w.lastAt)))+kv('고객 계정',esc(acctW(w)))+kv('연결 상태',esc((function(r){if(r.ch==='LINE'&&P.S.lnOff)return '연결 끊김';if(r.ch==='WeChat'&&P1())return P.chOff(r)?'연결 끊김':P.waBlocked(r)==='48h'?'48시간 창 닫힘':'48시간 창 열림';if(!/^(WhatsApp|Instagram|Messenger)$/.test(r.ch))return w.chState||'-';if(P.chOff(r))return '연결 끊김';return P.waBlocked(r)==='24h'?'24시간 창 닫힘':(w.chState||'-');})(w.r))) /* (2026-12-09) 상담 관리는 남은 시간 없이 열림·닫힘만 */+kv('유입경로',esc(w.src||'-'))+'</div>';
   var tl=P.hist(w.r).filter(function(h){return h.n===w.n;}).map(function(h){return [h.n,h.at,h.t];}); /* 이 상담의 처리 이력 */
   var hist='<div class="mg-tl">'+tl.map(function(t){return '<div><i>'+esc(P.fmtTs(t[1]))+'</i><b>'+esc(t[2])+'</b></div>';}).join('')+'</div>';
@@ -2467,6 +2468,7 @@ function init(){
  var ord=Q('#dateOrder').parentElement;ord.firstChild.nodeValue='마지막대화날짜기준';ord.title='마지막대화날짜기준';
  QA('#datePreset label').forEach(function(l){l.setAttribute('data-click','');l.addEventListener('click',function(e){e.preventDefault();M.preset={day:'day',yesterday:'yday',week:'week',month:'month'}[Q('input',l).value]||'week';draw();});});
  EL.d1=Q('#dates');EL.d2=QA('.ant-picker-input input')[1];
+ [EL.d1,EL.d2].forEach(function(i){i.readOnly=false;var ap=function(){var a=EL.d1.value.trim(),b=EL.d2.value.trim(),ok=/^\d{4}-\d{2}-\d{2}$/;if(!ok.test(a)||!ok.test(b)){draw();return;}var r0=range();if(a===r0[0]&&b===r0[1])return;M.preset='pick';M.rg=a<=b?[a,b]:[b,a];draw();};i.addEventListener('change',ap);i.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();ap();}});}); /* 시작일·종료일을 직접 쓰면 그 기간으로 */
  var selOf=function(id){return Q('#'+id).closest('.ant-select');};
  /* 기본 칸: 상태 · 채널 · 카테고리 · 상담 분류 · 언어 / 상세 칸: 나머지 (펼침) */
  var tplItem=selOf('languageId').closest('.ant-form-item').cloneNode(true);
@@ -2482,7 +2484,7 @@ function init(){
  EL.chips=document.createElement('div');EL.chips.className='mg-chips';EL.chips.setAttribute('data-new','');
  form.after(EL.more);EL.more.after(EL.chips);EL.more.hidden=true; /* 상세검색 없음: 줄은 숨김 */
  EL.chips.addEventListener('click',function(e){var a=e.target.closest('[data-rm]');if(!a)return;var p=a.getAttribute('data-rm').split('|');
-  if(p[0]==='*'){FL.forEach(function(d){M.f[d.k]=[];});M.quick=null;M.store='';EL.store.value='';} /* 상담 관리 초기화는 입점사 고객 관리 필터를 건드리지 않는다 */else if(p[0]==='quick')M.quick=null;else if(p[0]==='store'){M.store='';EL.store.value='';}else M.f[p[0]]=sel(p[0]).filter(function(v){return v!==p[1];});draw();});
+  if(p[0]==='*'){FL.forEach(function(d){M.f[d.k]=[];});M.quick=null;M.store='';EL.store.value='';M.q='';EL.kw.value='';} /* 상담 관리 초기화는 입점사 고객 관리 필터를 건드리지 않는다 */else if(p[0]==='quick')M.quick=null;else if(p[0]==='q'){M.q='';EL.kw.value='';}else if(p[0]==='store'){M.store='';EL.store.value='';}else M.f[p[0]]=sel(p[0]).filter(function(v){return v!==p[1];});draw();});
  EL.sel={};FL.forEach(function(d){var s=selOf(d.id);EL.sel[d.k]=s;s.style.width=(d.w||110)+'px';s.setAttribute('data-click','');s.style.cursor='pointer';
   s.addEventListener('mousedown',function(e){e.preventDefault();e.stopPropagation();M.pop=M.pop===d.k?null:d.k;drawPop();},true);});
  EL.pop=document.createElement('div');EL.pop.id='mgpop';EL.pop.setAttribute('data-new','');document.body.appendChild(EL.pop);
