@@ -155,8 +155,17 @@ EX.push(
   msgs:[['cust','Can I pay by credit card at the hair salon?','미용실에서 신용카드로 결제할 수 있나요?','2026-10-12 10:20'],['agent','Yes, most stores accept credit cards.','네, 대부분의 스토어에서 신용카드 결제가 됩니다.','2026-10-12 10:25']],
   sum:{l1:'미용실 신용카드 결제 가능 여부 문의, 가능하다고 안내',l2:''},card:{name:'Anna Kim',phone:'+1 2125550147',email:'',gender:'여성',nation:'미국',birth:'1995-04-12'}}
 );
+/* (2026-12-29) 1차에서만 보이는 예시: WeChat 고객(이름을 주지 않음), 오늘 다시 볼 상담(어제 견적 안내 뒤 답 없음) */
+EX.push(
+ {id:'w1',p1o:1,p1T:['예약'],bk:'양식 요청',name:'',ch:'WeChat',store:'',lang:'zh',tab:'prog',who:'CS팀',by:'김상담',session:1,topics:['예약'],aiOnly:false,
+  msgs:[['cust','请问水光针多少钱？','물광주사 얼마예요?','2026-10-21 12:30'],['agent','水光针是150,000韩元（含增值税）。','물광주사는 150,000원(VAT 포함)입니다.','2026-10-21 12:36'],['cust','周六下午可以预约吗？','토요일 오후에 예약할 수 있나요?','2026-10-21 12:40'],['agent','可以的。请告诉我姓名、人数和希望的时间。','가능합니다. 이름, 인원, 원하시는 시간을 알려 주세요.','2026-10-21 12:45']],
+  sum:null,card:{name:'',phone:'',email:'',nation:'중국'}},
+ {id:'w2',p1o:1,p1T:['가격','예약'],bk:'견적 안내',name:'Chloe B.',ch:'WhatsApp',store:'',lang:'en',tab:'prog',who:'CS팀',by:'김상담',session:1,topics:['예약'],aiOnly:false,
+  msgs:[['cust','I want to book a perm this weekend. How much is it?','이번 주말에 펌 예약하고 싶어요. 얼마예요?','2026-10-20 17:30'],['agent','A perm at B Hair Myeongdong is KRW 120,000. Would you like to book it?','B헤어 명동점 펌은 120,000원입니다. 예약해 드릴까요?','2026-10-20 17:40']],
+  sum:null,card:{name:'Chloe B.',phone:'+61 498765432',email:'',nation:'호주'}}
+);
 var EX_LINE={}; /* LINE 계정 구분 제외 (2026-12-08): 채널은 채널로만 */
-var EX_META={x13:['@sakura.k','24시간 창 열림'],x14:['7302948815204821','24시간 창 열림'],x15:['@jess.seoul','24시간 창 열림'],x11:['+61 412345678','24시간 창 열림'],x9:['oP3k····Zt8','구독 중'],x10:['@emily.r','24시간 창 열림'],x1:['U3f9d2c81a7e6b540f9c3d17e80b4a12c','친구 추가됨'],x2:['chat-20114','-'],x3:['chat-20117','-'],x4:['chat-20131','-',{name:'프로필 촬영 베이직',no:3021}],x5:['chat-20087','-'],x6:['oQ7v····Lm2','구독 중'],x7:['U77a4c1e9b3d2f6058a7c4e1b9d3f20e1','확인 불가'],x8:['chat-20140','-'],x12:['chat-20062','-']};
+var EX_META={w1:['oR7k2c9VtQx41mZpN8dLwE3yHs6A','48시간 창 열림'],w2:['+61 498765432','24시간 창 열림'],x13:['@sakura.k','24시간 창 열림'],x14:['7302948815204821','24시간 창 열림'],x15:['@jess.seoul','24시간 창 열림'],x11:['+61 412345678','24시간 창 열림'],x9:['oP3k····Zt8','구독 중'],x10:['@emily.r','24시간 창 열림'],x1:['U3f9d2c81a7e6b540f9c3d17e80b4a12c','친구 추가됨'],x2:['chat-20114','-'],x3:['chat-20117','-'],x4:['chat-20131','-',{name:'프로필 촬영 베이직',no:3021}],x5:['chat-20087','-'],x6:['oQ7v····Lm2','구독 중'],x7:['U77a4c1e9b3d2f6058a7c4e1b9d3f20e1','확인 불가'],x8:['chat-20140','-'],x12:['chat-20062','-']};
 /* 긴 대화 예시: Mina Park 40건, Anna Kim 10. 14.부터 이어진 대화 */
 (function(){
  var QA=[['Hi, I am visiting Seoul next week.','안녕하세요, 다음 주에 서울 방문해요.','Welcome! How can we help you?','환영합니다! 무엇을 도와드릴까요?'],
@@ -191,7 +200,7 @@ function seedExtra(){return EX.map(function(x){
  return {id:x.id,name:dispName(x.card&&x.card.name||x.name,x.ch,meta[0],x.card&&x.card.phone),ch:inApp?'플랫폼':x.ch,lineAcct:EX_LINE[x.id]||null,type:inApp||'스토어 문의',store:x.store?STORE_ID[x.store]:null,storeName:x.store||'',
   lang:x.lang,msgs:msgs,session:1, /* (2026-12-08) 차수 없음 */p1Log:p1Log,status:x.tab==='done'?'상담종료':'상담중',aiOn:x.tab==='ai',need:x.need?{reason:x.need,at:lastCust}:null,
   handler:(x.tab==='prog'||(x.tab==='done'&&x.who!=='AI'))?'agent':'ai',byStore:x.who==='입점사',noticeAt:null,aiIntroDone:true,req:{},asked:null,first:msgs[0].at,agentAt:(function(){var st=0;msgs.forEach(function(m,i){if(m.newSession)st=i;});var cur=msgs.slice(st).filter(function(m){return m.who==='ai'||m.who==='agent';})[0];return cur&&(ag||x.owner)?cur.at:null;})(), /* 이번 회차에 처음 잡은 시각 */
-  cid:meta[0]||'-',chState:meta[1]||'-',prod:meta[2]||null,cat:x.cat||null,sub:x.sub||null,src:x.src||(inApp?'웹':'메신저'),member:x.member||'비회원',acct:x.acct||'',topicFix:x.topics,impTopics:x.imp?(x.topics||[]).slice():null,doneTopics:x.imp?(x.topics||[]).slice():(p1Log.length?(x.prevTopics||['기타']).slice():undefined), /* (2026-12-08) 가져온 기록은 가져올 때 한 번 자동 분류: 그 값이 이 대화의 분류(완료한 대화와 같이 고칠 수 있음)이고 상담 관리·상담 분류 기록에 들어간다 (통계 화면은 나중). 다시 완료하면 새로 고른 값으로 바뀐다 */sumFix:x.sum?x.sum.l1:null,sumFixN:msgs.length,
+  cid:meta[0]||'-',chState:meta[1]||'-',prod:meta[2]||null,cat:x.cat||null,sub:x.sub||null,src:x.src||(inApp?'웹':'메신저'),member:x.member||'비회원',acct:x.acct||'',topicFix:x.topics,impTopics:x.imp?(x.topics||[]).slice():null,p1o:!!x.p1o,bk:x.bk||'',doneTopics:x.p1T?x.p1T.slice():x.imp?(x.topics||[]).slice():(p1Log.length?(x.prevTopics||['기타']).slice():undefined), /* (2026-12-08) 가져온 기록은 가져올 때 한 번 자동 분류: 그 값이 이 대화의 분류(완료한 대화와 같이 고칠 수 있음)이고 상담 관리·상담 분류 기록에 들어간다 (통계 화면은 나중). 다시 완료하면 새로 고른 값으로 바뀐다 */sumFix:x.sum?x.sum.l1:null,sumFixN:msgs.length,
   card:{name:x.card&&x.card.name||'',phone:x.card&&x.card.phone||'',email:x.card&&x.card.email||(x.member==='회원'&&x.acct)||'',gender:x.card&&x.card.gender||'',nation:x.card&&x.card.nation||'',birth:x.card&&x.card.birth||'',tags:[],memo:'',bookings:x.bookings||[],links:[]}};});} /* (2026-12-08) 담당자 칸 없음. 회원 이메일 = 가입 이메일 */
 var CH_ROOM={LINE:'r1',WhatsApp:'r2',WeChat:'r3','CS채팅':'r4'};
 var DB,S,SLACK;
@@ -209,7 +218,7 @@ function storeLabel(r){if(S&&S.p1&&/^(WhatsApp|LINE|Instagram|Messenger|WeChat)$
 /* 상담함·상담창은 확정안으로 고정. 아래 안은 상담 정보 패널 배치만 다름 */
 var LAYOUTS=[['R','3단 · 추천 답변 오른쪽 패널 (확정)']];
 var LAYOUT=window.top!==window?'R':(function(){try{var v=localStorage.getItem('ib-layout');return LAYOUTS.some(function(x){return x[0]===v;})?v:'R';}catch(e){return 'R';}})();
-function freshState(){return {p1:true,waOff:false,igOff:false,fmOff:false,lnOff:false,lnBlk:false,rtOff:false,failSend:false,unkSend:false,failTr:false,login:false,surf:'BO',mark:window.top!==window,hint:false,now:CLOCKS[0][0],ch:'LINE',layout:LAYOUT,bo:{room:'r3',filter:null,q:'',tr:true,ptab:'ai',noteOpen:true,topicF:[],natF:null,drawer:false},cust:{sheet:null}};}
+function freshState(){return {p1:true,wcOff:false,waOff:false,igOff:false,fmOff:false,lnOff:false,lnBlk:false,rtOff:false,failSend:false,unkSend:false,failTr:false,login:false,surf:'BO',mark:window.top!==window,hint:false,now:CLOCKS[0][0],ch:'LINE',layout:LAYOUT,bo:{room:'r3',filter:null,q:'',tr:true,ptab:'ai',noteOpen:true,topicF:[],natF:null,drawer:false},cust:{sheet:null}};}
 function room(id){return DB.rooms.filter(function(r){return r.id===id;})[0];}
 function isClinic(){return DB.store.clinic;}
 
@@ -781,9 +790,9 @@ function aiResume(r){
 function agentSend(id,text){var r=room(id);if(!text.trim())return;var lg=r.lang||'ko';if(S.failTr&&lg!=='ko'&&(S.bo.readLangs||[]).indexOf(lg)<0&&!lineBlocked(r)&&!waBlocked(r)){S.failTr=false;r.trFail={text:text.trim(),at:S.now};render();return 'trfail';} /* 데모: 다음 번역 실패 (CSM-CHAT-16) */
  r.trFail=null;r.flow=null;agentOut(r,{who:'agent',text:text.trim()});}
 function retryTr(id){var r=room(id);if(!r.trFail)return;var t=r.trFail.text;r.trFail=null;r.flow=null;agentOut(r,{who:'agent',text:t});render();} /* 다시 보내기: 번역부터 다시 한 뒤 보냄 */
-function complete(id,tp,memo){ /* P10 상담 완료 = 확인 완료 + 상담 종료. 1차: 분류 필수 + 메모 선택 (CSM-CHAT-17) */
+function complete(id,tp,memo,bk){ /* P10 상담 완료 = 확인 완료 + 상담 종료. 1차: 분류 필수 + 메모 선택 (CSM-CHAT-17) */
  var r=room(id);
- if(S.p1){if(!tp||!tp.length)return false;r.doneTopics=tp.slice(); /* (2026-12-08) 상담 분류는 대화에 하나: 다시 완료하면 새로 고른 값으로 바꾼다 */r.p1NoAsk=false;r.doneMemo=memo||'';(r.p1Log=r.p1Log||[]).push([S.now,'상담 완료 · 김상담 · 분류 '+tp.join(', '),grpN(r),EVSEQ++]); /* 이름 = 완료를 누른 상담사 */if(memo)push(r,{who:'note',text:memo,by:'김상담'});}r.need=null;r.noticeAt=null;r.handler='ai';r.status='상담종료';r.pending=false;r.asked=null;r.flow=null;r.req={};r.priority=false;r.expect=null;r.pick=null;
+ if(S.p1){if(!tp||!tp.length)return false;r.bk=tp.indexOf('예약')>=0?(bk||r.bk||''):'';r.doneTopics=tp.slice(); /* (2026-12-08) 상담 분류는 대화에 하나: 다시 완료하면 새로 고른 값으로 바꾼다 */r.p1NoAsk=false;r.doneMemo=memo||'';(r.p1Log=r.p1Log||[]).push([S.now,'상담 완료 · 김상담 · 분류 '+tp.map(function(t){return t==='예약'&&r.bk?'예약('+r.bk+')':t;}).join(', '),grpN(r),EVSEQ++]); /* 이름 = 완료를 누른 상담사 */if(memo)push(r,{who:'note',text:memo,by:'김상담'});}r.need=null;r.noticeAt=null;r.handler='ai';r.status='상담종료';r.pending=false;r.asked=null;r.flow=null;r.req={};r.priority=false;r.expect=null;r.pick=null;
  if(!S.p1)aiResume(r);render(); /* 1차: AI 없음. 완료해도 AI가 켜지지 않는다 */
 }
 function setAI(id,on){var r=room(id);if(on){aiResume(r);}else{r.aiOn=false;}render();}
@@ -796,9 +805,21 @@ var P1_DROP={'Hello, this is the K-Beauty Station AI assistant. Rejuran Skin Boo
 function p1View(m){if(!S||!S.p1||m.who!=='ai')return m;if(P1_DROP[m.text])return null;var c={};for(var k in m)c[k]=m[k];c.who='agent';return c;}
 /* 1차 입력 도구 */
 function lineBlocked(r){return r.ch==='LINE'&&(S.lnOff||S.lnBlk||DB.store[lineKey(r)]<=0);} /* (2026-12-09) 고객이 LINE 계정을 차단했거나 나가도 막힘 (시안 스위치는 모든 LINE 고객에 적용) */ /* LINE 연결 끊김도 막힘 */
-function chOff(r){return (r.ch==='WhatsApp'&&S.waOff)||(r.ch==='Instagram'&&S.igOff)||(r.ch==='Messenger'&&S.fmOff);} /* (2026-12-14) 채널 연결 끊김 */
+function chOff(r){return (r.ch==='WhatsApp'&&S.waOff)||(r.ch==='Instagram'&&S.igOff)||(r.ch==='Messenger'&&S.fmOff)||(r.ch==='WeChat'&&S.p1&&S.wcOff);} /* (2026-12-14) 채널 연결 끊김 */
 function lastIn(r){var lc=null;r.msgs.forEach(function(m){if(m.who==='cust'&&(!lc||m.at>lc))lc=m.at;if(m.reactAt&&(!lc||m.reactAt>lc))lc=m.reactAt;});return lc;} /* 답장 기간 기준 시각: 고객 마지막 메시지. Instagram·Messenger는 고객 반응도 기간을 다시 연다 */
-function waBlocked(r){if(!/^(WhatsApp|Instagram|Messenger)$/.test(r.ch))return '';if(chOff(r))return 'off';var lc=lastIn(r);return lc&&tsMin(S.now)-tsMin(lc)>=24*60?'24h':'';} /* (2026-12-14) Instagram, Messenger도 WhatsApp과 같은 24시간 */
+/* (2026-12-29) WeChat: 고객 마지막 메시지 후 48시간 안, 5번까지. 상담사가 보낸 말(글, 이미지, 상품 카드, 스토어 카드) 하나가 1번 */
+var WC_MAX=5,WC_HRS=48;
+function wcLeft(r){var n=0;for(var i=r.msgs.length-1;i>=0;i--){var m=r.msgs[i];if(m.who==='cust')break;if(m.who==='agent'&&!m.fail&&m.kind!=='guide')n++;}return Math.max(0,WC_MAX-n);}
+/* (2026-12-29) 예약 단계: 상담 분류에 예약이 있을 때 하나 고른다 */
+var BK=['견적 안내','양식 요청','예약금 요청','매장 확인','예약 확정'],BK_WAIT=['견적 안내','양식 요청','예약금 요청'];
+function setBk(id,v){var r=room(id);freezeDone(r);r.bk=v;render();}
+/* (2026-12-29) 오늘 다시 볼 상담: 분류 예약 + 고객 답을 기다리는 단계 + 우리 말이 마지막 + 진행. 다음 상담일 10:00부터 보이고, 다시 보내면 사라진다. 고객이 답하기 전에는 한 번만 */
+function nextBiz(ts){var d=new Date(ts.slice(0,10)+'T00:00:00');do{d.setDate(d.getDate()+1);}while(d.getDay()===0||d.getDay()===6);return xdstr(d)+' '+CS_HOURS.from;}
+function fuDue(r){if(!S.p1||r.status==='상담종료'||r.handler!=='agent'||BK_WAIT.indexOf(r.bk)<0||(r.doneTopics||[]).indexOf('예약')<0)return false;var a=[];for(var i=r.msgs.length-1;i>=0;i--){var m=r.msgs[i];if(m.who==='cust')break;if(m.who==='agent'&&!m.fail&&!m.unk&&m.kind!=='guide')a.push(m.at);}if(!a.length)return false;var last=a[0],first=a[a.length-1];if(nextBiz(first)<=last)return false;return nextBiz(last)<=S.now;}
+/* (2026-12-29) 스토어 카드 */
+var STORE_CAT=[{id:1,ko:'k-beauty의원',name:'k-beauty Clinic',cat:'피부과',area:'강남',img:0},{id:2,ko:'A피부과 강남점',name:'A Dermatology Gangnam',cat:'피부과',area:'강남',img:1},{id:3,ko:'B헤어 명동점',name:'B Hair Myeongdong',cat:'헤어·메이크업',area:'명동',img:2},{id:4,ko:'C스튜디오 성수',name:'C Studio Seongsu',cat:'사진관',area:'성수',img:0},{id:5,ko:'D의원 압구정',name:'D Clinic Apgujeong',cat:'성형외과',area:'압구정',img:1}],RECENT_ST=[];
+function sendStore(id,sid){var s=STORE_CAT.filter(function(x){return x.id===sid;})[0];if(!s)return false;RECENT_ST=[sid].concat(RECENT_ST.filter(function(x){return x!==sid;})).slice(0,3);return agentOut(room(id),{who:'agent',kind:'store',text:'[스토어 카드] '+s.name,st0:s});}
+function waBlocked(r){if(r.ch==='WeChat'){if(!S.p1)return '';if(S.wcOff)return 'off';var wl=lastIn(r);return !wl?'':tsMin(S.now)-tsMin(wl)>=WC_HRS*60?'48h':wcLeft(r)<=0?'cnt':'';}if(!/^(WhatsApp|Instagram|Messenger)$/.test(r.ch))return '';if(chOff(r))return 'off';var lc=lastIn(r);return lc&&tsMin(S.now)-tsMin(lc)>=24*60?'24h':'';} /* (2026-12-14) Instagram, Messenger도 WhatsApp과 같은 24시간 */
 function freezeDone(r){if(r.status!=='상담종료')return; /* 완료 줄 고정은 범위와 상관없이 (대화 하나에 이어지는 처리 이력) */var gn=grpN(r),dn=hist(r).filter(function(e){return e.n===gn&&/^상담 완료|^가져온 기록 · 자동 분류/.test(e.t);}).pop();r.p1Log=r.p1Log||[];if(dn&&/^상담 완료/.test(dn.t)&&!r.p1Log.some(function(o){return o[2]===gn&&/^상담 완료/.test(o[1]);}))r.p1Log.push([dn.at,dn.t,gn]);} /* 완료 줄을 그때 값으로 고정: 뒤에 보내거나 분류를 고쳐도 지난 줄은 그대로 (SYS-CHAT-09) */
 function reopen(r){if(!S.p1||r.status!=='상담종료')return;freezeDone(r);r.doneTopics=(r.doneTopics||topics(r).list).slice();r.status='상담중'; /* 분류는 그대로 둔다 (CSM-CHAT-29) */r.p1Log.push([S.now,'상담 재개 · 김상담',grpN(r),EVSEQ++]);} /* 이름 = 보낸 상담사(로그인한 사람) */ /* 완료된 대화에서 답장·상품 카드·이미지를 보내면 같은 대화가 진행으로 (CSM-CHAT-16-e2). 분류는 다시 완료할 때 미리 골라 둠 */
 var EVSEQ=1; /* 처리 이력 줄이 일어난 순서 (같은 시각 정렬용) */
@@ -836,7 +857,7 @@ function setClock(ts){
 function swHTML(){
  return '<b>통합인박스 시안</b>'
  +'<label style="background:#e8537a;color:#fff;border-radius:4px;padding:2px 8px;font-weight:700"><input type="checkbox" data-sw="p1"'+(S.p1?' checked':'')+'>1차 범위로 보기</label>'
- +(S.p1?'<label><input type="checkbox" data-sw="waOff"'+(S.waOff?' checked':'')+'>WhatsApp 연결 끊김</label><label><input type="checkbox" data-sw="lnOff"'+(S.lnOff?' checked':'')+'>LINE 연결 끊김</label><label><input type="checkbox" data-sw="lnBlk"'+(S.lnBlk?' checked':'')+'>LINE 고객 차단</label><label><input type="checkbox" data-sw="igOff"'+(S.igOff?' checked':'')+'>Instagram 연결 끊김</label><label><input type="checkbox" data-sw="fmOff"'+(S.fmOff?' checked':'')+'>Messenger 연결 끊김</label>'
+ +(S.p1?'<label><input type="checkbox" data-sw="waOff"'+(S.waOff?' checked':'')+'>WhatsApp 연결 끊김</label><label><input type="checkbox" data-sw="lnOff"'+(S.lnOff?' checked':'')+'>LINE 연결 끊김</label><label><input type="checkbox" data-sw="lnBlk"'+(S.lnBlk?' checked':'')+'>LINE 고객 차단</label><label><input type="checkbox" data-sw="igOff"'+(S.igOff?' checked':'')+'>Instagram 연결 끊김</label><label><input type="checkbox" data-sw="fmOff"'+(S.fmOff?' checked':'')+'>Messenger 연결 끊김</label><label><input type="checkbox" data-sw="wcOff"'+(S.wcOff?' checked':'')+'>WeChat 연결 끊김</label>'
   +'<label><input type="checkbox" data-sw="rtOff"'+(S.rtOff?' checked':'')+'>실시간 연결 끊김</label>'
   +'<label><input type="checkbox" data-sw="failSend"'+(S.failSend?' checked':'')+'>다음 전송 실패</label>'+'<label><input type="checkbox" data-sw="unkSend"'+(S.unkSend?' checked':'')+'>다음 전송 결과 모름</label>'
   +'<label><input type="checkbox" data-sw="failTr"'+(S.failTr?' checked':'')+'>다음 번역 실패</label><button type="button" data-newmsg style="margin:0 6px;padding:2px 8px;border:1px solid #666;border-radius:4px;background:#333;color:#fff;font-size:12px;cursor:pointer">고객 새 메시지</button>'+((room(S.bo.room)||{}).ch==='LINE'?'<span>LINE 남은 발송</span><select data-sw="lineLeft">'+[312,1,0].concat([312,1,0].indexOf(DB.store[lineKey(room(S.bo.room))])<0?[DB.store[lineKey(room(S.bo.room))]]:[]).sort(function(a,b){return b-a;}).map(function(v){return '<option value="'+v+'"'+(DB.store[lineKey(room(S.bo.room))]===v?' selected':'')+'>'+v+'</option>';}).join('')+'</select>':'')+'<label><input type="checkbox" data-sw="login"'+(S.login?' checked':'')+'>로그인 화면</label>':'')
@@ -860,7 +881,7 @@ function render(){
  fitBO();
  ['CUST','BO','MGMT'].forEach(function(s){var w=frame(s).contentWindow;if(w&&typeof w.draw==='function')w.draw();});
 }
-window.IB={get DB(){return DB;},get S(){return S;},get SLACK(){return SLACK;},CH_ROOM:CH_ROOM,
+window.IB={BK:BK,setBk:setBk,fuDue:fuDue,wcLeft:wcLeft,WC_HRS:WC_HRS,STORE_CAT:STORE_CAT,sendStore:sendStore,get RECENT_ST(){return RECENT_ST;},get DB(){return DB;},get S(){return S;},get SLACK(){return SLACK;},CH_ROOM:CH_ROOM,
  room:room,fmtTs:fmtTs,unans:unans,storeLabel:storeLabel,suggest:function(r){return suggest(r);},inHours:inHours,fmtDay:fmtDay,custSend:custSend,agentSend:agentSend,complete:complete,setAI:setAI,takeOver:takeOver,updateCard:updateCard,addNote:addNote,sendProduct:sendProduct,get RECENT(){return RECENT;},summary:function(r){return summarize(r);},topics:function(r){return topics(r);},editTopic:editTopic,editNote:editNote,setLang:setLang,ME:ME,TOPICS:TOPICS,NOASK:NOASK,tick:tick,scnState:scnState,hist:hist,
  scn:{get:function(){return JSON.parse(JSON.stringify(DB.scn));},save:function(v){DB.scn=JSON.parse(JSON.stringify(v));try{localStorage.setItem('ib-scn',JSON.stringify(DB.scn));}catch(e){}render();},defaults:function(){return defaultScn();},idleTest:idleTest,reset:function(){DB.scn=defaultScn();try{localStorage.removeItem('ib-scn');}catch(e){}render();return JSON.parse(JSON.stringify(DB.scn));},INTENTS:INTENTS,EXITS:SCN_EXITS,FIELDS:FIELDS,SLOT:SLOT,
   test:function(text,o){o=o||{};var keep=DB.scn;if(o.scn)DB.scn=o.scn;try{return scnTest(text,o);}finally{DB.scn=keep;}}},
@@ -871,7 +892,7 @@ aiAllowed:aiAllowed,render:render,p1View:p1View,sendGuide:sendGuide,sendVideo:se
 /* ===== 검수 콘솔용 전역 ===== */
 window.render=render;
 document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-newmsg]')&&S.bo.room&&!S.bo.unsel)custSend(S.bo.room,'One more question, please.');}); /* 검수용: 열어 둔 대화에 고객 메시지 한 건 */
-window.resetDB=function(){freshDB();S=freshState();RECENT=[]; /* 최근 보낸 상품도 처음 상태로 */try{var mf=document.getElementById('f-MGMT');if(mf&&mf.contentWindow&&mf.contentWindow.MG&&mf.contentWindow.MG.reset)mf.contentWindow.MG.reset();}catch(e){}render();}; /* 상담 관리 필터도 처음 상태로 */
+window.resetDB=function(){freshDB();S=freshState();RECENT=[];RECENT_ST=[]; /* 최근 보낸 상품도 처음 상태로 */try{var mf=document.getElementById('f-MGMT');if(mf&&mf.contentWindow&&mf.contentWindow.MG&&mf.contentWindow.MG.reset)mf.contentWindow.MG.reset();}catch(e){}render();}; /* 상담 관리 필터도 처음 상태로 */
 window.go=function(s){S.surf=s;render();};
 window.setChannel=function(ch){S.ch=ch;S.bo.room=CH_ROOM[ch];S.bo.unsel=false;render();};
 window.cust=function(text,kind){custSend(CH_ROOM[S.ch],text,kind);}; /* 지금 채널 고객이 보냄 */
@@ -889,7 +910,7 @@ Object.defineProperty(window,'SLACKLOG',{get:function(){return SLACK;}});
 document.addEventListener('click',function(e){var t=e.target.closest('[data-surf]');if(t){S.surf=t.getAttribute('data-surf');render();}});
 document.addEventListener('change',function(e){var t=e.target;if(!t.hasAttribute('data-sw'))return;var k=t.getAttribute('data-sw');
  if(k==='layout'){S.layout=LAYOUT=t.value;try{localStorage.setItem('ib-layout',LAYOUT);}catch(_){}S.bo.drawer=false;S.bo.side=true;frame('BO').contentWindow.location.reload();render();return;} /* 레이아웃은 화면 골격을 바꾸므로 뷰티톡 프레임을 다시 그림 */
- if(k==='mark')S.mark=t.checked;else if(k==='hint')S.hint=t.checked;else if(k==='ch'){S.ch=t.value;S.bo.room=CH_ROOM[t.value];}else if(k==='now'){setClock(t.value);return;}else if(k==='booking')DB.store.booking=t.checked;else if(k==='pilot')DB.store.aiPilot=t.checked;else if(k==='p1'){S.p1=t.checked;S.bo.ptab='ai';}else if(k==='waOff')S.waOff=t.checked;else if(k==='igOff')S.igOff=t.checked;else if(k==='fmOff')S.fmOff=t.checked;else if(k==='lnOff')S.lnOff=t.checked;else if(k==='lnBlk')S.lnBlk=t.checked;else if(k==='rtOff')S.rtOff=t.checked;else if(k==='failSend')S.failSend=t.checked;else if(k==='unkSend')S.unkSend=t.checked;else if(k==='failTr')S.failTr=t.checked;else if(k==='lineLeft')DB.store[lineKey(room(S.bo.room))]=+t.value;else if(k==='login')S.login=t.checked;render();});
+ if(k==='mark')S.mark=t.checked;else if(k==='hint')S.hint=t.checked;else if(k==='ch'){S.ch=t.value;S.bo.room=CH_ROOM[t.value];}else if(k==='now'){setClock(t.value);return;}else if(k==='booking')DB.store.booking=t.checked;else if(k==='pilot')DB.store.aiPilot=t.checked;else if(k==='p1'){S.p1=t.checked;S.bo.ptab='ai';}else if(k==='waOff')S.waOff=t.checked;else if(k==='wcOff')S.wcOff=t.checked;else if(k==='igOff')S.igOff=t.checked;else if(k==='fmOff')S.fmOff=t.checked;else if(k==='lnOff')S.lnOff=t.checked;else if(k==='lnBlk')S.lnBlk=t.checked;else if(k==='rtOff')S.rtOff=t.checked;else if(k==='failSend')S.failSend=t.checked;else if(k==='unkSend')S.unkSend=t.checked;else if(k==='failTr')S.failTr=t.checked;else if(k==='lineLeft')DB.store[lineKey(room(S.bo.room))]=+t.value;else if(k==='login')S.login=t.checked;render();});
 freshDB();S=freshState();render();
 </script>
 </body>
