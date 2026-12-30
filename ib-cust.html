@@ -53,7 +53,7 @@ body{font-family:Pretendard,"Noto Sans KR","Malgun Gothic",sans-serif;font-size:
 'use strict';
 var P=parent.IB;
 (function(){var s=document.createElement('style');s.textContent=P.KC_CSS+'.chc{width:220px;background:#fff;border-radius:10px;overflow:hidden}.chc img{display:block;width:220px;height:148px;object-fit:cover}.chc div{padding:10px 12px}.chc b{display:block;font-size:14px;line-height:20px}.chc span{font-size:13px}.chc a{display:block;border-top:1px solid #e5e7eb;padding:10px;text-align:center;font-weight:600;color:#0958d9;text-decoration:none}';document.head.appendChild(s);})();
-function chCard(m,r){var T=P.KC_T[r.lang]||P.KC_T.en,s=m.kind==='store',o=s?m.st0:m.prod;return '<div class="chc" data-new><img alt="" src="'+P.kcImg(m)+'"><div><b>'+esc(o.name)+'</b><span>'+esc(s?(T[o.cat]||o.cat)+' · '+(T[o.area]||o.area):o.price.toLocaleString('en-US')+' KRW')+'</span></div><a href="'+P.kcUrl(m)+'" target="_blank" rel="noopener" data-click>'+(s?T.s:T.p)+'</a></div>';} /* 메신저 고객 화면: 메신저가 정한 카드 형식 */
+function chCard(m,r){var T=P.KC_T[m.tl||r.lang]||P.KC_T.en,s=m.kind==='store',o=s?m.st0:m.prod;return '<div class="chc" data-new><img alt="" src="'+P.kcImg(m)+'"><div><b>'+esc(s?P.stNm(o,m.tl||r.lang):o.name)+'</b><span>'+esc(s?(T[o.cat]||o.cat)+' · '+(T[o.area]||o.area):o.price.toLocaleString('en-US')+' KRW')+'</span></div><a href="'+P.kcUrl(m)+'" target="_blank" rel="noopener" data-click>'+(s?T.s:T.p)+'</a></div>';} /* 메신저 고객 화면: 메신저가 정한 카드 형식 */
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function hm(ts){return ts.slice(11,16);}
 function curId(){var S=P.S;return (S.bo&&S.bo.room&&P.room(S.bo.room))?S.bo.room:P.CH_ROOM[S.ch];} /* (2026-12-09) 고객 화면은 CSM에서 열어 둔 대화의 고객 쪽 화면 */
@@ -69,7 +69,7 @@ function draw(){
   if(m.who==='cust'){h+='<div class="r me" data-mi="'+i+'">'+(m.kind==='image'?'<div class="img">사진</div>':'<div class="b">'+esc(m.text)+'</div>')+'<div class="t">'+hm(m.at)+'</div></div>';}
   else{
    var qo=m.quote&&r.ch==='플랫폼'?r.msgs[m.quote.ix]:null,qt=qo?(qo.kind==='image'?'사진':qo.text):(m.quote&&r.ch==='플랫폼'?m.quote.text:''); /* (2026-12-08) 인앱 채팅: 상담사가 답장(인용)한 메시지는 말풍선 위 회색 인용 상자(원래 글 그대로, 2줄까지). 누르면 원래 메시지로. 고객 쪽 인용 기능은 없음. LINE·WhatsApp은 메신저 앱이 직접 그림 */
-   h+='<div class="r biz" data-mi="'+i+'"><div class="nm">K-Beauty Station</div>'+(qt?'<div class="qb" data-new data-click'+(qo?' data-qi="'+m.quote.ix+'"':'')+' title="원래 메시지 보기">'+esc(qt)+'</div>':'')+((m.kind==='store'||m.kind==='product')?(r.ch==='플랫폼'?P.kcHtml(m,r.lang):chCard(m,r)):'<div class="b">'+esc(m.text)
+   h+='<div class="r biz" data-mi="'+i+'"><div class="nm">K-Beauty Station</div>'+(qt?'<div class="qb" data-new data-click'+(qo?' data-qi="'+m.quote.ix+'"':'')+' title="원래 메시지 보기">'+esc(qt)+'</div>':'')+((m.kind==='store'||m.kind==='product')?(r.ch==='플랫폼'?P.kcHtml(m,m.tl||r.lang):chCard(m,r)):'<div class="b">'+esc(m.text)
     +(m.link?'<div class="lk" data-new data-click data-link="'+i+'"><div class="h">예약하기</div><div class="u">'+esc(m.link.url)+'</div></div>':'')
     +'</div>')+'<div class="t">'+hm(m.at)+'</div></div>';
   }
