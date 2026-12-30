@@ -2135,7 +2135,7 @@ var PL={en:'영어',ja:'일본어',zh:'중국어(간체)','zh-TW':'중국어(번
 var CATS=['피부과','치과','성형외과','헤어·메이크업','사진관','에스테틱'];
 function openProdModal(){
  var r=P.room(P.S.bo.room);PM.q='';PM.sel=[];PM.cat='all';PM.sub=[];PM.lang=r.lang&&PL[r.lang]?r.lang:'all';
- var m=document.createElement('div');m.id='pm';m.setAttribute('data-new','');m.innerHTML='<div class="pm-bg"></div><div class="pm-box"><div class="pm-hd"><b>상품 카드 보내기</b><span class="pm-x" title="닫기" data-click>'+aic('close')+'</span></div><div class="pm-s"><input placeholder="상품명, 상품번호" data-click></div><div class="pm-tabs" data-click></div><div class="pm-cats" data-click></div><div class="pm-subs" data-click></div><div class="pm-body"></div><div class="pm-ft"></div></div>';
+ var m=document.createElement('div');m.id='pm';m.setAttribute('data-new','');m.innerHTML='<div class="pm-bg"></div><div class="pm-box"><div class="pm-hd"><b>상품 카드 보내기</b><span class="pm-x" title="닫기" data-click>'+aic('close')+'</span></div><div class="pm-s"><input placeholder="상품명, 스토어명, 상품번호" data-click></div><div class="pm-tabs" data-click></div><div class="pm-cats" data-click></div><div class="pm-subs" data-click></div><div class="pm-body"></div><div class="pm-ft"></div></div>';
  document.body.appendChild(m);EL.pm=m;
  m.querySelector('.pm-bg').addEventListener('click',closeProdModal);m.querySelector('.pm-x').addEventListener('click',closeProdModal);
  m.querySelector('input').addEventListener('input',function(){PM.q=this.value;drawProd();});
@@ -2174,10 +2174,11 @@ function drawStore(){var m=EL.pm;if(!m)return;var all=P.STORE_CAT,q=PM.q.trim().
  m.querySelector('.pm-ft').innerHTML=sl.length?'<div class="pm-sels"><small>선택 '+sl.length+'개</small><div class="pm-chips">'+sl.map(function(s){return '<span class="pm-chip"><i class="pc-img i'+s.img+'"></i>'+esc(s.ko)+'<a data-rm="'+s.id+'" data-click title="빼기">'+aic('close')+'</a></span>';}).join('')+'</div></div>'+(pmOver()?'<span class="pm-hint">'+pmHint()+'</span>':'')+'<button class="pm-send ant-btn ant-btn-primary"'+(pmOver()?' disabled':'')+' data-click>'+sl.length+'개 보내기</button>':'<span class="pm-hint">선택한 스토어 없음</span>';} /* LINE 남은 발송보다 많이 고르면 보내기를 막는다 (CSM-CHAT-16) */
 function closeProdModal(){if(EL.pm){EL.pm.remove();EL.pm=null;}}
 function sendProd(){if(!PM.sel.length||pmOver())return;var ids=PM.sel.slice();closeProdModal();ids.forEach(function(id){P.sendProduct(P.S.bo.room,id);});}
+function pst(p){return P.STORE_CAT.filter(function(s){return s.id===p.st;})[0];}
 function drawProd(){
  var m=EL.pm;if(!m)return;var all=P.DB.store.catalog,q=PM.q.trim().toLowerCase();
  var byBase={};all.forEach(function(p){(byBase[p.base]=byBase[p.base]||[]).push(p.name.toLowerCase());});
- var hit=function(p){if(!q)return true;if(String(p.id).indexOf(q)>=0)return true;return (byBase[p.base]||[]).some(function(nm){return nm.indexOf(q)>=0;});}; /* 어느 언어 이름으로 쳐도 같은 상품의 다른 언어 카드가 걸린다 */
+ var hit=function(p){if(!q)return true;if(String(p.id).indexOf(q)>=0)return true;var s=pst(p);if(s&&(s.ko.toLowerCase().indexOf(q)>=0||s.name.toLowerCase().indexOf(q)>=0))return true;return (byBase[p.base]||[]).some(function(nm){return nm.indexOf(q)>=0;});}; /* 어느 언어 이름으로 쳐도 같은 상품의 다른 언어 카드가 걸린다. 스토어 이름(한국어·영어)으로 치면 그 스토어의 상품이 모두 걸린다 */
  var cnt={all:all.filter(hit).length};Object.keys(PL).filter(function(l){return l!=='th';}).forEach(function(l){cnt[l]=all.filter(function(p){return p.lang===l&&hit(p);}).length;});
  m.querySelector('.pm-tabs').innerHTML=[['all','전체']].concat(Object.keys(PL).filter(function(l){return l!=='th';}).map(function(l){return [l,PL[l]];})).map(function(t){return '<button data-l="'+t[0]+'" class="'+(PM.lang===t[0]?'on':'')+'">'+t[1]+' <small>'+cnt[t[0]]+'</small></button>';}).join('');
  var inLang=function(p){return PM.lang==='all'||p.lang===PM.lang;};
@@ -2188,7 +2189,7 @@ function drawProd(){
  var subCnt={};subs.forEach(function(sb){subCnt[sb]=all.filter(function(p){return inLang(p)&&inCat(p)&&hit(p)&&p.sub===sb;}).length;});
  m.querySelector('.pm-subs').innerHTML='<span class="pm-lb">세부분류</span>'+[['all','전체']].concat(subs.map(function(x){return [x,x];})).map(function(t){return '<button data-s="'+t[0]+'" class="'+((t[0]==='all'?!PM.sub.length:PM.sub.indexOf(t[0])>=0)?'on':'')+'">'+t[1]+' <small>'+(t[0]==='all'?all.filter(function(p){return inLang(p)&&inCat(p)&&hit(p);}).length:subCnt[t[0]])+'</small></button>';}).join('');
  var list=all.filter(function(p){return inLang(p)&&inCat(p)&&(!PM.sub.length||PM.sub.indexOf(p.sub)>=0)&&hit(p);});
- var card=function(p){var on=PM.sel.indexOf(p.id)>=0;return '<div class="pc'+(on?' on':'')+'" data-pid="'+p.id+'" data-click><i class="pc-chk">'+(on?'✓':'')+'</i><div class="pc-img i'+p.img+'"></div><div class="pc-t"><small>'+esc(PL[p.lang]||p.lang)+' · '+esc(p.sub)+' · #'+p.id+'</small><b>'+esc(p.name)+'</b><span>'+p.price.toLocaleString('en-US')+' KRW</span></div></div>';};
+ var card=function(p){var on=PM.sel.indexOf(p.id)>=0;return '<div class="pc'+(on?' on':'')+'" data-pid="'+p.id+'" data-click><i class="pc-chk">'+(on?'✓':'')+'</i><div class="pc-img i'+p.img+'"></div><div class="pc-t"><small>'+esc(PL[p.lang]||p.lang)+' · '+esc(p.sub)+' · #'+p.id+'</small><b>'+esc(p.name)+'</b><span>'+p.price.toLocaleString('en-US')+' KRW'+(pst(p)?' · '+esc(pst(p).ko):'')+'</span></div></div>';};
  var recent=P.RECENT.map(function(id){return all.filter(function(p){return p.id===id;})[0];}).filter(Boolean).filter(function(p){return !q&&(PM.lang==='all'||p.lang===PM.lang);});
  m.querySelector('.pm-body').innerHTML=(recent.length?'<div class="pm-gh">최근 보낸 상품</div><div class="pm-grid">'+recent.map(card).join('')+'</div><div class="pm-gh">전체</div>':'')+(list.length?'<div class="pm-grid">'+list.map(card).join('')+'</div>':'<div class="pm-empty">'+(q?'"'+esc(PM.q)+'" 검색 결과 없음':'데이터 없음')+'</div>');
  var sels=PM.sel.map(function(id){return all.filter(function(p){return p.id===id;})[0];}).filter(Boolean);
