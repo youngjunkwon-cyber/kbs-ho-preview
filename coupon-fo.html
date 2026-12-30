@@ -56,8 +56,7 @@ p{line-height:1.3}
 .dv{height:1px;background:var(--bd)}
 .vbox{background:var(--g);border-radius:12px;padding:12px;display:flex;gap:10px;align-items:center;font-size:12px;font-weight:500;color:var(--body)}
 .vbox.col{flex-direction:column;align-items:flex-start;gap:8px}.vb-t{font-size:14px;font-weight:500;color:var(--heading)}
-.vb-s{width:100%;max-height:220px;overflow-y:auto}.vb-g{white-space:pre-line;line-height:1.3;margin-top:6px}
-.vbox ul{padding-left:16px;display:flex;flex-direction:column;gap:2px;line-height:1.3}
+.vb-s{width:100%;max-height:220px;overflow-y:auto}.vb-s p{line-height:1.3}.vb-s p+p{margin-top:2px}.vb-g{white-space:pre-line}
 .fi{display:flex;flex-direction:column;gap:8px}
 .fi-l{display:flex;gap:2px;align-items:flex-start}.fi-l p{font-size:16px;font-weight:700;color:var(--heading)}
 .fi-in{display:flex;align-items:center;gap:4px;height:52px;padding:8px 8px 8px 16px;border:1px solid var(--bd);border-radius:12px;background:#fff}
@@ -110,23 +109,23 @@ const $=(s,r)=>(r||document).querySelector(s), $$=(s,r)=>[...(r||document).query
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function seed(){return {
   avail:[
-    {id:'c1',store:'K-Beauty Station',name:'₩10,000 Off Visit Coupon',cond:'Min. spend 10,100 KRW · 10,000 KRW off',dday:'D-24',until:'2027.01.08',where:'store',guide:'Applies to one visit treatment paid at the store.\nShow this coupon to the staff before you pay.\nCan be used once per person and can\'t be combined with other store discounts.\nThe discount can\'t be exchanged for cash.'},
-    {id:'c2',store:'Abijou Hongdae',name:'20% Off Items Coupon',cond:'Min. spend 30,000 KRW · Up to 10,000 KRW off',dday:'D-1',until:'2026.12.16',where:'store'},
-    {id:'c3',store:'Gangnam Daum Clinic',name:'₩5,000 Off Coupon',cond:'Min. spend 30,000 KRW · 5,000 KRW off',dday:'D-10',until:'2026.12.25',where:'store'}],
+    {id:'c1',store:'K-Beauty Station',name:'₩10,000 Off Visit Coupon',cond:'For payments of 10,100 KRW or more, 10,000 KRW off',dday:'D-24',until:'2027.01.08',where:'store',guide:'Applies to one visit treatment paid at the store.\nShow this coupon to the staff before you pay.\nCan be used once per person and can\'t be combined with other store discounts.\nThe discount can\'t be exchanged for cash.'},
+    {id:'c2',store:'Abijou Hongdae',name:'20% Off Items Coupon',cond:'For payments of 30,000 KRW or more, 20% off, Up to 10,000 KRW off',dday:'D-1',until:'2026.12.16',where:'store'},
+    {id:'c3',store:'Gangnam Daum Clinic',name:'₩5,000 Off Coupon',cond:'For payments of 30,000 KRW or more, 5,000 KRW off',dday:'D-10',until:'2026.12.25',where:'store'}],
   used:[
     {id:'u1',store:'By Seoul',name:'Free Gift Coupon',cond:'Free gift with booking',dday:'D+3',until:'2026.12.12'},
-    {id:'u2',store:'K-Beauty Station',name:'₩3,000 Off Coupon',cond:'Min. spend 20,000 KRW · 3,000 KRW off',dday:'D+8',until:'2026.12.07'}],
+    {id:'u2',store:'K-Beauty Station',name:'₩3,000 Off Coupon',cond:'For payments of 20,000 KRW or more, 3,000 KRW off',dday:'D+8',until:'2026.12.07'}],
   unavail:[
-    {id:'x1',store:'K-Beauty Station',name:'₩10,000 Off Coupon',cond:'Min. spend 10,100 KRW · 10,000 KRW off',dday:'D-1',until:'2026.12.16',state:'Inactive'},
-    {id:'x2',store:'Abijou Hongdae',name:'15% Off Items Coupon',cond:'Up to 10,000 KRW off',dday:'D+2',until:'2026.12.13',state:'Expired'},
-    {id:'x3',store:'By Seoul',name:'₩5,000 Off Coupon',cond:'Min. spend 30,000 KRW · 5,000 KRW off',dday:'D+5',until:'2026.12.10',state:'Expired'}],
+    {id:'x1',store:'K-Beauty Station',name:'₩10,000 Off Coupon',cond:'For payments of 10,100 KRW or more, 10,000 KRW off',dday:'D-1',until:'2026.12.16',state:'Inactive'},
+    {id:'x2',store:'Abijou Hongdae',name:'15% Off Items Coupon',cond:'15% off, Up to 10,000 KRW off',dday:'D+2',until:'2026.12.13',state:'Expired'},
+    {id:'x3',store:'By Seoul',name:'₩5,000 Off Coupon',cond:'For payments of 30,000 KRW or more, 5,000 KRW off',dday:'D+5',until:'2026.12.10',state:'Expired'}],
   sheet:{prod:[
-      {store:'WOORI Plastic Surgery Clinic',name:'20% Off Items Coupon',cond:'Min. spend 30,000 KRW · Up to 10,000 KRW off',dday:'D-1',until:'2026.12.16'},
-      {store:'K-Beauty Station',name:'₩10,000 Off Visit Coupon',cond:'Min. spend 10,100 KRW · 10,000 KRW off',dday:'D-24',until:'2027.01.08'}],
+      {store:'WOORI Plastic Surgery Clinic',name:'20% Off Items Coupon',cond:'For payments of 30,000 KRW or more, 20% off, Up to 10,000 KRW off',dday:'D-1',until:'2026.12.16'},
+      {store:'K-Beauty Station',name:'₩10,000 Off Visit Coupon',cond:'For payments of 10,100 KRW or more, 10,000 KRW off',dday:'D-24',until:'2027.01.08'}],
     store:[
-      {store:'WOORI Plastic Surgery Clinic',name:'20% Off Store Coupon',cond:'Min. spend 30,000 KRW · Up to 10,000 KRW off',dday:'D-30',until:'2027.01.14'},
-      {store:'WOORI Plastic Surgery Clinic',name:'20% Off Items Coupon',cond:'Min. spend 30,000 KRW · Up to 10,000 KRW off',dday:'D-1',until:'2026.12.16'},
-      {store:'K-Beauty Station',name:'₩10,000 Off Visit Coupon',cond:'Min. spend 10,100 KRW · 10,000 KRW off',dday:'D-24',until:'2027.01.08'}]},
+      {store:'WOORI Plastic Surgery Clinic',name:'20% Off Store Coupon',cond:'For payments of 30,000 KRW or more, 20% off, Up to 10,000 KRW off',dday:'D-30',until:'2027.01.14'},
+      {store:'WOORI Plastic Surgery Clinic',name:'20% Off Items Coupon',cond:'For payments of 30,000 KRW or more, 20% off, Up to 10,000 KRW off',dday:'D-1',until:'2026.12.16'},
+      {store:'K-Beauty Station',name:'₩10,000 Off Visit Coupon',cond:'For payments of 10,100 KRW or more, 10,000 KRW off',dday:'D-24',until:'2027.01.08'}]},
   yes:null, received:false, soldout:false, gone:false, partial:false, closed:false, guest:false, hidden:null, ended:false, where:'store'};}
 function resetDB(){DB=seed();go('box','avail');}
 /* 공통 부품 */
@@ -150,7 +149,7 @@ function alertBox(o){/* o: {title | notice{ko,sub}, buttons:[..], onOk, onNo, is
 function couponModalHead(c){return `<div class="md-h row"><p class="md-t">${esc(c.name)}</p><img class="md-x" data-k="x" src="${A}close.svg" width="23" height="23" alt=""></div>
   <div class="md-c"><div class="ci"><div class="ci-s"><p>Store</p><p>${esc(c.store)}</p></div><p class="ci-c">${esc(c.cond)}</p></div><div class="dv"></div>`;}
 function openInfo(c){const ov=overlay(`<div class="md">${couponModalHead(c)}
-  <div class="vbox col"><p class="vb-t">Coupon Info</p><div class="vb-s"><ul><li>${esc(c.cond)}.</li>${c.guide?'':"<li>Can be used once and can't be combined with other discounts.</li><li>Can be used only during the validity period.</li><li>The coupon isn't restored if the booking is canceled.</li>"}</ul>${c.guide?`<p class="vb-g">${esc(c.guide)}</p>`:''}</div></div></div>
+  <div class="vbox col"><p class="vb-t">Coupon Info</p><div class="vb-s"><p>${esc(c.cond)}.</p>${c.guide?`<p class="vb-g">${esc(c.guide)}</p>`:"<p>Can be used once and can't be combined with other discounts.</p><p>Can be used only during the validity period.</p><p>The coupon isn't restored if the booking is canceled.</p>"}</div></div></div>
   <div class="md-cta"><span class="b-md pri full" data-k="ok">Apply</span></div></div>`,'center');
   $('[data-k=x]',ov).onclick=closeModal;$('[data-k=ok]',ov).onclick=()=>openUse(c.name);}
 
@@ -227,7 +226,7 @@ function viewBox(){const tabs=[['avail','Available'],['used','Used'],['unavail',
   return `${header('My Coupons')}<div class="tabs">${tabs.map(([k,l])=>`<div class="tb${k===TAB?' on':''}" data-tab="${k}"><p class="${k==='unavail'?'cp-new':''}">${l}</p><span></span></div>`).join('')}</div><div class="dv0"></div>
   <main class="bx">${list.length?`<p class="tot">Total ${list.length}</p><div class="cl">${cards}</div>`:`<p class="tot">Total 0</p><div class="empty"><span class="em-i"><img src="${A}empty.png" alt=""></span><p>${({avail:"No available coupons.",used:"No used coupons.",unavail:"No unavailable coupons."})[TAB]}</p></div>`}</main>${nav()}`;}
 const PRODS=[['WOORI Elravie Re2O 5cc','182,000','wp1.jpg'],['WOORI Oligio','330,000','wp2.jpg'],['WOORI Philtrum Reduction','1,650,000','wp3.jpg'],['WOORI Fox Eye Lifting','2,200,000','wp4.jpg']];
-function viewWhere(){const m=DB.where;const c=m==='prod'?{store:'WOORI Plastic Surgery Clinic',name:'20% Off Items Coupon',cond:'Min. spend 30,000 KRW · Up to 10,000 KRW off',until:'2026.12.16'}:DB.avail[0];const names=(m==='mix'?['WOORI Plastic Surgery Clinic','By Seoul']:['WOORI Plastic Surgery Clinic','By Seoul','Gangnam Daum Clinic']).filter(n=>n!==DB.hidden);const prods=m==='mix'?PRODS.slice(0,2):PRODS;
+function viewWhere(){const m=DB.where;const c=m==='prod'?{store:'WOORI Plastic Surgery Clinic',name:'20% Off Items Coupon',cond:'For payments of 30,000 KRW or more, 20% off, Up to 10,000 KRW off',until:'2026.12.16'}:DB.avail[0];const names=(m==='mix'?['WOORI Plastic Surgery Clinic','By Seoul']:['WOORI Plastic Surgery Clinic','By Seoul','Gangnam Daum Clinic']).filter(n=>n!==DB.hidden);const prods=m==='mix'?PRODS.slice(0,2):PRODS;
   const pd=p=>`<div class="pc"><img class="pc-img" src="${A}${p[2]}" alt=""><div class="pc-b"><div class="pc-p"><p class="pc-n">${p[0]}</p><p class="pc-pr">${p[1]} KRW</p></div><div class="pc-s"><p class="pc-st">WOORI Plastic Surgery Clinic</p><p class="pc-r"><img src="${A}star.svg" width="12" height="12" alt=""><b>5.0</b><span>(1,300+)</span></p></div></div></div>`;
   const srt='<span class="srt">Newest<svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 7.5l5 5 5-5" stroke="#555555" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
   const pSec=`<div class="tot-r"><p class="tot">Available for ${prods.length} products</p>${srt}</div><div class="pg">${prods.map(pd).join('')}</div>`;const st=n=>`<div class="sc"><div class="sc-img"><img src="${A}store.png" alt=""><span></span></div><div class="sc-i"><p class="sc-n">${n}</p><p class="sc-m">Hair · Open</p><p class="sc-r"><img src="${A}star.svg" width="14" height="14" alt=""><b>5.0</b> (1,300+) <img src="${A}pin.svg" width="14" height="14" alt=""><span>Hongdae</span></p></div></div>`;
