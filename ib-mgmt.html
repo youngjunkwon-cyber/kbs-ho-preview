@@ -2339,7 +2339,7 @@ function range(){if(M.preset==='pick'&&M.rg)return M.rg;var n=toD(P.S.now),t=dst
  d.setDate(1);return [dstr(d),t];}
 function inRange(w){var r=range(),d=w.lastAt.slice(0,10);return d>=r[0]&&d<=r[1];}
 function textHit(w){var q=M.q.trim().toLowerCase();if(!q)return true;var h=function(s){return String(s||'').toLowerCase().indexOf(q)>=0;};
- return h(w.name)||h(w.card.phone)||h(w.card.email)||w.msgs.some(function(m){return h(m[1])||h(m[2]);});}
+ return h(w.name)||h(w.card.phone)||(/^[0-9+\-\s()]+$/.test(q)&&q.replace(/\D/g,'').length>=3&&String(w.card.phone||'').replace(/\D/g,'').indexOf(q.replace(/\D/g,''))>=0)||h(w.card.email)||w.msgs.some(function(m){return h(m[1])||h(m[2]);});}
 function storeHit(w){var s=M.store.trim();return !s||(w.store||'K-Beauty Station').indexOf(s)>=0;}
 /* 요약·필터 칸 숫자는 기간·검색어·입점사 기준 */
 function base(){return allRows().filter(function(w){return inRange(w)&&textHit(w)&&storeHit(w);});}
