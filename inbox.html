@@ -29,9 +29,9 @@ body{font-family:Pretendard,"Noto Sans KR","Malgun Gothic",sans-serif;font-size:
 </head>
 <body>
 <div id="app"><div id="sw"></div><div id="frames">
-<iframe id="f-CUST" src="ib-cust.html" title="고객 메신저"></iframe>
-<iframe id="f-BO" src="ib-bo.html" title="CSM 상담"></iframe>
-<iframe id="f-MGMT" src="ib-mgmt.html" title="어드민 상담 관리"></iframe>
+<iframe id="f-CUST" data-src="ib-cust.html" title="고객 메신저"></iframe>
+<iframe id="f-BO" data-src="ib-bo.html" title="CSM 상담"></iframe>
+<iframe id="f-MGMT" data-src="ib-mgmt.html" title="어드민 상담 관리"></iframe>
 </div></div>
 <script>
 'use strict';
@@ -965,6 +965,8 @@ document.addEventListener('change',function(e){var t=e.target;if(!t.hasAttribute
  if(k==='layout'){S.layout=LAYOUT=t.value;try{localStorage.setItem('ib-layout',LAYOUT);}catch(_){}S.bo.drawer=false;S.bo.side=true;frame('BO').contentWindow.location.reload();render();return;} /* 레이아웃은 화면 골격을 바꾸므로 뷰티톡 프레임을 다시 그림 */
  if(k==='mark')S.mark=t.checked;else if(k==='hint')S.hint=t.checked;else if(k==='ch'){S.ch=t.value;S.bo.room=CH_ROOM[t.value];}else if(k==='now'){setClock(t.value);return;}else if(k==='booking')DB.store.booking=t.checked;else if(k==='pilot')DB.store.aiPilot=t.checked;else if(k==='p1'){S.p1=t.checked;S.bo.ptab='ai';}else if(k==='waOff')S.waOff=t.checked;else if(k==='wcOff')S.wcOff=t.checked;else if(k==='igOff')S.igOff=t.checked;else if(k==='fmOff')S.fmOff=t.checked;else if(k==='lnOff')S.lnOff=t.checked;else if(k==='lnBlk')S.lnBlk=t.checked;else if(k==='rtOff')S.rtOff=t.checked;else if(k==='failSend')S.failSend=t.checked;else if(k==='unkSend')S.unkSend=t.checked;else if(k==='failTr')S.failTr=t.checked;else if(k==='lineLeft')DB.store[lineKey(room(S.bo.room))]=+t.value;else if(k==='login')S.login=t.checked;render();});
 freshDB();S=freshState();render();
+/* 안쪽 화면은 데이터(IB)가 준비된 뒤에 연다 */
+[].forEach.call(document.querySelectorAll('#frames iframe'),function(f){f.src=f.getAttribute('data-src');});
 </script>
 </body>
 </html>
