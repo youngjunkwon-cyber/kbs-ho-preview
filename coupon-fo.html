@@ -56,6 +56,7 @@ p{line-height:1.3}
 .dv{height:1px;background:var(--bd)}
 .vbox{background:var(--g);border-radius:12px;padding:12px;display:flex;gap:10px;align-items:center;font-size:12px;font-weight:500;color:var(--body)}
 .vbox.col{flex-direction:column;align-items:flex-start;gap:8px}.vb-t{font-size:14px;font-weight:500;color:var(--heading)}
+.vb-s{width:100%;max-height:220px;overflow-y:auto}.vb-g{white-space:pre-line;line-height:1.3;margin-top:6px}
 .vbox ul{padding-left:16px;display:flex;flex-direction:column;gap:2px;line-height:1.3}
 .fi{display:flex;flex-direction:column;gap:8px}
 .fi-l{display:flex;gap:2px;align-items:flex-start}.fi-l p{font-size:16px;font-weight:700;color:var(--heading)}
@@ -109,7 +110,7 @@ const $=(s,r)=>(r||document).querySelector(s), $$=(s,r)=>[...(r||document).query
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function seed(){return {
   avail:[
-    {id:'c1',store:'K-Beauty Station',name:'₩10,000 Off Visit Coupon',cond:'Min. spend 10,100 KRW · 10,000 KRW off',dday:'D-24',until:'2027.01.08',where:'store'},
+    {id:'c1',store:'K-Beauty Station',name:'₩10,000 Off Visit Coupon',cond:'Min. spend 10,100 KRW · 10,000 KRW off',dday:'D-24',until:'2027.01.08',where:'store',guide:'Applies to one visit treatment paid at the store.\nShow this coupon to the staff before you pay.\nCan be used once per person and can\'t be combined with other store discounts.\nThe discount can\'t be exchanged for cash.'},
     {id:'c2',store:'Abijou Hongdae',name:'20% Off Items Coupon',cond:'Min. spend 30,000 KRW · Up to 10,000 KRW off',dday:'D-1',until:'2026.12.16',where:'store'},
     {id:'c3',store:'Gangnam Daum Clinic',name:'₩5,000 Off Coupon',cond:'Min. spend 30,000 KRW · 5,000 KRW off',dday:'D-10',until:'2026.12.25',where:'store'}],
   used:[
@@ -149,7 +150,7 @@ function alertBox(o){/* o: {title | notice{ko,sub}, buttons:[..], onOk, onNo, is
 function couponModalHead(c){return `<div class="md-h row"><p class="md-t">${esc(c.name)}</p><img class="md-x" data-k="x" src="${A}close.svg" width="23" height="23" alt=""></div>
   <div class="md-c"><div class="ci"><div class="ci-s"><p>Store</p><p>${esc(c.store)}</p></div><p class="ci-c">${esc(c.cond)}</p></div><div class="dv"></div>`;}
 function openInfo(c){const ov=overlay(`<div class="md">${couponModalHead(c)}
-  <div class="vbox col"><p class="vb-t">Coupon Info</p><ul><li>${esc(c.cond)}.</li><li>Can be used once and can't be combined with other discounts.</li><li>Can be used only during the validity period.</li><li>The coupon isn't restored if the booking is canceled.</li></ul></div></div>
+  <div class="vbox col"><p class="vb-t">Coupon Info</p><div class="vb-s"><ul><li>${esc(c.cond)}.</li>${c.guide?'':"<li>Can be used once and can't be combined with other discounts.</li><li>Can be used only during the validity period.</li><li>The coupon isn't restored if the booking is canceled.</li>"}</ul>${c.guide?`<p class="vb-g">${esc(c.guide)}</p>`:''}</div></div></div>
   <div class="md-cta"><span class="b-md pri full" data-k="ok">Apply</span></div></div>`,'center');
   $('[data-k=x]',ov).onclick=closeModal;$('[data-k=ok]',ov).onclick=()=>openUse(c.name);}
 
